@@ -202,7 +202,7 @@
 | 23 找得到 | T23.3 发版 1.9.0-beta.9（2026-12-23 已发）与首批投稿（2026-12-23 已投两处） | 是 | T23.2 | D30 ⑤ | [x] |
 | 23 找得到 | T23.4 开发服务器只监听本机，Vite 6.4.6（发版前发现的安全公告） | 否 | — | D30 | [x] |
 | 23 找得到 | T23.5 体检插件的命令写成全名（实测短名不被识别） | 否 | T23.1 | D30 ② | [x] |
-| 23 找得到 | T23.6 网页：拖入日志看被拦的每一次 + 应用在线演示 | 否 | T23.1 | D31 | [ ] |
+| 23 找得到 | T23.6 网页：拖入日志看被拦的每一次 + 应用在线演示（2026-12-23 已上线） | 否 | T23.1 | D31 | [x] |
 | 17 好用 | T17.8 账户列表读不出来时写明原因与「重新读取」，不显示成「没有账户」（真实数据代测发现） | 是（UI） | — | D24 ① | [x] |
 | 17 好用 | T17.9 重新扫描时本机工具区块保留上次的数字；「查看工具分析」改名「查看本机工具」（真实数据代测发现） | 是（UI） | — | D24 ① | [x] |
 
@@ -817,6 +817,7 @@
 | 2026-12-22 | T23.5 | `task/T23.5-command-name`：Claude Code 2.1.329 把插件命令只注册成 `limit-checkup:limit-checkup`，文档原来写的 `/limit-checkup` 不被识别；CHANGELOG 与插件说明改为全名，测试检查文档只出现全名。T23.4 合并后的 main CI `51078872335` 两个平台通过（macOS 第一次没分到机器被取消、一步未跑，重跑后通过） | 557 项：本机 550 通过 / 0 失败 / 7 跳过；lint、typecheck、format 通过 | ③（Claude 代测）：真实登录的 Claude Code 里用全名运行，默认模型与 Haiku 的回复都与脚本输出逐行一致；短名两种模型都不识别 | 照文档输入就能用 | 只测了非交互方式（`claude -p`、`--plugin-dir`）；交互界面里从菜单选没有测 |
 | 2026-12-23 | 1.9.0-beta.9（发布） | 按用户的确认：标签 `v1.9.0-beta.9`（→ `e2f0b35`，打标签前该提交的 CI `51084554472` 两个平台通过，macOS 重排 5 次才分到机器）；标签 CI `51105414941`（Windows 通过，macOS 仍在排队，同一提交在 main 上已通过）；Release `51105415024`（windows / mac / release 均 success）；`archive-release.cjs` 核对 4 个安装包的 SHA256 都在 CI 完整性报告里、升级验证 passed（`1.9.0-beta.8-to-1.9.0-beta.9`），报告存入 `docs/verification-1.9.0-beta.9/`、安装包存入发布产物目录；发布源码仓库草稿（prerelease）；Publish 演练 `51106844580` → 正式运行 `51106993749`（均 success）；安装包仓库 README 更新为 `docs/installer-repo/README.md`（`d3e1547`） | — | ②；Mac 上体检命令另有 ③（Claude 代测）；Windows 未做 ③ | 安装包仓库 [v1.9.0-beta.9](https://github.com/junjunup/TokenUsageAssistant/releases/tag/v1.9.0-beta.9)：draft=false、prerelease=true，7 个文件；4 个安装包的哈希在 GitHub 资源摘要、`SHA256SUMS.txt`、存档目录三方一致；用真实订阅地址核对更新检查能读到 beta.9 | Windows 从 beta.8 应用内升级到 beta.9 待用户实测（验收清单第 16 项）；发帖待用户 |
 | 2026-12-23 | T23.3（首批投稿） | 用户授权后，由执行模型用用户的 GitHub 账号提交两篇开源自荐：[科技爱好者周刊](https://github.com/ruanyf/weekly/issues/15662)、[HelloGitHub](https://github.com/521xueweihan/HelloGitHub/issues/5212)，正文写明代码与介绍主要由 AI 写成。V2EX 未发：需要真人验证与登录，且有报道称站长会封禁发 AI 生成内容的账号（二手，未核实） | 不改代码 | 两个页面未登录可见，正文与存稿一致 | PROJECT_HANDOFF、IMPROVEMENT_PLAN | 起点：两个仓库 0 star、近 14 天 0 浏览，beta.9 安装包共下载 6 次（含发布时的自查）；D30 的 30 天观察期到 2027-01-22 |
+| 2026-12-23 | T23.6 | `task/T23.6-website`（合并 `e4e3280`）：网页 <https://junjunup.github.io/token-usage-assistant/>（中文，`en/` 英文，`demo/` 应用演示）；`limit-checkup.cjs` 拆开解析与读文件，网页原样使用；`pages.yml` 部署、CI 加网页构建；用户看过截图同意上线后开启 GitHub Pages，源码仓库主页链接改为网页 | 564 项：本机 557 通过 / 0 失败 / 7 跳过；lint、typecheck、format 通过；分支 CI `51151980005` 两个平台通过；部署 `51159620968` 成功 | ①；线上 66 个文件与本地构建逐字节一致；在线上页面把一台 Mac 的真实日志拖进去，次数和说明与命令行逐句一致，载入后没有任何网络请求，断网也能用（Electron 的 Chromium） | README（中英文）、PRIVACY、CHANGELOG、AGENTS、PROJECT_HANDOFF、体检说明、`site/README.md` | 没在 Safari、Firefox、Windows 浏览器上测过；网页不加统计，访问量看不到，只能看仓库的来源记录 |
 
 2026-10-23 之前的执行记录见归档快照第 6 节。
 
