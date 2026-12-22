@@ -1,10 +1,14 @@
 {
   "name": "token-usage-assistant",
-  "description": "Token 用量助手的 Claude 桌面版插件：把官方实时额度交给本机的 Token 用量助手。",
+  "description": "Claude Code plugins from Token 用量助手: a checkup of how often usage limits stopped you, and live quota sync for the desktop app. 限额体检，以及把官方实时额度交给本机的 Token 用量助手。",
   "owner": {
     "name": "Token 用量助手"
   },
   "plugins": [
+    {
+      "name": "limit-checkup",
+      "source": "./integrations/limit-checkup"
+    },
     {
       "name": "token-usage-quota-sync",
       "source": "./integrations/claude-desktop-mod"

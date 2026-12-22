@@ -64,7 +64,10 @@ test('T19.1: the plugin manifest, hooks list and repository marketplace point at
     modules: ['./register.ts'],
   });
   const market = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '.claude-plugin', 'marketplace.json'), 'utf8'));
-  assert.deepEqual(market.plugins, [{ name: 'token-usage-quota-sync', source: './integrations/claude-desktop-mod' }]);
+  assert.deepEqual(market.plugins, [
+    { name: 'limit-checkup', source: './integrations/limit-checkup' }, // T23.1
+    { name: 'token-usage-quota-sync', source: './integrations/claude-desktop-mod' },
+  ]);
 });
 
 test('T19.1: a measurement with rate limits reaches the collector as the two windows, exactly as the engine gave them', async (t) => {

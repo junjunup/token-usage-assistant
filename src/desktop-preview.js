@@ -386,6 +386,32 @@ function selectPreview(id) {
   state.data = snapshots[id];
   state.analyticsRevision++;
 }
+// T23.2: ?desktop-preview=showcase is the sample behind the README screenshots: ten common accounts, one running low.
+if (new URLSearchParams(location.search).get('desktop-preview') === 'showcase') {
+  const names = {
+    claude: ['Claude', 'Claude'],
+    glm: ['GLM Coding Plan', 'GLM Coding Plan'],
+    'kimi-code': ['Kimi Code', 'Kimi Code'],
+    codex: ['ChatGPT · Codex', 'ChatGPT · Codex'],
+    minimax: ['MiniMax', 'MiniMax'],
+    openrouter: ['OpenRouter', 'OpenRouter'],
+    volcengine: ['火山 Agent Plan', 'Volcengine Agent Plan'],
+    deepseek: ['DeepSeek', 'DeepSeek'],
+    kimi: ['Kimi 开放平台', 'Kimi Platform'],
+    siliconflow: ['硅基流动', 'SiliconFlow'],
+  };
+  state.accounts = Object.entries(names).map(([id, [zh, en]]) => ({
+    ...state.accounts.find((a) => a.id === id),
+    label: state.settings.language === 'en' ? en : zh,
+  }));
+  Object.assign(state.settings, {
+    trayPinHint: false,
+    ignoredFound: ['claude-code-logs', 'codex', 'gemini-cli'],
+  });
+  snapshots.claude.status = 'connected';
+  Object.assign(snapshots.claude.parts.credits.windows[0], { remainingPercent: 12, usedPercent: 88 });
+  selectPreview('claude');
+}
 const selectedProvider = new URLSearchParams(location.search).get('provider');
 if (selectedProvider) selectPreview(selectedProvider);
 if (selectedProvider && scenario === 'offline') {

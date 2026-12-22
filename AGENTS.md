@@ -3,7 +3,7 @@
 Token 用量助手：中文本机桌面助手（Windows x64 + Apple Silicon macOS），独立查看 AI 编程平台的额度/余额与本机编程工具的用量。非任何平台的官方客户端。
 
 - 当前版本：**1.9.0-beta.8**（阶段 16–17：主界面重排为总览 / 用量分析 / 设置，总览并排显示账户剩余与本机工具用量，设置分标签、账户列表，「需要重新连接」与账户读不出来时的说明；2026-11-23 发布。上一版 1.9.0-beta.7 是阶段 11–14。四种安装包由 CI 的 Release 工作流产出，见 [docs/RELEASING.md](docs/RELEASING.md)）
-- 当前改进计划：[IMPROVEMENT_PLAN.md](IMPROVEMENT_PLAN.md)，其中第 1 节是用户已拍板的决策（D1–D29）
+- 当前改进计划：[IMPROVEMENT_PLAN.md](IMPROVEMENT_PLAN.md)，其中第 1 节是用户已拍板的决策（D1–D30）
 - 工作方式：**追赶模式**（D18，2026-11-03）——快速迭代、大刀阔斧改进，红线不让步，见第 7 节
 - 旧规则原文：[docs/history/AGENTS-through-1.8.0-beta.5.md](docs/history/AGENTS-through-1.8.0-beta.5.md)；逐条去向：[docs/history/AGENTS-migration.md](docs/history/AGENTS-migration.md)
 
@@ -88,6 +88,7 @@ Token 用量助手：中文本机桌面助手（Windows x64 + Apple Silicon macO
 - **Cline / Kilo Code / Goose / Crush**（T13.2，D20，依据见 [MORE-TOOLS](docs/research/MORE-TOOLS.md)）：Cline 只读 SDK 存储 `~/.cline/data/sessions/<id>/<id>.messages.json`（官方 `messages-contract-v1`），每轮最后一条回复的 `metrics.inputTokens` / `outputTokens` 是核心字段，按 Cline 报告的输入记录；输入是否含缓存因服务商而异，缓存读写不计入（「—」）；一行是一轮不是一次请求；分叉按消息 id 只算一次；旧版 `ui_messages.json` 不读（计数和提示内容在同一个字符串里）。Kilo Code 的 `kilo.db` 与 OpenCode 同结构，复用 OpenCode 读取器（`tool: 'kilo'`）。Goose（`sessions.db` 的 `accumulated_*`）与 Crush（项目的 `.crush/crush.db`，只取顶层会话）只有**会话级汇总**（D20 ④，用户 2026-11-05 同意）：每个会话一行、按最后更新时间计、界面标「会话级汇总，不是请求数」；Crush 每个项目由用户用原生选择器单独添加，不顺着它的项目清单读别处。Roo Code（仓库已归档）、Copilot CLI、Grok Build、MiniMax Code、Cursor 不做。
 - **Claude Code 会话日志**（T14.1，D21 ②）：工具种类 `claude-code-logs`（记录仍是 `tool: 'claude-code'`，provenance `claude-code/session-log`），只读 `~/.claude/projects/**/*.jsonl` 里 `assistant` 行的 `message.usage`、`message.id` / `model`、`requestId`、`sessionId`、`timestamp`，正文、思考、工具内容、cwd、分支不解码。`input_tokens` / `output_tokens` 是核心字段，缓存读写与 `output_tokens_details.thinking_tokens` 可选；input = 输入 + 缓存读 + 缓存写（与 OTLP 口径一致），reasoning 是 output 的子集。同一回复的多行按（消息编号, 请求编号）只算一次、取计数最大的一行、时间取第一行；恢复 / 分叉复制的记录同样只算一次；`<synthetic>` 与 API 错误占位跳过。与启动脚本（OTLP）来源同时启用时按请求编号去掉重复；OTLP 记录没有上游请求编号且与日志同一会话时，日志来源暂停合并（`overlap`），不重复计算。
 - **服务商状态页**（T14.3，D21 ③，设置 `providerStatus` 默认关闭）：`desktop/provider-status.cjs` 固定四个地址（Anthropic `status.claude.com`、OpenAI `status.openai.com`、Moonshot `status.moonshot.cn`、MiniMax `status.minimax.io`），只对已连接的这些平台每 5 分钟 GET 一次 `/api/v2/status.json`，不带凭据、不跟随重定向、15 秒超时、64 KB 上限；只认 `status.indicator` 五个值，文字由助手给出；失败保留上次结果与时间，从没成功过显示「—」；关闭即停止并清空。只作提示：不影响额度、余额、告警颜色和菜单栏。smoke 不联网。Kimi Code 订阅不显示 Moonshot 状态。依据见 [PROVIDER-STATUS](docs/research/PROVIDER-STATUS.md)。
+- **限额体检**（T23.1，D30，`integrations/limit-checkup`，不进安装包）：单文件、无依赖的 Node 脚本，也是仓库 marketplace 里的 Claude Code 插件 `limit-checkup`。只数 Claude Code 会话日志里 `assistant` 行顶层的 `quotaLimits`（`status: rejected`，含 `rateLimitType` 与 `resetsAt`）；同一上限在同一次重置前只算一次；没写明窗口的 `rate_limit` 记录只披露条数、不计入。只陈述事实，不估算、不给升降档建议；对话正文不解码；脚本里不得出现写文件或联网的代码（测试会查）。
 - **Harness**：已验证 `0.1.7-rc.1`、`0.2.1-rc.2`（T8.13，2026-10-26 用户决定）/ session format 4 / JSONL schema 1。其他版本的运行时只有每个事件都符合已知结构才导出，记录写明实际版本（T9.13 起助手不再按版本贴标签）；字段改名、缺失或未知结束原因一律停止导出，不猜测。导出器 1.5.0 沿用 1.4.0 建立的来源身份。可选插件只导出启用后的白名单元数据，不含历史、正文、工具内容、凭据，也不代理请求。见 [插件说明](integrations/deepseek-harness/README.md)。
 
 ## 7. 交付与验证（追赶模式：D18）
@@ -119,6 +120,7 @@ Token 用量助手：中文本机桌面助手（Windows x64 + Apple Silicon macO
   - 遇到红线冲突、范围变化、计划外失败时，仍立即停下来问。
   - 制定新计划或新阶段时，先在会话里给简短大纲和待定问题，用户同意后才写进改进计划（D14 ⑥）。
 - 有意义的决策变化要同步更新 `PROJECT_HANDOFF.md`（只写当前快照）和 `CHANGELOG.md`（只写用户能感知的变化）。
+- README 截图来自预览场景 `?desktop-preview=showcase`（T23.2，示例数据；中英文、深浅色各一套，在 `docs/readme/`），界面变了就重拍。
 - `README.md` 与 `README.en.md` 同结构（T9.8，D14）：改中文 README 时在同一个任务里同步英文版；英文版写明界面跟随系统语言（中文或英文，T14.4）。
 
 ## 8. UI 规则
@@ -145,6 +147,6 @@ Token 用量助手：中文本机桌面助手（Windows x64 + Apple Silicon macO
 - `--smoke-test` 必须配新建的隔离 `--test-directory`；迁移和升级验证只能指向隔离目录，不得指向真实 userData。
 - 原生 smoke 冻结（D18）：不再新增段落，只修被改动弄坏的检查；开发版运行方法：先 `pnpm run build`，再 `electron . --smoke-test --test-directory=<新建的临时目录>`，结果在该目录的 `smoke-result.json`。
 - Mac 开发版（`pnpm run desktop`）自 T3.1 起使用独立的数据目录和 Keychain 条目，可以直接用于启动验收；打包版和 smoke 仍按上一条使用隔离目录。smoke 使用模拟钥匙串（见第 5 节），不会弹钥匙串授权窗；代价是 smoke 不再测到真实钥匙串读写，这部分由真机使用覆盖。
-- 因 Harness 运行时未安装而跳过的测试要明确报告，不算通过。当前基线（T22.4）：本机 541 通过 / 0 失败 / 7 跳过（共 548；6 项 Harness、1 项只在 Windows 运行）；CI 安装了两个已验证版本的 Harness 运行时（T8.10、T8.13），macOS 为 547 通过 / 0 失败 / 1 跳过；Windows 为 541 通过、7 项平台跳过（其中 6 项是 T18.3 起只在 macOS 运行的 sh 状态栏组件测试）。本机要跑这 6 项，按插件 README 安装两套运行时并设置四个环境变量。
+- 因 Harness 运行时未安装而跳过的测试要明确报告，不算通过。当前基线（T23.1）：本机 550 通过 / 0 失败 / 7 跳过（共 557；6 项 Harness、1 项只在 Windows 运行）；CI 安装了两个已验证版本的 Harness 运行时（T8.10、T8.13），macOS 为 556 通过 / 0 失败 / 1 跳过；Windows 为 550 通过、7 项平台跳过（其中 6 项是 T18.3 起只在 macOS 运行的 sh 状态栏组件测试）。本机要跑这 6 项，按插件 README 安装两套运行时并设置四个环境变量。
 - `pnpm run typecheck`（T5.5 起：8 个纯领域模块的严格 JSDoc 类型检查，T7.4 / T7.6 加入 `menubar-status.cjs`、`menubar-panel.cjs`，T6.2 加入 `coverage-report.cjs`，T9.13 加入 `upstream-contracts.cjs`，T11.1 加入 `account-overview.cjs`，T11.2 加入 `panel-placement.cjs`，T11.4 加入 `onboarding.cjs`；已接入 CI）必须通过。修改这些模块时同步维护注解；可能缺失的数值写成 `number|null`，不要用 0 代替。
 - 本地服务和预览由执行模型自己启动，并在可用的浏览器中查看，不让用户手动启动。

@@ -12,7 +12,7 @@ export default [
     },
   },
   {
-    files: ['desktop/**/*.cjs', 'scripts/**/*.cjs', 'tests/**/*.cjs'],
+    files: ['desktop/**/*.cjs', 'scripts/**/*.cjs', 'tests/**/*.cjs', 'integrations/**/*.cjs'],
     languageOptions: { sourceType: 'commonjs', globals: globals.node },
   },
   {

@@ -9,7 +9,7 @@
 - 开发机：用户的 Apple Silicon Mac（macOS 15.7.9，Node 24.21.0，pnpm 11.19.0；本机没有全局 pnpm，用 `corepack pnpm@11.19.0` 运行）。项目路径：`~/Documents/commandcode-companion`。用户另有一台 Windows 电脑（D17 ③），用于 Windows 真机验收；执行模型不能直接操作它。
 - 版本控制：Git，源码仓库 https://github.com/junjunup/token-usage-assistant（`main`；2026-10-18 由 commandcode-companion 改名并公开，MIT，见 D11），最新标签 `v1.9.0-beta.7`（上一个 `v1.9.0-beta.6`）。CI（`ci.yml`）在每次推送时运行；打包、校验、升级验证由 Release 工作流完成（见 [docs/RELEASING.md](docs/RELEASING.md)）。阶段 1–5 已完成（性能基线见 [docs/perf-baseline.md](docs/perf-baseline.md)）。
 - 发布产物：放在仓库外的 `~/Documents/TokenUsageAssistant-releases/`，每个版本一个目录（例如 `release-v1.9.0-beta.2/`），CI 报告同时存进 `docs/verification-<版本>/`。四种安装包由 CI 的 Release 工作流产出（见 [docs/RELEASING.md](docs/RELEASING.md)）；公开安装包仓库 https://github.com/junjunup/TokenUsageAssistant（只放安装包）由手动触发的 Publish 工作流发布，目前公开的最新版本是 1.9.0-beta.4（之前公开过 1.8.0-beta.7、beta.8 和 1.9.0-beta.1–beta.3；beta.6 只在源码仓库发布）。beta.5 及更早的 Windows 双包在旧 Windows 机器上。发布用的 secret `PUBLIC_RELEASE_TOKEN`（fine-grained，只授权该公开仓库的 Contents 读写）由用户于 2026-10-15 设置，**2027-01-13 到期**，到期前需要重新生成并用 `gh secret set PUBLIC_RELEASE_TOKEN -R junjunup/token-usage-assistant` 覆盖。
-- 测试基线：`pnpm run test:desktop` 共 548 项，本机 541 通过 / 0 失败 / 7 跳过（6 项 Harness 运行时未装、1 项只在 Windows 运行）；CI 装有两个已验证版本的 Harness 运行时，macOS 547 / 0 / 1，Windows 541 通过、7 项平台跳过（T22.4）。ESLint：0 个错误、0 个警告（T15.1）；`pnpm run typecheck`（T5.5，TypeScript 7.0.2）通过（T4.5b 后；React hooks 的禁用已全部移除，其余逐行禁用都注明了原因）。
+- 测试基线：`pnpm run test:desktop` 共 557 项，本机 550 通过 / 0 失败 / 7 跳过（6 项 Harness 运行时未装、1 项只在 Windows 运行）；CI 装有两个已验证版本的 Harness 运行时，macOS 556 / 0 / 1，Windows 550 通过、7 项平台跳过（T23.1）。ESLint：0 个错误、0 个警告（T15.1）；`pnpm run typecheck`（T5.5，TypeScript 7.0.2）通过（T4.5b 后；React hooks 的禁用已全部移除，其余逐行禁用都注明了原因）。
 
 ## 2. 各能力证据等级
 
@@ -108,7 +108,8 @@
 
 ## 7. 下一步
 
-- **当前：阶段 22「可信度修复」（D29，2026-12-22）已完成，未发版、未出测试包**：执行模型做了第二次第三方深度审查（报告只在本机 `work/reports/第三方深度审查 2026-12-22.md`），你选了「先修这批」。T22.1 过了重置时间的窗口显示「—」，到点通知恢复；T22.2 移除来源时清干净索引；T22.3 更新检查改用不限流的地址、失败会说明；T22.4 百分比标「剩余」、点卡片滚到详情。你的 Mac 上仍是测试包 `dev.74404f0`，要出新包才看得到。报告里的产品方向（「套餐体检」）等你决定，没有写进计划。
+- **当前：阶段 23「让人找得到」（D30，2026-12-22）**：你让执行模型自己规划和维护，目标是第一个 star。查到两个仓库近 14 天的访问量都是 0——问题是没人看到，不是看了不喜欢。T23.1「限额体检」：一条命令、不装应用，看过去 30 天被 Claude 限额拦了几次（`integrations/limit-checkup`）；T23.2 README 首屏重写、中英文新截图、仓库简介与标签。发版与发帖仍各需你点头一次。先看这个脚本有没有人用，再决定要不要把体检做进应用。
+- **上一阶段：阶段 22「可信度修复」（D29，2026-12-22）已完成，未发版、未出测试包**：执行模型做了第二次第三方深度审查（报告只在本机 `work/reports/第三方深度审查 2026-12-22.md`），你选了「先修这批」。T22.1 过了重置时间的窗口显示「—」，到点通知恢复；T22.2 移除来源时清干净索引；T22.3 更新检查改用不限流的地址、失败会说明；T22.4 百分比标「剩余」、点卡片滚到详情。你的 Mac 上仍是测试包 `dev.74404f0`，要出新包才看得到。报告里的产品方向（「套餐体检」）等你决定，没有写进计划。
 - **上一阶段：阶段 21「让用户放心地填 Key」（D28，2026-11-25）已完成，未发版**：连接表单列出只调用的地址（由实际请求代码生成）、本机加密、源码链接、建议单独新建 Key、官方 Key 页面直达，「粘贴」按钮会整理多余的空格 / 引号 / `Bearer `；火山引导建只读子用户（`ArkReadOnlyAccess`，社区实测）；新平台「Kimi 开放平台 · 组织余额（Admin Key）」（只读账单权限，样例验证）。测试包 `1.9.0-beta.8-dev.74404f0`（含阶段 18–21）已装进「应用程序」。
 - **当前：阶段 20「菜单栏显示哪个账户」（D27，2026-11-25）已完成，未发版**：已取消的 Command Code 套餐显示「未订阅」、不告警、排最后（T20.1）；Mac 菜单栏默认跟随前台应用——Claude 桌面版、Codex 应用、Command Code 应用直接对应，终端与编辑器里只运行着 `claude` 或 `codex` 时切到对应账户，其他应用保持上一个；也可改成「自动」或固定某个账户（T20.2–T20.3）。测试包 `1.9.0-beta.8-dev.aac8b57`（含阶段 18–20）已装进「应用程序」，你在真实数据下确认菜单栏跟随切换正常（2026-11-25）。
 - **当前：阶段 19「Claude 桌面版的实时额度」（D26，2026-11-24）已完成，未发版**：Claude 桌面版不运行状态栏命令，桌面版会话的额度改由额度同步模组提供（`integrations/claude-desktop-mod`，一行命令 `claude plugin install token-usage-quota-sync --marketplace junjunup/token-usage-assistant` 安装，已装在你的 Mac 上并实测）；Claude 账户详情显示是否已安装并给出安装命令；「接入所有会话」改为只说终端会话。额度只用真实数据，不估算（用户 11-24 明确）。「应用程序」里的测试包 dev.4496aba 不含 T19.2 的界面，模组的数据照常进入它。

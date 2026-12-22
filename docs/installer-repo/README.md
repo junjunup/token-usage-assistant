@@ -2,11 +2,11 @@
 
 **中文** · [English](#english)
 
-**在 Windows 托盘里同时盯住多个 AI 编程平台的额度和余额，每个数字都说得清来源。** 手上开着好几个 Coding Plan 和按量 Key 时，不用再挨个开控制台：哪个账户快用完、什么时候重置、本机工具实际用了多少 Token，一屏看清。Windows 优先，Apple Silicon Mac 也能用；凭据只保存在本机并加密，没有服务器、不收集遥测、不调用任何模型。非任何平台的官方客户端。
+**GLM、Kimi、MiniMax、DeepSeek、Claude、Codex……手上所有 AI 编程套餐还剩多少、什么时候重置，放在一个窗口里看。** 哪个快用完，Windows 托盘或 Mac 菜单栏的图标会变色，不用再挨个开控制台。只读；Key 只加密存在你的电脑上；没有服务器，不收集数据，不调用任何模型。非任何平台的官方客户端。
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junjunup/token-usage-assistant/main/docs/readme/overview-dark.png">
-  <img src="https://raw.githubusercontent.com/junjunup/token-usage-assistant/main/docs/readme/overview-light.png" alt="用量总览：上面是全部账户（按剩余最少排序的额度窗口、重置时间与按量余额），下面是本机工具今天和近 7 天的 Token（示例数据）" width="900">
+  <img src="https://raw.githubusercontent.com/junjunup/token-usage-assistant/main/docs/readme/overview-light.png" alt="用量总览：10 个账户按剩余最少排序，Claude 的 5 小时窗口只剩 12%，显示为黄色（示例数据）" width="900">
 </picture>
 
 <sub>截图使用应用内置的示例数据，不是真实账户。</sub>
@@ -36,7 +36,14 @@
 
 ## English
 
-**Watch the quota and balance of several AI coding platforms at once from the Windows tray, and know where every number comes from.** When you juggle several coding plans and pay-as-you-go keys, there is no need to open each console: which account is running out, when it resets, and how many tokens your local tools really used, all on one screen. Windows first; Apple Silicon Macs work too. Credentials stay on your machine, encrypted; no server, no telemetry, no model calls. Not an official client of any platform.
+**Claude, Codex, GLM, Kimi, MiniMax, DeepSeek and more: see what is left of every AI coding plan, and when it resets, in one window.** When one runs low, the icon in the Windows tray or Mac menu bar changes color, so there is no need to open each console. Read-only; keys stay on your computer, encrypted; no server, no telemetry, no model calls. Not an official client of any platform.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junjunup/token-usage-assistant/main/docs/readme/overview-en-dark.png">
+  <img src="https://raw.githubusercontent.com/junjunup/token-usage-assistant/main/docs/readme/overview-en-light.png" alt="Overview: ten accounts sorted by least left (sample data)" width="900">
+</picture>
+
+<sub>Built-in sample data, not a real account.</sub>
 
 > **The interface follows your system language (Chinese or English); you can switch it in Settings.**
 
