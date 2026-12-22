@@ -2,18 +2,55 @@
 
 [中文](README.md) · **English**
 
-**Watch the quota and balance of several AI coding platforms at once from the Windows tray, and know where every number comes from.** When you juggle several coding plans and pay-as-you-go keys, there is no need to open each console: which account is running out, when it resets, and how many tokens your local tools really used, all on one screen. Windows first; Apple Silicon Macs work too. Credentials stay on your machine, encrypted; no server, no telemetry, no model calls. Not an official client of any platform.
+**Claude, Codex, GLM, Kimi, MiniMax, DeepSeek and more: see what is left of every AI coding plan, and when it resets, in one window.** When one runs low, the icon in the Windows tray or Mac menu bar changes color, so there is no need to open each console. Read-only; keys stay on your computer, encrypted; no server, no telemetry, no model calls. Not an official client of any platform.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/overview-dark.png">
-  <img src="docs/readme/overview-light.png" alt="Usage overview: every account on top (quota windows sorted by least remaining, reset times and balances), local tool tokens for today and the last 7 days below (sample data)" width="900">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/overview-en-dark.png">
+  <img src="docs/readme/overview-en-light.png" alt="Overview: ten accounts sorted by least left; Claude's 5-hour window has 12% left and is shown in amber; local tool tokens for today and the last 7 days below (sample data)" width="900">
 </picture>
 
-<sub>Screenshots use the app's built-in sample data, not a real account, and show the Chinese interface.</sub>
+<sub>Screenshots use the app's built-in sample data, not a real account.</sub>
 
 **[Download](https://github.com/junjunup/TokenUsageAssistant/releases)**: Windows Setup / Portable, macOS DMG / ZIP, with SHA256 checksums. Installing and first launch: see [Install and upgrade](docs/INSTALL.md#english).
 
 Current version: **1.9.0-beta.8** (beta, not signed or notarized). History: [CHANGELOG.md](CHANGELOG.md) (Chinese).
+
+## Try one command first, nothing to install
+
+**How many times did Claude's usage limits stop you in the last 30 days?** Worth a look before you upgrade your plan. Run it where you use Claude Code (macOS / Linux, Node.js 18+):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/junjunup/token-usage-assistant/main/integrations/limit-checkup/limit-checkup.cjs | node -
+```
+
+```
+  Claude limit checkup · last 30 days
+
+  5-hour limit   stopped you 9 times
+                 reset was 2h 35m away on average, 4h 05m at most
+  Weekly limit   stopped you once
+                 reset was 1d 12h away
+
+  Which days
+    Dec 2   ■ 1
+    Dec 8   ■■ 2
+    Dec 9   ■ 1
+    Dec 10  ■■■ 3
+    Dec 11  ■ 1
+    Dec 12  ■■ 2
+
+  What time
+    night 0–6        ·
+    morning 6–12     ■■ 2
+    afternoon 12–18  ■■■■■■ 6
+    evening 18–24    ■■ 2
+
+  → 9 of the 10 fell between Dec 8 and Dec 12.
+```
+
+<sub>Sample data.</sub>
+
+It counts the rejections Claude Code itself logs on your computer, so nothing is estimated. It reads no conversation, sends nothing and writes no files. For the Windows command, the Claude Code plugin and how stops are counted, see [Limit checkup](integrations/limit-checkup/README.md#english).
 
 ## What it does
 
@@ -25,8 +62,8 @@ Current version: **1.9.0-beta.8** (beta, not signed or notarized). History: [CHA
 - **Honest numbers**: missing data shows "—", never 0; platform quotas and local usage are never added together; no comparison when coverage is incomplete.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/panel-dark.png">
-  <img src="docs/readme/panel-light.png" alt="Tray / menu bar panel: the current account's quota windows, a pace warning and what other accounts have left (sample data; the screenshot shows the Chinese interface)" width="320">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/panel-en-dark.png">
+  <img src="docs/readme/panel-en-light.png" alt="Tray / menu bar panel: the current account's quota windows, a pace warning and what other accounts have left (sample data)" width="320">
 </picture>
 
 ## Before you start
@@ -112,7 +149,7 @@ Node 24.x, pnpm 11.19.0, Electron 44.9.3 (locked in `pnpm-lock.yaml`).
 ```bash
 pnpm install
 pnpm run dev               # browser preview (sample data)
-pnpm run test:desktop      # desktop and analytics tests (baseline: 541 pass / 0 fail / 7 skipped locally; 547 / 0 / 1 on macOS CI with Harness runtimes)
+pnpm run test:desktop      # desktop and analytics tests (baseline: 550 pass / 0 fail / 7 skipped locally; 556 / 0 / 1 on macOS CI with Harness runtimes)
 pnpm run lint              # ESLint
 pnpm run typecheck         # strict type check of the pure domain modules (required in CI)
 pnpm run format:check      # Prettier (pnpm run format to fix)

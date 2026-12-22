@@ -2,11 +2,11 @@
 
 **中文** · [English](README.en.md)
 
-**在 Windows 托盘里同时盯住多个 AI 编程平台的额度和余额，每个数字都说得清来源。** 手上开着好几个 Coding Plan 和按量 Key 时，不用再挨个开控制台：哪个账户快用完、什么时候重置、本机工具实际用了多少 Token，一屏看清。Windows 优先，Apple Silicon Mac 也能用；凭据只保存在本机并加密，没有服务器、不收集遥测、不调用任何模型。非任何平台的官方客户端。
+**GLM、Kimi、MiniMax、DeepSeek、Claude、Codex……手上所有 AI 编程套餐还剩多少、什么时候重置，放在一个窗口里看。** 哪个快用完，Windows 托盘或 Mac 菜单栏的图标会变色，不用再挨个开控制台。只读；Key 只加密存在你的电脑上；没有服务器，不收集数据，不调用任何模型。非任何平台的官方客户端。
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme/overview-dark.png">
-  <img src="docs/readme/overview-light.png" alt="用量总览：上面是全部账户（按剩余最少排序的额度窗口、重置时间与按量余额），下面是本机工具今天和近 7 天的 Token（示例数据）" width="900">
+  <img src="docs/readme/overview-light.png" alt="用量总览：10 个账户按剩余最少排序，Claude 的 5 小时窗口只剩 12%，显示为黄色；下面是本机工具今天和近 7 天的 Token（示例数据）" width="900">
 </picture>
 
 <sub>截图使用应用内置的示例数据，不是真实账户。</sub>
@@ -14,6 +14,43 @@
 **[下载安装包](https://github.com/junjunup/TokenUsageAssistant/releases)**：Windows 安装版 / 便携版、macOS DMG / ZIP，附 SHA256 校验。安装与首次打开见 [安装与升级](docs/INSTALL.md)。
 
 当前版本：**1.9.0-beta.8**（开发测试版，未签名、未公证）。更新历史见 [CHANGELOG.md](CHANGELOG.md)。
+
+## 不装应用，先试一条命令
+
+**过去 30 天，Claude 的限额拦了你几次？** 该不该升档，先看这个。在用 Claude Code 的电脑上运行（macOS / Linux，需要 Node.js 18 以上）：
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/junjunup/token-usage-assistant/main/integrations/limit-checkup/limit-checkup.cjs | node -
+```
+
+```
+  Claude 限额体检 · 近 30 天
+
+  5 小时上限   拦下 9 次
+               被拦时离重置平均还有 2 小时 35 分，最长 4 小时 5 分
+  每周上限     拦下 1 次
+               被拦时离重置还有 1 天 12 小时
+
+  哪几天
+    12 月 2 日   ■ 1
+    12 月 8 日   ■■ 2
+    12 月 9 日   ■ 1
+    12 月 10 日  ■■■ 3
+    12 月 11 日  ■ 1
+    12 月 12 日  ■■ 2
+
+  什么时候
+    凌晨 0–6 点    ·
+    上午 6–12 点   ■■ 2
+    下午 12–18 点  ■■■■■■ 6
+    晚上 18–24 点  ■■ 2
+
+  → 10 次里有 9 次集中在 12 月 8 日到 12 月 12 日。
+```
+
+<sub>示例数据。</sub>
+
+数的是 Claude Code 自己写在本机的拒绝记录，不是估算；不读对话，不联网，不写文件。Windows 的命令、Claude Code 插件装法和数字口径见[限额体检](integrations/limit-checkup/README.md)。
 
 ## 能做什么
 
@@ -112,7 +149,7 @@
 ```bash
 pnpm install
 pnpm run dev               # 浏览器预览（示例数据）
-pnpm run test:desktop      # 桌面与分析测试（基线：本机 541 通过 / 0 失败 / 7 跳过；CI 装了 Harness 运行时，macOS 547 / 0 / 1）
+pnpm run test:desktop      # 桌面与分析测试（基线：本机 550 通过 / 0 失败 / 7 跳过；CI 装了 Harness 运行时，macOS 556 / 0 / 1）
 pnpm run lint              # ESLint
 pnpm run typecheck         # 纯领域模块的严格类型检查（CI 必跑）
 pnpm run format:check      # Prettier 检查（pnpm run format 自动格式化）

@@ -52,13 +52,21 @@ test('installer README and public notes stay aligned with the source READMEs', (
   const installer = read('docs/installer-repo/README.md');
   const raw = 'https://raw.githubusercontent.com/junjunup/token-usage-assistant/main/';
   const shots = [...installer.matchAll(/(?:src|srcset)="([^"]+)"/g)].map((m) => m[1]);
-  assert.equal(shots.length, 2);
-  for (const url of shots) {
+  // T23.2: the Chinese part shows the Chinese interface, the English part the English one, each as in its README.
+  assert.equal(shots.length, 4);
+  shots.forEach((url, i) => {
     assert.ok(url.startsWith(raw), url);
-    const file = url.slice(raw.length);
+    const file = url.slice(raw.length),
+      readme = i < 2 ? 'README.md' : 'README.en.md';
+    assert.equal(file.includes('-en-'), i >= 2, file);
     assert.ok(fs.existsSync(path.join(root, file)), file);
-    for (const readme of ['README.md', 'README.en.md'])
-      assert.ok(read(readme).includes(`"${file}"`), `${readme}: ${file}`);
+    assert.ok(read(readme).includes(`"${file}"`), `${readme}: ${file}`);
+  });
+  for (const readme of ['README.md', 'README.en.md']) {
+    const pitch = read(readme)
+      .split('\n')
+      .find((line) => line.startsWith('**') && line.length > 80);
+    assert.ok(installer.includes(pitch), readme + ' and the installer page open with the same sentence');
   }
   const blob = 'https://github.com/junjunup/token-usage-assistant/blob/main/';
   for (const doc of [

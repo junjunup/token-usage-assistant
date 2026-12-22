@@ -1,0 +1,8 @@
+{
+  "name": "limit-checkup",
+  "version": "0.1.0",
+  "description": "How often did Claude's 5-hour and weekly limits stop you? Counts the rejections Claude Code logs on this computer: which limit, which days, how far the reset was. Read-only, no network. 限额体检：过去 30 天被哪个上限拦了几次。",
+  "author": { "name": "Token 用量助手" },
+  "homepage": "https://github.com/junjunup/token-usage-assistant/tree/main/integrations/limit-checkup",
+  "license": "MIT"
+}
