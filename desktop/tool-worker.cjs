@@ -8,9 +8,39 @@ const { aggregateTools, exportRecords } = require('./tool-analytics.cjs');
 const { toolKind } = require('./tool-kinds/index.cjs');
 const { associateRows } = require('./association-rules.cjs');
 const { dedupeAgainstOtlp } = require('./claude-log-reader.cjs');
+/**
+ * T22.2: drop everything the index holds for sources that are no longer in the list. Every table with a source_id
+ * column is covered, so a new reader's cache table needs no code here. Freed pages are overwritten, and the write-ahead
+ * log is emptied, so removed session ids do not linger in the file.
+ * @param {DatabaseSync} db
+ * @param {string[]} keep the ids of every configured source, enabled or not
+ */
+function pruneIndex(db, keep) {
+  const tables = db
+    .prepare(
+      "SELECT m.name AS name FROM sqlite_master m JOIN pragma_table_info(m.name) c ON c.name='source_id' WHERE m.type='table'",
+    )
+    .all();
+  const marks = keep.map(() => '?').join(',');
+  let removed = 0;
+  db.exec('PRAGMA secure_delete=ON; BEGIN IMMEDIATE');
+  try {
+    for (const { name } of tables)
+      removed += Number(
+        db.prepare(`DELETE FROM "${String(name).replaceAll('"', '""')}" WHERE source_id NOT IN (${marks})`).run(...keep)
+          .changes,
+      );
+    db.exec('COMMIT');
+  } catch (e) {
+    db.exec('ROLLBACK');
+    throw e;
+  }
+  if (removed) db.exec('PRAGMA wal_checkpoint(TRUNCATE)');
+  return removed;
+}
 // timings (optional): per-source diagnostics collected for the main-thread log; never part of the result.
 function execute(
-  { operation, indexFile, sourceId, sources, range, filters, prices, associationRules = [] },
+  { operation, indexFile, keepSources = null, sources, range, filters, prices, associationRules = [] },
   timings = [],
 ) {
   let db;
@@ -18,13 +48,9 @@ function execute(
     fs.mkdirSync(path.dirname(indexFile), { recursive: true });
     db = new DatabaseSync(indexFile, { enableLoadExtension: false });
     initIndex(db);
-    if (operation === 'remove') {
-      db.prepare('DELETE FROM tool_records WHERE source_id=?').run(sourceId);
-      db.prepare('DELETE FROM tool_cursors WHERE source_id=?').run(sourceId);
-      if (db.prepare("SELECT 1 FROM sqlite_master WHERE name='codex_files'").get())
-        db.prepare('DELETE FROM codex_files WHERE source_id=?').run(sourceId);
-      return { removed: true };
-    }
+    // Committed before any scan, so a scan that is stopped later does not undo it.
+    if (Array.isArray(keepSources)) pruneIndex(db, keepSources);
+    if (operation === 'remove') return { source: 'tools', status: 'ready', summary: null };
     const records = [],
       reports = [],
       zcodeIdentities = new Set(),

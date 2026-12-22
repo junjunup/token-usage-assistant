@@ -401,3 +401,92 @@ test('T8.13 / T9.13: every well-formed Harness version is read without a version
   );
   assert.equal((await query(sources)).sourceReports.find((s) => s.id === u.id).status, 'schema');
 });
+// T22.2: removing a source leaves nothing of it in the index, whatever its kind.
+const indexRows = (store, sourceId) => {
+  const db = new DatabaseSync(store.file('tool-usage.sqlite'));
+  try {
+    return db
+      .prepare(
+        "SELECT m.name AS name FROM sqlite_master m JOIN pragma_table_info(m.name) c ON c.name='source_id' WHERE m.type='table'",
+      )
+      .all()
+      .map(({ name }) => [name, db.prepare(`SELECT count(*) AS n FROM "${name}" WHERE source_id=?`).get(sourceId).n])
+      .filter(([, n]) => n);
+  } finally {
+    db.close();
+  }
+};
+const sessionLog = (dir) => {
+  const home = path.join(dir, 'claude-home'),
+    file = path.join(home, 'projects', 'p', 's.jsonl');
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(
+    file,
+    JSON.stringify({
+      type: 'assistant',
+      sessionId: 'REMOVED-SESSION-ID',
+      requestId: 'req_1',
+      timestamp: new Date(now - 1000).toISOString(),
+      message: { id: 'm1', model: 'synthetic', usage: { input_tokens: 10, output_tokens: 5 } },
+    }) + '\n',
+  );
+  return home;
+};
+const indexBytes = (store) =>
+  ['', '-wal']
+    .map((suffix) => store.file('tool-usage.sqlite') + suffix)
+    .filter((f) => fs.existsSync(f))
+    .map((f) => fs.readFileSync(f, 'latin1'))
+    .join('');
+
+test('T22.2: removing a source clears every table and the file itself, and keeps the other sources', async (t) => {
+  const { dir, store, sources, hfile } = setup(t),
+    logs = sources.add({ kind: 'claude-code-logs', file: sessionLog(dir) }),
+    h = sources.add({ kind: 'harness', file: hfile });
+  await query(sources);
+  assert.deepEqual(indexRows(store, logs.id), [['claude_log_files', 1]]);
+  assert.match(indexBytes(store), /REMOVED-SESSION-ID/);
+  await sources.remove(logs.id);
+  assert.deepEqual(indexRows(store, logs.id), []);
+  assert.doesNotMatch(indexBytes(store), /REMOVED-SESSION-ID/);
+  assert.ok(indexRows(store, h.id).length, 'the other source keeps its records');
+  const saved = JSON.parse(fs.readFileSync(store.file('tool-source-status.json'), 'utf8'));
+  assert.equal(logs.id in saved, false);
+});
+test('T22.2: a cleanup stopped by the next analysis is done by that analysis', async (t) => {
+  const { dir, store, sources, hfile } = setup(t),
+    logs = sources.add({ kind: 'claude-code-logs', file: sessionLog(dir) });
+  sources.add({ kind: 'harness', file: hfile });
+  await query(sources);
+  // The interface asks again as soon as the source list changes, which stops the removal's own run.
+  let again;
+  sources.once('change', () => {
+    again = new Promise((resolve) => setImmediate(() => resolve(query(sources))));
+  });
+  await sources.remove(logs.id);
+  await again;
+  assert.deepEqual(indexRows(store, logs.id), []);
+});
+test('T22.2: leftovers of earlier versions go with the first run after a start; an unreadable list clears nothing', async (t) => {
+  const { store, sources, hfile } = setup(t),
+    h = sources.add({ kind: 'harness', file: hfile });
+  await query(sources);
+  const db = new DatabaseSync(store.file('tool-usage.sqlite'));
+  db.exec(
+    'CREATE TABLE IF NOT EXISTS gemini_files(source_id TEXT,file TEXT,size INTEGER,modified REAL,rows TEXT,fields TEXT,PRIMARY KEY(source_id,file))',
+  );
+  db.prepare('INSERT INTO gemini_files VALUES (?,?,?,?,?,?)').run('gone', '/x', 1, 1, '[]', '[]');
+  db.close();
+  const kept = indexRows(store, h.id);
+  fs.renameSync(store.file('tool-sources.json'), store.file('tool-sources.good'));
+  fs.writeFileSync(store.file('tool-sources.json'), 'BROKEN');
+  const broken = new ToolSources({ store, now: () => now });
+  t.after(() => broken.dispose());
+  await query(broken);
+  assert.deepEqual([indexRows(store, 'gone').length, indexRows(store, h.id)], [1, kept]);
+  fs.renameSync(store.file('tool-sources.good'), store.file('tool-sources.json'));
+  const restarted = new ToolSources({ store, now: () => now });
+  t.after(() => restarted.dispose());
+  await query(restarted);
+  assert.deepEqual([indexRows(store, 'gone'), indexRows(store, h.id)], [[], kept]);
+});

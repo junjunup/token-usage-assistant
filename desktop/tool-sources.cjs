@@ -47,6 +47,9 @@ class ToolSources extends EventEmitter {
     this.issue = '';
     this.closed = false;
     this.runToken = 0;
+    // T22.2: index cleanups asked for / finished. The first run after a start also clears what earlier versions left.
+    this.pruneWanted = 1;
+    this.pruneDone = 0;
     this.pendingId = null;
     this.configFile = store.file('tool-sources.json');
     this.indexFile = store.file('tool-usage.sqlite');
@@ -245,9 +248,12 @@ class ToolSources extends EventEmitter {
     }
     this.runtime.delete(id);
     this.revision++;
+    this.pruneWanted++;
+    this.saveStatus();
     this.emit('change');
-    // The index is assistant-owned. Cleanup runs off the UI thread and is idempotent.
-    await this.run({ operation: 'remove', sourceId: id }, 'remove-' + id);
+    // The index is assistant-owned. Cleanup runs off the UI thread. The interface asks for a new analysis right after
+    // the change event, which stops this run; that analysis then cleans up first (T22.2).
+    await this.run({ operation: 'remove' }, 'remove-' + id);
     return true;
   }
   async stop(active) {
@@ -268,10 +274,13 @@ class ToolSources extends EventEmitter {
     await this.stop(this.active);
     if (this.closed || token !== this.runToken) return { source: 'tools', status: 'cancelled', summary: null };
     this.pendingId = null;
+    // An unreadable source list (this.issue) is never taken for "no sources".
+    const wanted = this.pruneWanted,
+      keepSources = wanted !== this.pruneDone && !this.issue ? this.entries.map((s) => s.id) : null;
     return new Promise((resolve) => {
       let done = false;
       const worker = new Worker(path.join(__dirname, 'tool-worker.cjs'), {
-        workerData: { ...data, indexFile: this.indexFile },
+        workerData: { ...data, keepSources, indexFile: this.indexFile },
       });
       const started = Date.now();
       const active = {
@@ -310,7 +319,11 @@ class ToolSources extends EventEmitter {
         worker.terminate();
       }, this.timeoutMs);
       this.active = active;
-      worker.once('message', active.finish);
+      worker.once('message', (result) => {
+        // Any answer but an error means the cleanup was committed.
+        if (keepSources && result?.status !== 'error') this.pruneDone = wanted;
+        active.finish(result);
+      });
       worker.once('error', () =>
         active.finish({
           source: 'tools',
@@ -401,6 +414,28 @@ class ToolSources extends EventEmitter {
         fieldChange: change ? { ...change, at: this.now() } : previous?.fieldChange || null,
       });
     }
+    this.saveStatus();
+    this.emit('status');
+    return {
+      ...result,
+      source: 'tools',
+      range,
+      accountId: result.accountId || null,
+      credits: null,
+      prediction: null,
+      association: result.association
+        ? {
+            ...result.association,
+            issues: (associationContext?.rules || [])
+              .filter((r) => !r.valid && sources.some((s) => s.id === r.sourceId))
+              .map((r) => ({ id: r.id, message: r.message })),
+            configurationIssue: associationContext?.issue || '',
+          }
+        : null,
+    };
+  }
+  // Per-source times and counter names (never values), for the source cards after a restart.
+  saveStatus() {
     const timestamps = Object.fromEntries(
       this.entries.map((source) => {
         const saved = this.runtime.get(source.id);
@@ -421,24 +456,6 @@ class ToolSources extends EventEmitter {
     } catch (e) {
       log.warn('tool-sources', 'status-write-failed', { errno: e?.code });
     }
-    this.emit('status');
-    return {
-      ...result,
-      source: 'tools',
-      range,
-      accountId: result.accountId || null,
-      credits: null,
-      prediction: null,
-      association: result.association
-        ? {
-            ...result.association,
-            issues: (associationContext?.rules || [])
-              .filter((r) => !r.valid && sources.some((s) => s.id === r.sourceId))
-              .map((r) => ({ id: r.id, message: r.message })),
-            configurationIssue: associationContext?.issue || '',
-          }
-        : null,
-    };
   }
   async sync(id, prices = {}) {
     this.require(id);
