@@ -4,9 +4,13 @@
 const { log } = require('./logger.cjs');
 
 const REPOSITORY = 'junjunup/TokenUsageAssistant';
+// T22.3: the release feed is the first choice: the API allows 60 anonymous requests an hour per address, which a shared
+// or proxied connection uses up (403). The API stays as the second choice when the feed gives nothing.
+const FEED_URL = `https://github.com/${REPOSITORY}/releases.atom`;
 const RELEASES_URL = `https://api.github.com/repos/${REPOSITORY}/releases?per_page=30`;
 const PAGE_PREFIX = `https://github.com/${REPOSITORY}/releases/tag/`;
-const DAY = 24 * 60 * 60 * 1000;
+const HOUR = 60 * 60 * 1000;
+const DAY = 24 * HOUR;
 const MAX_BYTES = 2_000_000;
 
 // x.y.z or x.y.z-beta.N (also -alpha.N / -rc.N). Anything else is ignored. A local development build adds
@@ -56,19 +60,60 @@ function newestRelease(releases) {
   return best;
 }
 
+/**
+ * The releases named in the feed, in the shape of the API's list. Release notes are escaped inside the feed, so an
+ * <id> element is always the feed's own.
+ * @param {string} xml
+ * @returns {{ tag_name: string }[]}
+ */
+function feedReleases(xml) {
+  return [...xml.matchAll(/<id>tag:github\.com,2008:Repository\/\d+\/([^<\s]+)<\/id>/g)].map((m) => ({
+    tag_name: m[1],
+  }));
+}
+
+const SOURCES = [
+  {
+    url: FEED_URL,
+    accept: 'application/atom+xml',
+    read: (/** @type {string} */ body) => {
+      const releases = feedReleases(body);
+      if (!releases.length) throw new Error('empty');
+      return releases;
+    },
+  },
+  {
+    url: RELEASES_URL,
+    accept: 'application/vnd.github+json',
+    read: (/** @type {string} */ body) => {
+      const releases = JSON.parse(body);
+      if (!Array.isArray(releases)) throw new Error('schema');
+      return releases;
+    },
+  },
+];
+
 class UpdateChecker {
   /**
    * @param {{ currentVersion: string, fetch: (url: string, init: any) => Promise<any>, now?: () => number,
-   *   intervalMs?: number, timeoutMs?: number, onChange?: (state: any) => void }} options
+   *   intervalMs?: number, retryMs?: number, timeoutMs?: number, onChange?: (state: any) => void }} options
    */
-  constructor({ currentVersion, fetch, now = Date.now, intervalMs = DAY, timeoutMs = 15000, onChange = () => {} }) {
-    Object.assign(this, { currentVersion, fetch, now, intervalMs, timeoutMs, onChange });
+  constructor({
+    currentVersion,
+    fetch,
+    now = Date.now,
+    intervalMs = DAY,
+    retryMs = HOUR,
+    timeoutMs = 15000,
+    onChange = () => {},
+  }) {
+    Object.assign(this, { currentVersion, fetch, now, intervalMs, retryMs, timeoutMs, onChange });
     /** @type {ReturnType<typeof setTimeout>|null} */
     this.timer = null;
     this.running = false;
-    this.state = { status: 'idle', latest: null, checkedAt: null };
+    this.state = { status: 'idle', latest: null, checkedAt: null, failing: false };
   }
-  // Check now, then every intervalMs, until stop().
+  // Check now, then every intervalMs (retryMs after a failure), until stop().
   start() {
     if (this.running) return;
     this.running = true;
@@ -78,47 +123,79 @@ class UpdateChecker {
     this.running = false;
     if (this.timer) clearTimeout(this.timer);
     this.timer = null;
-    this.state = { status: 'idle', latest: null, checkedAt: null };
+    this.state = { status: 'idle', latest: null, checkedAt: null, failing: false };
     this.onChange(this.state);
   }
   schedule() {
     if (this.timer) clearTimeout(this.timer);
-    this.timer = this.running ? setTimeout(() => this.check(), this.intervalMs) : null;
+    const delay = this.state.failing ? this.retryMs : this.intervalMs;
+    this.timer = this.running ? setTimeout(() => this.check(), delay) : null;
     this.timer?.unref?.();
   }
-  async check() {
-    if (!this.running) return this.state;
+  /** @param {typeof SOURCES[number]} source @returns {Promise<any[]|null>} the releases, or null when it failed */
+  async request(source) {
     const controller = new AbortController(),
       timeout = setTimeout(() => controller.abort(), this.timeoutMs),
       started = this.now();
     try {
-      const response = await this.fetch(RELEASES_URL, {
+      const response = await this.fetch(source.url, {
         method: 'GET',
         redirect: 'error',
         signal: controller.signal,
-        headers: { Accept: 'application/vnd.github+json', 'User-Agent': `TokenUsageAssistant/${this.currentVersion}` },
+        headers: { Accept: source.accept, 'User-Agent': `TokenUsageAssistant/${this.currentVersion}` },
       });
-      // Rate limits (403/429) and other failures are silent: the next cycle simply tries again.
       if (!response.ok) {
         log.info('update', 'http', { status: response.status, durationMs: this.now() - started });
-        return this.state;
+        return null;
       }
       const body = await response.text();
       if (body.length > MAX_BYTES) throw new Error('size');
-      const latest = newestRelease(JSON.parse(body));
-      if (!this.running) return this.state;
-      const newer = !!latest && compareVersions(latest.version, this.currentVersion) > 0;
-      this.state = { status: newer ? 'available' : 'current', latest: newer ? latest : null, checkedAt: this.now() };
-      log.info('update', 'checked', { status: newer ? 1 : 0, durationMs: this.now() - started });
-      this.onChange(this.state);
+      return source.read(body);
     } catch {
       log.info('update', 'failed', { durationMs: this.now() - started });
+      return null;
     } finally {
       clearTimeout(timeout);
-      this.schedule();
     }
+  }
+  async check() {
+    if (!this.running) return this.state;
+    const started = this.now();
+    let releases = null;
+    for (const source of SOURCES) {
+      releases = await this.request(source);
+      if (!this.running) return this.state;
+      if (releases) break;
+    }
+    if (releases) {
+      const latest = newestRelease(releases),
+        newer = !!latest && compareVersions(latest.version, this.currentVersion) > 0;
+      this.state = {
+        status: newer ? 'available' : 'current',
+        latest: newer ? latest : null,
+        checkedAt: this.now(),
+        failing: false,
+      };
+      log.info('update', 'checked', { status: newer ? 1 : 0, durationMs: this.now() - started });
+      this.onChange(this.state);
+    } else if (!this.state.failing) {
+      // What was known before stays; the settings row says that the last attempts did not get through.
+      this.state = { ...this.state, failing: true };
+      this.onChange(this.state);
+    }
+    this.schedule();
     return this.state;
   }
 }
 
-module.exports = { UpdateChecker, compareVersions, parseVersion, newestRelease, REPOSITORY, RELEASES_URL, PAGE_PREFIX };
+module.exports = {
+  UpdateChecker,
+  compareVersions,
+  parseVersion,
+  newestRelease,
+  feedReleases,
+  REPOSITORY,
+  FEED_URL,
+  RELEASES_URL,
+  PAGE_PREFIX,
+};

@@ -206,6 +206,7 @@ function state() {
       status: updates?.state.status || 'idle',
       version: updates?.state.latest?.version || null,
       checkedAt: updates?.state.checkedAt || null,
+      failing: !!updates?.state.failing,
       // T12.8: only the installed Windows build can download and install the update itself (after two clicks).
       install: installer?.supported ? installer.state : null,
     },

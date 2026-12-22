@@ -165,6 +165,10 @@ export const EN = {
   '启动时和每 24 小时向 GitHub 请求公开版本列表，不发送账户或设备信息。':
     'At start and every 24 hours the public release list is requested from GitHub, with no account or device information.',
   开启检查更新: 'Turn on update checks',
+  '最近没连上 GitHub，会自动重试；上次查到是 {v0}':
+    'GitHub could not be reached lately; retrying automatically. Last successful check: {v0}',
+  '还没连上 GitHub，不知道有没有新版本；会自动重试':
+    'GitHub has not been reached yet, so a newer version may exist; retrying automatically',
   'Claude Code 状态栏': 'Claude Code status line',
   '在 Claude Code 底部显示本会话额度和最紧的其他账户':
     "Show this session's quota and the tightest other account at the bottom of Claude Code",
