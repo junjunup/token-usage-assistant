@@ -95,6 +95,10 @@ jobs:
       - name: Build
         run: pnpm run build
 
+      # T23.6: the website, including the app's interface as its demo.
+      - name: Build the website
+        run: pnpm run build:site
+
   # T11.7 (D17 ②): the generated winget manifest must pass winget's own validation. Placeholder hash, so this checks
   # the schema and fields only; the real hashes come from the release's SHA256SUMS.txt (T11.9).
   winget-manifest:

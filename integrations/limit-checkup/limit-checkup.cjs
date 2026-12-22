@@ -84,24 +84,25 @@ function defaultRoots(env = process.env, home = os.homedir()) {
   return [path.join(home, '.claude'), path.join(home, '.config', 'claude')];
 }
 
-const NEEDLES = [Buffer.from('"quotaLimits"'), Buffer.from('"rate_limit"')];
-// The records of rejected requests in one file. latin1 keeps bytes as they are: the fields read here are ASCII.
-function rejections(file, chunkSize = 4 << 20) {
-  const found = [],
-    fd = fs.openSync(file, 'r');
+const NEEDLES = ['"quotaLimits"', '"rate_limit"'];
+// The records of rejected requests, from a log handed over piece by piece. The pieces are latin1 text: one character
+// per byte, so nothing is lost where a piece cuts a character in two, and the fields read here are ASCII.
+function rejectionReader() {
+  const found = [];
+  let rest = '';
   const lines = (block) => {
     const starts = new Set();
     for (const needle of NEEDLES)
       for (let at = block.indexOf(needle); at !== -1;) {
-        const end = block.indexOf(10, at);
-        starts.add(block.lastIndexOf(10, at) + 1);
+        const end = block.indexOf('\n', at);
+        starts.add(block.lastIndexOf('\n', at) + 1);
         at = end === -1 ? -1 : block.indexOf(needle, end);
       }
     for (const start of starts) {
-      const end = block.indexOf(10, start);
+      const end = block.indexOf('\n', start);
       let r;
       try {
-        r = topFields(block.toString('latin1', start, end === -1 ? block.length : end), [
+        r = topFields(block.slice(start, end === -1 ? block.length : end), [
           'type',
           'timestamp',
           'error',
@@ -120,51 +121,68 @@ function rejections(file, chunkSize = 4 << 20) {
       } else if (r.error === 'rate_limit') found.push({ at });
     }
   };
-  try {
-    let rest = Buffer.alloc(0);
-    for (;;) {
-      const chunk = Buffer.allocUnsafe(chunkSize),
-        n = fs.readSync(fd, chunk, 0, chunkSize, null);
-      if (!n) break;
-      const block = Buffer.concat([rest, chunk.subarray(0, n)]),
-        cut = block.lastIndexOf(10) + 1;
-      if (cut) lines(block.subarray(0, cut));
-      rest = block.subarray(cut);
-    }
-    if (rest.length) lines(rest);
-  } finally {
-    fs.closeSync(fd);
-  }
-  return found;
+  return {
+    push(piece) {
+      const block = rest + piece,
+        cut = block.lastIndexOf('\n') + 1;
+      if (cut) lines(block.slice(0, cut));
+      rest = block.slice(cut);
+    },
+    end() {
+      if (rest) lines(rest);
+      return found;
+    },
+  };
 }
 // When a log begins: the first dated record in its first 64 KB.
-function firstTime(file) {
-  const fd = fs.openSync(file, 'r');
-  try {
-    const head = Buffer.alloc(65536),
-      n = fs.readSync(fd, head, 0, head.length, 0);
-    for (const line of head.toString('latin1', 0, n).split('\n')) {
-      try {
-        const at = Date.parse(topFields(line, ['timestamp']).timestamp);
-        if (Number.isFinite(at)) return at;
-      } catch {
-        // cut off at 64 KB
-      }
+const HEAD = 65536;
+function firstTimeIn(head) {
+  for (const line of head.split('\n')) {
+    try {
+      const at = Date.parse(topFields(line, ['timestamp']).timestamp);
+      if (Number.isFinite(at)) return at;
+    } catch {
+      // cut off at 64 KB
     }
-    return null;
+  }
+  return null;
+}
+function readPieces(file, size, each) {
+  const fd = fs.openSync(file, 'r'),
+    chunk = Buffer.allocUnsafe(size);
+  try {
+    for (let n; (n = fs.readSync(fd, chunk, 0, size, null)) > 0;)
+      if (each(chunk.toString('latin1', 0, n)) === false) break;
   } finally {
     fs.closeSync(fd);
   }
+}
+function rejections(file, chunkSize = 4 << 20) {
+  const reader = rejectionReader();
+  readPieces(file, chunkSize, (piece) => reader.push(piece));
+  return reader.end();
+}
+function firstTime(file) {
+  let at = null;
+  readPieces(file, HEAD, (piece) => {
+    at = firstTimeIn(piece);
+    return false;
+  });
+  return at;
 }
 
 // ---- counting ----
 
 const midnight = (at) => new Date(at).setHours(0, 0, 0, 0);
-function checkup({ roots = defaultRoots(), days = 30, now = Date.now(), chunkSize } = {}) {
+// The period: whole local days, today included.
+function periodStart(days, now) {
   const start = new Date(midnight(now));
   start.setDate(start.getDate() - days + 1);
-  const from = start.getTime();
-  const files = logFiles(roots),
+  return start.getTime();
+}
+function checkup({ roots = defaultRoots(), days = 30, now = Date.now(), chunkSize } = {}) {
+  const from = periodStart(days, now),
+    files = logFiles(roots),
     records = [];
   let logsFrom = null,
     unreadable = 0;
@@ -178,6 +196,10 @@ function checkup({ roots = defaultRoots(), days = 30, now = Date.now(), chunkSiz
       unreadable++;
     }
   }
+  return summarize({ records, files: files.length, unreadable, logsFrom, days, now });
+}
+function summarize({ records, files, unreadable = 0, logsFrom = null, days = 30, now = Date.now() }) {
+  const from = periodStart(days, now);
   const windows = new Map(),
     unclear = new Set();
   for (const r of records) {
@@ -201,7 +223,7 @@ function checkup({ roots = defaultRoots(), days = 30, now = Date.now(), chunkSiz
       longestWaitMs: waits.length ? Math.max(...waits) : null,
     };
   });
-  return { from, to: now, days, files: files.length, unreadable, logsFrom, limits, stops, unclear: unclear.size };
+  return { from, to: now, days, files, unreadable, logsFrom, limits, stops, unclear: unclear.size };
 }
 // The densest 7 days, when they hold at least three quarters of four or more stops and the period is longer.
 function densestWeek(stops, days) {
@@ -283,16 +305,33 @@ const TEXT = {
 const width = (s) => [...s].reduce((w, c) => w + (c.codePointAt(0) >= 0x2e80 ? 2 : 1), 0);
 const pad = (s, w) => s + ' '.repeat(Math.max(0, w - width(s)));
 
+const spanText = (ms, lang) => {
+  const m = Math.round(ms / 60000);
+  return TEXT[lang].span(Math.floor(m / 1440), Math.floor((m % 1440) / 60), m % 60);
+};
+// What the numbers say, and what they leave out.
+function findings(r, lang) {
+  const x = TEXT[lang],
+    five = r.limits[0].stops,
+    dense = densestWeek(r.stops, r.days),
+    notes = [];
+  if (!r.stops.length) notes.push(x.none);
+  else if (five === r.stops.length) notes.push(x.onlyFive);
+  else if (!five) notes.push(x.onlyWeek);
+  if (dense) notes.push(x.dense(dense.count, r.stops.length, x.date(dense.from), x.date(dense.to)));
+  if (r.unclear) notes.push(x.unclear(r.unclear));
+  if (r.unreadable) notes.push(x.unreadable(r.unreadable));
+  if (r.logsFrom !== null && r.logsFrom >= r.from + DAY) notes.push(x.late(x.date(r.logsFrom)));
+  return notes;
+}
+
 function render(r, { lang = 'en', color = false } = {}) {
   const x = TEXT[lang],
     paint = (code, s) => (color ? `\x1b[${code}m${s}\x1b[0m` : s),
     out = ['', '  ' + paint(1, x.title(r)), ''];
   if (!r.files) return [...out, '  ' + x.empty, ''].join('\n');
   const name = (type) => x.names[type] || type;
-  const span = (ms) => {
-    const m = Math.round(ms / 60000);
-    return x.span(Math.floor(m / 1440), Math.floor((m % 1440) / 60), m % 60);
-  };
+  const span = (ms) => spanText(ms, lang);
   const col = Math.max(...r.limits.map((l) => width(name(l.type)))) + 3;
   for (const l of r.limits) {
     out.push('  ' + pad(name(l.type), col) + paint(l.stops ? 33 : 32, x.count(l.stops)));
@@ -315,16 +354,7 @@ function render(r, { lang = 'en', color = false } = {}) {
       x.hours.map((label, i) => [label, r.stops.filter((s) => Math.floor(new Date(s.at).getHours() / 6) === i).length]),
     );
   }
-  const five = r.limits[0].stops,
-    dense = densestWeek(r.stops, r.days),
-    notes = [];
-  if (!r.stops.length) notes.push(x.none);
-  else if (five === r.stops.length) notes.push(x.onlyFive);
-  else if (!five) notes.push(x.onlyWeek);
-  if (dense) notes.push(x.dense(dense.count, r.stops.length, x.date(dense.from), x.date(dense.to)));
-  if (r.unclear) notes.push(x.unclear(r.unclear));
-  if (r.unreadable) notes.push(x.unreadable(r.unreadable));
-  if (r.logsFrom !== null && r.logsFrom >= r.from + DAY) notes.push(x.late(x.date(r.logsFrom)));
+  const notes = findings(r, lang);
   if (notes.length) out.push('', ...notes.map((n) => '  → ' + n));
   out.push('', ...[x.source, x.scope, REPO].map((s) => '  ' + paint(2, s)), '');
   return out.join('\n');
@@ -369,5 +399,17 @@ function main() {
   );
 }
 module.exports = { checkup, render, toJSON, options, topFields, rejections, densestWeek, defaultRoots };
+// The website (site/) runs this same file in the browser, where it reads the logs itself; these need no file system.
+Object.assign(module.exports, {
+  TEXT,
+  HEAD,
+  midnight,
+  periodStart,
+  rejectionReader,
+  firstTimeIn,
+  summarize,
+  findings,
+  spanText,
+});
 // Also when piped into `node -`, where the module is "[stdin]".
 if (require.main === module || module.id === '[stdin]') main();

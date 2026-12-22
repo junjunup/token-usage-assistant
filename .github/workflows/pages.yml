@@ -1,0 +1,65 @@
+name: Website
+
+# T23.6: builds site/ (the limit checkup in the browser and the app's interface with sample data) and publishes it to
+# GitHub Pages. Static files only; the page's own policy forbids its scripts to connect anywhere.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - 'src/**'
+      - 'scripts/build-site.mjs'
+      - 'scripts/prepare-analytics-preview.mjs'
+      - 'integrations/limit-checkup/limit-checkup.cjs'
+      - 'docs/readme/**'
+      - '.github/workflows/pages.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 11.19.0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24.12.0
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Test the site
+        run: node --test tests/site.test.cjs tests/limit-checkup.test.cjs
+
+      - name: Build the site
+        run: pnpm run build:site
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist/site
+          include-hidden-files: true
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

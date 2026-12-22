@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="{{htmlLang}}">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- No script on this page may connect anywhere: connect-src is 'none'. What you drop here cannot be sent. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob:; frame-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <title>{{title}}</title>
+    <meta name="description" content="{{description}}" />
+    <meta property="og:title" content="{{title}}" />
+    <meta property="og:description" content="{{description}}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="{{pageUrl}}" />
+    <meta property="og:image" content="{{siteUrl}}og-{{lang}}.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="{{pageUrl}}" />
+    <link rel="alternate" hreflang="zh" href="{{siteUrl}}" />
+    <link rel="alternate" hreflang="en" href="{{siteUrl}}en/" />
+    <link rel="icon" href="{{root}}mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="{{root}}site.css" />
+    <script type="module" src="{{root}}site.js"></script>
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="#app"><img src="{{root}}mark.svg" alt="" width="22" height="22" />{{app}}</a>
+      <nav>
+        <a href="{{otherHref}}" lang="{{otherHtmlLang}}">{{otherLang}}</a>
+        <a href="https://github.com/junjunup/token-usage-assistant">GitHub</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="checkup">
+        <div class="opening">
+          <h1>{{{headline}}}</h1>
+          <p>{{lead}}</p>
+        </div>
+
+        <div class="wall" id="wall">
+          <div class="hours" id="hours" aria-hidden="true"></div>
+          <svg id="ticks" role="img" preserveAspectRatio="none"></svg>
+          <div class="dates" id="dates" aria-hidden="true"></div>
+          <p class="veil" id="over" aria-live="polite" hidden></p>
+        </div>
+        <div class="under">
+          <ul class="legend">
+            <li><i class="open"></i>{{open}}</li>
+            <li><i class="five"></i>{{five}}</li>
+            <li><i class="week"></i>{{week}}</li>
+            <li id="legend-unknown" hidden><i class="unknown"></i>{{unknown}}</li>
+          </ul>
+          <p class="tag" id="tag">{{sampleTag}}</p>
+          <p id="readout"></p>
+        </div>
+
+        <div class="below">
+          <div class="result">
+            <h2 id="total" aria-live="polite"></h2>
+            <dl id="limits"></dl>
+            <div id="notes"></div>
+            <div class="actions" id="actions" hidden>
+              <button class="main" id="save" type="button">{{save}}</button>
+              <button id="reset" type="button">{{reset}}</button>
+              <p>{{saveHint}}</p>
+            </div>
+            <details>
+              <summary>{{list}}</summary>
+              <table>
+                <thead>
+                  <tr>
+                    <th>{{listDay}}</th>
+                    <th>{{listTime}}</th>
+                    <th>{{listReset}}</th>
+                    <th>{{listLimit}}</th>
+                  </tr>
+                </thead>
+                <tbody id="stops"></tbody>
+              </table>
+            </details>
+          </div>
+
+          <div class="how">
+            <h2>{{howTitle}}</h2>
+            <p class="phone">{{phone}}</p>
+            <div class="systems" id="systems" role="group">
+              <button type="button" data-system="mac" aria-pressed="true">{{mac}}</button>
+              <button type="button" data-system="windows" aria-pressed="false">{{windows}}</button>
+              <button type="button" data-system="linux" aria-pressed="false">{{linux}}</button>
+            </div>
+            {{{steps}}}
+            <p class="problem" id="problem" role="alert" hidden></p>
+            <label class="choose">
+              <input id="folder" type="file" webkitdirectory multiple />
+              <span>{{choose}}</span>
+            </label>
+            <p class="small">{{chooseHint}}</p>
+            <p>
+              {{trust}}
+              <a href="https://github.com/junjunup/token-usage-assistant/tree/main/site">{{source}}</a>
+            </p>
+            <details>
+              <summary>{{terminal}}</summary>
+              <pre id="command">{{command}}</pre>
+              <button type="button" data-copy="command">{{copy}}</button>
+              <p class="small">{{terminalHint}}</p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section class="app" id="app">
+        <h2>{{appTitle}}</h2>
+        <p class="wide">{{appLead}}</p>
+        <div class="demo" id="demo" data-src="{{root}}demo/index.html?desktop-preview=showcase&amp;lang={{lang}}">
+          <a class="still" href="{{root}}demo/index.html?desktop-preview=showcase&amp;lang={{lang}}">
+            <picture>
+              <source srcset="{{root}}overview-{{lang}}-dark.png" media="(prefers-color-scheme: dark)" />
+              <img src="{{root}}overview-{{lang}}-light.png" alt="{{demoAlt}}" loading="lazy" />
+            </picture>
+            <span>{{demoOpen}}</span>
+          </a>
+        </div>
+        <p class="small">
+          {{demoNote}}
+          <a href="{{root}}demo/index.html?desktop-preview=showcase&amp;lang={{lang}}" target="_blank" rel="noopener"
+            >{{demoFull}}</a
+          >
+        </p>
+        <div class="before">
+          <div>
+            <h3>{{beforeTitle}}</h3>
+            <ul>
+              {{{before}}}
+            </ul>
+          </div>
+          <div class="get">
+            <a class="main" href="https://github.com/junjunup/TokenUsageAssistant/releases">{{download}}</a>
+            <a href="https://github.com/junjunup/token-usage-assistant">{{github}}</a>
+            <a href="https://github.com/junjunup/token-usage-assistant/issues">{{issue}}</a>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>{{foot}}</footer>
+  </body>
+</html>

@@ -113,7 +113,7 @@ export const EN = {
   显示悬浮窗: 'Show widget',
   返回总览: 'Back to overview',
   '桌面版界面预览 · 示例数据': 'Desktop preview · sample data',
-  '原生功能请在 Windows 应用中使用': 'Native features work in the desktop app',
+  原生功能请在桌面应用中使用: 'Native features work in the desktop app',
   '正在加载用量助手…': 'Loading…',
   操作未完成: 'Something went wrong',
   '操作未完成，请重试。': 'Something went wrong. Please try again.',

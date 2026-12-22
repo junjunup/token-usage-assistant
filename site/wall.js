@@ -1,0 +1,70 @@
+// The wall: one column per day, 24 ticks per column. Pure functions, shared by the page and the saved picture.
+import { midnight, periodStart, summarize } from './limit-checkup.js';
+
+const MINUTE = 60000;
+export const isWeekly = (type) => type !== 'five_hour';
+
+// Days of the period, each with its 24 local hours and the stretches in it that a limit was in the way,
+// from the moment it stopped you until it reset. `known` is false before the first log: that is not "no stops".
+export function days(report) {
+  const out = [];
+  for (let day = report.from; day <= report.to;) {
+    const next = new Date(day).setDate(new Date(day).getDate() + 1);
+    const blocks = report.stops
+      .filter((s) => s.resetsAt > day && s.at < next)
+      .map((s) => ({
+        type: s.type,
+        resetsAt: s.resetsAt,
+        from: (Math.max(s.at, day) - day) / (next - day),
+        to: (Math.min(s.resetsAt, next) - day) / (next - day),
+      }));
+    out.push({
+      day,
+      known: report.logsFrom !== null && next > report.logsFrom,
+      until: report.to < next ? (report.to - day) / (next - day) : 1,
+      stops: report.stops.filter((s) => s.at >= day && s.at < next),
+      blocks,
+    });
+    day = next;
+  }
+  return out;
+}
+
+// The parts of one tick to paint. A tick is painted only as far as the limit reached into that hour.
+export function tick(day, hour) {
+  const top = hour / 24,
+    bottom = (hour + 1) / 24;
+  const base = !day.known ? 'unknown' : top >= day.until ? 'ahead' : 'open';
+  const hits = day.blocks
+    .filter((b) => b.to > top && b.from < bottom)
+    .sort((a, b) => isWeekly(a.type) - isWeekly(b.type)) // the weekly limit is painted last, over the other
+    .map((b) => ({
+      weekly: isWeekly(b.type),
+      from: (Math.max(b.from, top) - top) * 24,
+      to: (Math.min(b.to, bottom) - top) * 24,
+    }));
+  return { base, hits };
+}
+
+// Sample shown before anyone drops a folder: days ago, time, minutes until the reset, limit.
+const SAMPLE = [
+  [20, '15:20', 125, 'five_hour'],
+  [14, '10:05', 170, 'five_hour'],
+  [14, '16:10', 140, 'five_hour'],
+  [13, '14:25', 245, 'five_hour'],
+  [12, '09:40', 155, 'five_hour'],
+  [12, '14:55', 205, 'five_hour'],
+  [12, '21:40', 100, 'five_hour'],
+  [11, '13:30', 190, 'five_hour'],
+  [10, '15:45', 65, 'five_hour'],
+  [10, '21:00', 36 * 60, 'seven_day'],
+];
+export function sample(now = Date.now()) {
+  const today = midnight(now);
+  const records = SAMPLE.map(([ago, time, minutes, type]) => {
+    const [h, m] = time.split(':').map(Number),
+      at = new Date(new Date(today).setDate(new Date(today).getDate() - ago)).setHours(h, m);
+    return { at, type, resetsAt: at + minutes * MINUTE };
+  });
+  return summarize({ records, files: 1, logsFrom: periodStart(30, now), days: 30, now });
+}

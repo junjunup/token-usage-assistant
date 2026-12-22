@@ -1,6 +1,6 @@
 # 项目交接：当前状态快照
 
-> 更新：2026-12-22。本文只写**当前**状态；版本历史见 [CHANGELOG.md](CHANGELOG.md)，旧交接原文见 [docs/history/PROJECT_HANDOFF-through-1.8.0-beta.5.md](docs/history/PROJECT_HANDOFF-through-1.8.0-beta.5.md)。
+> 更新：2026-12-23。本文只写**当前**状态；版本历史见 [CHANGELOG.md](CHANGELOG.md)，旧交接原文见 [docs/history/PROJECT_HANDOFF-through-1.8.0-beta.5.md](docs/history/PROJECT_HANDOFF-through-1.8.0-beta.5.md)。
 > 规则见 [AGENTS.md](AGENTS.md)；进行中的工作见 [IMPROVEMENT_PLAN.md](IMPROVEMENT_PLAN.md)；Mac 菜单栏状态与灵动岛设计见 [docs/island-1.9.0-design/HANDOFF.md](docs/island-1.9.0-design/HANDOFF.md)。
 
 ## 1. 当前版本与环境
@@ -9,7 +9,7 @@
 - 开发机：用户的 Apple Silicon Mac（macOS 15.7.9，Node 24.21.0，pnpm 11.19.0；本机没有全局 pnpm，用 `corepack pnpm@11.19.0` 运行）。项目路径：`~/Documents/commandcode-companion`。用户另有一台 Windows 电脑（D17 ③），用于 Windows 真机验收；执行模型不能直接操作它。
 - 版本控制：Git，源码仓库 https://github.com/junjunup/token-usage-assistant（`main`；2026-10-18 由 commandcode-companion 改名并公开，MIT，见 D11），最新标签 `v1.9.0-beta.9`（上一个 `v1.9.0-beta.8`）。CI（`ci.yml`）在每次推送时运行；打包、校验、升级验证由 Release 工作流完成（见 [docs/RELEASING.md](docs/RELEASING.md)）。阶段 1–5 已完成（性能基线见 [docs/perf-baseline.md](docs/perf-baseline.md)）。
 - 发布产物：放在仓库外的 `~/Documents/TokenUsageAssistant-releases/`，每个版本一个目录（例如 `release-v1.9.0-beta.2/`），CI 报告同时存进 `docs/verification-<版本>/`。四种安装包由 CI 的 Release 工作流产出（见 [docs/RELEASING.md](docs/RELEASING.md)）；公开安装包仓库 https://github.com/junjunup/TokenUsageAssistant（只放安装包）由手动触发的 Publish 工作流发布，目前公开的最新版本是 1.9.0-beta.9（之前公开过 1.8.0-beta.7、beta.8 和 1.9.0-beta.1–beta.8）。beta.5 及更早的 Windows 双包在旧 Windows 机器上。发布用的 secret `PUBLIC_RELEASE_TOKEN`（fine-grained，只授权该公开仓库的 Contents 读写）由用户于 2026-10-15 设置，**2027-01-13 到期**，到期前需要重新生成并用 `gh secret set PUBLIC_RELEASE_TOKEN -R junjunup/token-usage-assistant` 覆盖。
-- 测试基线：`pnpm run test:desktop` 共 557 项，本机 550 通过 / 0 失败 / 7 跳过（6 项 Harness 运行时未装、1 项只在 Windows 运行）；CI 装有两个已验证版本的 Harness 运行时，macOS 556 / 0 / 1，Windows 550 通过、7 项平台跳过（T23.1）。ESLint：0 个错误、0 个警告（T15.1）；`pnpm run typecheck`（T5.5，TypeScript 7.0.2）通过（T4.5b 后；React hooks 的禁用已全部移除，其余逐行禁用都注明了原因）。
+- 测试基线：`pnpm run test:desktop` 共 564 项，本机 557 通过 / 0 失败 / 7 跳过（6 项 Harness 运行时未装、1 项只在 Windows 运行）；CI 装有两个已验证版本的 Harness 运行时，macOS 563 / 0 / 1，Windows 557 通过、7 项平台跳过（T23.6）。ESLint：0 个错误、0 个警告（T15.1）；`pnpm run typecheck`（T5.5，TypeScript 7.0.2）通过（T4.5b 后；React hooks 的禁用已全部移除，其余逐行禁用都注明了原因）。
 
 ## 2. 各能力证据等级
 
@@ -109,7 +109,8 @@
 
 ## 7. 下一步
 
-- **当前：阶段 23「让人找得到」（D30，2026-12-22）**：你让执行模型自己规划和维护，目标是第一个 star。查到两个仓库近 14 天的访问量都是 0——问题是没人看到，不是看了不喜欢。T23.1「限额体检」：一条命令、不装应用，看过去 30 天被 Claude 限额拦了几次（`integrations/limit-checkup`）；T23.2 README 首屏重写、中英文新截图、仓库简介与标签。1.9.0-beta.9 已发布（2026-12-23）；发帖由你来。先看这个脚本有没有人用，再决定要不要把体检做进应用；发帖后 30 天内外部下载不到 20 次、也没有反馈，就转为自用维护。
+- **当前：T23.6 网页（D31，2026-12-23）**：<https://junjunup.github.io/token-usage-assistant/>，源码在 `site/`。拖入 Claude Code 日志文件夹就看到过去 30 天被拦的每一次，下面是应用界面的在线演示。代码在分支 `task/T23.6-website`，**上线（开启 GitHub Pages）和合并等你点头**：README 已指向这个地址，先合并会指向打不开的页面。上线步骤：在源码仓库开启 Pages（来源选 GitHub Actions）→ 合并到 main（`pages.yml` 自动部署）→ 打开线上页面核对 → 源码仓库的主页链接改成这个网页。没有在 Safari、Firefox、Windows 浏览器上测过。
+- **阶段 23「让人找得到」（D30，2026-12-22）**：你让执行模型自己规划和维护，目标是第一个 star。查到两个仓库近 14 天的访问量都是 0——问题是没人看到，不是看了不喜欢。T23.1「限额体检」：一条命令、不装应用，看过去 30 天被 Claude 限额拦了几次（`integrations/limit-checkup`）；T23.2 README 首屏重写、中英文新截图、仓库简介与标签。1.9.0-beta.9 已发布（2026-12-23）；发帖由你来。先看这个脚本有没有人用，再决定要不要把体检做进应用；发帖后 30 天内外部下载不到 20 次、也没有反馈，就转为自用维护。
 - **上一阶段：阶段 22「可信度修复」（D29，2026-12-22）已完成，随 1.9.0-beta.9 发布**：执行模型做了第二次第三方深度审查（报告只在本机 `work/reports/第三方深度审查 2026-12-22.md`），你选了「先修这批」。T22.1 过了重置时间的窗口显示「—」，到点通知恢复；T22.2 移除来源时清干净索引；T22.3 更新检查改用不限流的地址、失败会说明；T22.4 百分比标「剩余」、点卡片滚到详情。你的 Mac 上仍是测试包 `dev.74404f0`，装上 beta.9 才看得到。
 - **上一阶段：阶段 21「让用户放心地填 Key」（D28，2026-11-25）已完成，未发版**：连接表单列出只调用的地址（由实际请求代码生成）、本机加密、源码链接、建议单独新建 Key、官方 Key 页面直达，「粘贴」按钮会整理多余的空格 / 引号 / `Bearer `；火山引导建只读子用户（`ArkReadOnlyAccess`，社区实测）；新平台「Kimi 开放平台 · 组织余额（Admin Key）」（只读账单权限，样例验证）。测试包 `1.9.0-beta.8-dev.74404f0`（含阶段 18–21）已装进「应用程序」。
 - **当前：阶段 20「菜单栏显示哪个账户」（D27，2026-11-25）已完成，未发版**：已取消的 Command Code 套餐显示「未订阅」、不告警、排最后（T20.1）；Mac 菜单栏默认跟随前台应用——Claude 桌面版、Codex 应用、Command Code 应用直接对应，终端与编辑器里只运行着 `claude` 或 `codex` 时切到对应账户，其他应用保持上一个；也可改成「自动」或固定某个账户（T20.2–T20.3）。测试包 `1.9.0-beta.8-dev.aac8b57`（含阶段 18–20）已装进「应用程序」，你在真实数据下确认菜单栏跟随切换正常（2026-11-25）。
