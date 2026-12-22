@@ -947,7 +947,7 @@ export function DesktopApp() {
       {browserPreview && (
         <div className="preview-bar">
           <span>{t('桌面版界面预览 · 示例数据')}</span>
-          <span>{t('原生功能请在 Windows 应用中使用')}</span>
+          <span>{t('原生功能请在桌面应用中使用')}</span>
         </div>
       )}
       <div className="app-shell">

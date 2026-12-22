@@ -26,6 +26,10 @@ export default [
     rules: { 'no-empty': ['warn', { allowEmptyCatch: true }] },
   },
   {
+    files: ['site/**/*.js'],
+    languageOptions: { sourceType: 'module', globals: globals.browser },
+  },
+  {
     files: ['src/**/*.{js,jsx}'],
     languageOptions: {
       sourceType: 'module',

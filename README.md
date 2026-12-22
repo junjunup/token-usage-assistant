@@ -15,9 +15,15 @@
 
 当前版本：**1.9.0-beta.9**（开发测试版，未签名、未公证）。更新历史见 [CHANGELOG.md](CHANGELOG.md)。
 
-## 不装应用，先试一条命令
+## 不装应用，先看一眼
 
-**过去 30 天，Claude 的限额拦了你几次？** 该不该升档，先看这个。在用 Claude Code 的电脑上运行（macOS / Linux，需要 Node.js 18 以上）：
+**过去 30 天，Claude 的限额拦了你几次？** 该不该升档，先看这个。
+
+**[在网页里看](https://junjunup.github.io/token-usage-assistant/)**：把日志文件夹拖进去就行，Windows、Mac、Linux 都能用，不用装任何东西。只在你的浏览器里读，不上传，断网也能用。页面下方还有这个应用的在线演示。
+
+<a href="https://junjunup.github.io/token-usage-assistant/"><img src="site/og-zh.png" alt="30 天 × 24 小时的格子：红色是撞上 5 小时上限到重置的时间，黑色是撞上每周上限到重置的时间（示例数据）" width="640"></a>
+
+或者在终端里运行（macOS / Linux，需要 Node.js 18 以上）：
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/junjunup/token-usage-assistant/main/integrations/limit-checkup/limit-checkup.cjs | node -

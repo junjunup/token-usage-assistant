@@ -15,9 +15,15 @@
 
 Current version: **1.9.0-beta.9** (beta, not signed or notarized). History: [CHANGELOG.md](CHANGELOG.md) (Chinese).
 
-## Try one command first, nothing to install
+## Take a look first, nothing to install
 
-**How many times did Claude's usage limits stop you in the last 30 days?** Worth a look before you upgrade your plan. Run it where you use Claude Code (macOS / Linux, Node.js 18+):
+**How many times did Claude's usage limits stop you in the last 30 days?** Worth a look before you upgrade your plan.
+
+**[See it on the web page](https://junjunup.github.io/token-usage-assistant/en/)**: drop your logs folder on it. It works on Windows, Mac and Linux with nothing to install, reads the logs in your browser, never uploads them, and works offline. The page also has a live demo of this app.
+
+<a href="https://junjunup.github.io/token-usage-assistant/en/"><img src="site/og-en.png" alt="30 days by 24 hours: red is the time from hitting the 5-hour limit to its reset, black the same for the weekly limit (sample data)" width="640"></a>
+
+Or run it in a terminal (macOS / Linux, Node.js 18+):
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/junjunup/token-usage-assistant/main/integrations/limit-checkup/limit-checkup.cjs | node -

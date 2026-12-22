@@ -31,7 +31,11 @@
 
 <sub>示例数据，省略了末尾三行说明。</sub>
 
-## 直接运行（不用安装，需要 Node.js 18 以上）
+## 在网页里看（什么都不用装）
+
+打开 <https://junjunup.github.io/token-usage-assistant/>，把 `.claude` 里的 `projects` 文件夹拖进去。只在你的浏览器里读，不上传；数的就是下面这同一个文件。
+
+## 在终端里运行（不用安装，需要 Node.js 18 以上）
 
 macOS / Linux：
 
@@ -114,7 +118,11 @@ claude plugin install limit-checkup --marketplace junjunup/token-usage-assistant
 
 <sub>Sample data; the three closing lines are left out.</sub>
 
-## Run it (nothing to install; needs Node.js 18+)
+## See it on the web page (nothing to install)
+
+Open <https://junjunup.github.io/token-usage-assistant/en/> and drop the `projects` folder inside `.claude` on it. The logs are read in your browser, never uploaded, and counted by the same file as below.
+
+## Run it in a terminal (nothing to install; needs Node.js 18+)
 
 macOS / Linux:
 
