@@ -53,7 +53,7 @@ irm https://raw.githubusercontent.com/junjunup/token-usage-assistant/main/integr
 claude plugin install limit-checkup --marketplace junjunup/token-usage-assistant
 ```
 
-之后在 Claude Code 里输入 `/limit-checkup`。这样会用掉一次很短的 Claude 回复；上面的直接运行不会。
+之后在 Claude Code 里输入 `/limit-checkup:limit-checkup`。这样会用掉一次很短的 Claude 回复；上面的直接运行不会。
 
 ## 参数
 
@@ -136,7 +136,7 @@ Prefer to read it first? It is [one file](limit-checkup.cjs) with no dependencie
 claude plugin install limit-checkup --marketplace junjunup/token-usage-assistant
 ```
 
-Then type `/limit-checkup` in Claude Code. That uses one very short Claude reply; running the script directly uses none.
+Then type `/limit-checkup:limit-checkup` in Claude Code. That uses one very short Claude reply; running the script directly uses none.
 
 ## Options
 

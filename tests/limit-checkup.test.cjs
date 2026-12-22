@@ -201,4 +201,11 @@ test('T23.1: the plugin manifest and command point at the script', () => {
     command = fs.readFileSync(path.join(DIR, 'commands', 'limit-checkup.md'), 'utf8');
   assert.deepEqual([plugin.name, plugin.license], ['limit-checkup', 'MIT']);
   assert.match(command, /!`node "\$\{CLAUDE_PLUGIN_ROOT\}\/limit-checkup\.cjs"`/);
+  // T23.5: Claude Code registers a plugin command only under its full name; the short one is not found.
+  const root = path.join(__dirname, '..'),
+    shown = ['CHANGELOG.md', 'README.md', 'README.en.md', 'integrations/limit-checkup/README.md'].flatMap((file) =>
+      [...fs.readFileSync(path.join(root, file), 'utf8').matchAll(/`(\/limit-checkup[^`]*)`/g)].map((m) => m[1]),
+    );
+  assert.ok(shown.length >= 3);
+  assert.deepEqual([...new Set(shown)], ['/limit-checkup:limit-checkup']);
 });
