@@ -804,6 +804,7 @@
 | 2026-11-25 | 测试包 | `1.9.0-beta.8-dev.74404f0`（本机 electron-builder，`.app` 存档在 `apps.noindex/release-v1.9.0-beta.8-dev.74404f0/`，装进「应用程序」替换 dev.aac8b57）：含阶段 18–21 | — | 签名 deep strict、ad-hoc、entitlements、fuses、默认数据目录通过；打包版隔离 smoke `ok: true`（门禁因 `-dev` 版本号记为失败，infoPlist 同理，均为预期）；应用二进制拒绝以 Node 身份运行；包内含 `key-format.cjs`、`providers/kimi-admin.cjs`、目录的 `access` | 可在真实应用里看填 Key 的说明 | 用户尚未反馈 |
 | 2026-11-25 | T21.3 | `task/T21.3-key-page-button`：用户在测试包里找不到「打开 Key 页面」（在说明列表末尾，像普通文字）；改为 Key 输入框标签旁的按钮「去 {平台} 创建 Key ↗」（绿色描边，同一组件也用于首次向导），说明列表里不再重复 | 537 项（同上） | ①；预览浅色 / 深色截图 `work/t21/key-button-*.png` | 直达按钮一眼可见 | — |
 | 2026-12-22 | T22.1–T22.4 | `task/T22.1-expired-windows`（合并 `d0ed6b4`）、`task/T22.2-remove-source-data`（`51a9880`）、`task/T22.3-update-check`（`850de2b`）、`task/T22.4-remaining-label`（`7837c68`），main CI `51018195701` 两个平台通过 | 548 项：本机 541 通过 / 0 失败 / 7 跳过；CI macOS 547 / 0 / 1、Windows 541 / 0 / 7；lint、typecheck、format 通过 | ①；开发版隔离 smoke `ok: true`；更新检查用新地址实际联网一次查到 beta.8；预览截图 `work/t22/`（不入库） | 没有在真实账户上等到过一次重置；未出测试包 |
+| 2026-12-22 | T23.1–T23.2 | `task/T23.1-limit-checkup`（合并 `0658015`）：限额体检脚本与 Claude Code 插件、marketplace 条目；README 首屏、`showcase` 预览场景与中英文截图、安装包仓库首页文案；两个仓库的简介、主页链接，源码仓库 20 个标签 | 557 项：本机 550 通过 / 0 失败 / 7 跳过；lint、typecheck、format 通过；CI `51024624837` Windows 通过，macOS 排队等 GitHub 的机器 | ①；在一台 Mac 的真实日志上与独立统计一致；从公开地址直接运行、从 marketplace 安装到隔离配置都成功 | 别人不装应用就能试 | 插件命令里 Claude 照原样复述结果的一步未验证（命令行需重新登录）；Windows PowerShell 的命令未实测 |
 
 2026-10-23 之前的执行记录见归档快照第 6 节。
 
