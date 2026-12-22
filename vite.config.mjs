@@ -9,8 +9,8 @@ export default defineConfig({
     include: ['react', 'react-dom/client'],
   },
   server: {
-    host: '0.0.0.0',
-    allowedHosts: ['terminal.local'],
+    // This machine only: a dev server reachable from the network can be made to run code (GHSA-p4f5-76q4-ffq7).
+    host: '127.0.0.1',
     warmup: {
       clientFiles: ['./src/main.jsx'],
     },
