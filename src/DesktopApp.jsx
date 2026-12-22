@@ -610,6 +610,15 @@ export function DesktopApp() {
   const linksReview = [...(state.associations?.groups || []), ...(state.associations?.rules || [])].filter(
     (item) => item.valid === false,
   ).length;
+  // T22.3: say when the update check does not get through, instead of looking up to date.
+  const updateFailing =
+    settings.updateCheck && state.update?.failing
+      ? state.update.checkedAt
+        ? t('最近没连上 GitHub，会自动重试；上次查到是 {v0}', {
+            v0: new Date(state.update.checkedAt).toLocaleString(locale()),
+          })
+        : t('还没连上 GitHub，不知道有没有新版本；会自动重试')
+      : null;
   // T16.1 (D23 ⑤): the switches, now spread over the alerts / system / advanced tabs; wording unchanged.
   const prefItems = Object.fromEntries(
     [
@@ -648,14 +657,14 @@ export function DesktopApp() {
             <UpdateNote update={state.update} current={state.version} action={action} />
           ) : state.update?.install ? (
             <Disclosure
-              summary={t('每 24 小时检查一次；有新版本时点一下即可下载安装')}
+              summary={updateFailing || t('每 24 小时检查一次；有新版本时点一下即可下载安装')}
               detail={t(
                 '启动时和每 24 小时向 GitHub 请求公开版本列表，不发送账户或设备信息。发现新版本后，点「下载并安装」才从安装包仓库下载安装包并核对校验值，下载完再点「重启并安装」；不会自动下载，也不会在退出时自动安装。',
               )}
             />
           ) : (
             <Disclosure
-              summary={t('每 24 小时检查一次，只提示不下载')}
+              summary={updateFailing || t('每 24 小时检查一次，只提示不下载')}
               detail={t('启动时和每 24 小时向 GitHub 请求公开版本列表，不发送账户或设备信息。')}
             />
           ),

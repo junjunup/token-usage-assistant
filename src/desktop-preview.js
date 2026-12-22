@@ -571,6 +571,9 @@ if (new URLSearchParams(location.search).get('menubar-front') === 'claude')
   state.menubar = { ...state.menubar, accountLabel: 'Claude · Claude Code · 示例', source: 'Claude 桌面版' };
 if (new URLSearchParams(location.search).get('desktop-preview') === 'update-available')
   state.update = { status: 'available', version: '1.8.0-beta.8', checkedAt: now };
+// T22.3: ?desktop-preview=update-failing previews a check that does not get through.
+if (new URLSearchParams(location.search).get('desktop-preview') === 'update-failing')
+  state.update = { status: 'current', version: null, checkedAt: now - 3 * 86400000, failing: true };
 // T12.8: the installed Windows build's download / install steps (?desktop-preview=update-install&install=<status>).
 if (new URLSearchParams(location.search).get('desktop-preview') === 'update-install') {
   const status = new URLSearchParams(location.search).get('install') || 'idle';

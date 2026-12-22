@@ -6,6 +6,8 @@ const {
   UpdateChecker,
   compareVersions,
   newestRelease,
+  feedReleases,
+  FEED_URL,
   RELEASES_URL,
   PAGE_PREFIX,
 } = require('../desktop/update-check.cjs');
@@ -37,6 +39,27 @@ test('the newest non-draft release wins and its page is built from the constant 
 });
 
 const reply = (status, body) => ({ ok: status >= 200 && status < 300, status, text: async () => JSON.stringify(body) });
+const feed = (...tags) => ({
+  ok: true,
+  status: 200,
+  text: async () =>
+    '<?xml version="1.0"?><feed><id>tag:github.com,2008:https://github.com/junjunup/TokenUsageAssistant/releases</id>' +
+    tags
+      .map(
+        (tag) =>
+          `<entry><id>tag:github.com,2008:Repository/1420101843/${tag}</id><content type="html">&lt;id&gt;tag:github.com,2008:Repository/1/v9.9.9&lt;/id&gt;</content></entry>`,
+      )
+      .join('') +
+    '</feed>',
+});
+
+test('T22.3: the feed names the releases; escaped release notes cannot add one', async () => {
+  assert.deepEqual(feedReleases(await feed('v1.8.0-beta.9', 'v1.8.0-beta.10').text()), [
+    { tag_name: 'v1.8.0-beta.9' },
+    { tag_name: 'v1.8.0-beta.10' },
+  ]);
+  assert.deepEqual(feedReleases('<html>sign in</html>'), []);
+});
 
 test('the request carries no identity: fixed URL, Accept and User-Agent only, no redirects', async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
@@ -45,60 +68,95 @@ test('the request carries no identity: fixed URL, Accept and User-Agent only, no
     currentVersion: '1.8.0-beta.7',
     fetch: async (url, init) => {
       calls.push([url, init]);
-      return reply(200, [{ tag_name: 'v1.8.0-beta.8' }]);
+      return url === FEED_URL ? reply(503, {}) : reply(200, [{ tag_name: 'v1.8.0-beta.8' }]);
     },
   });
   t.after(() => checker.stop());
   checker.running = true;
   const state = await checker.check();
-  assert.equal(calls.length, 1);
-  const [url, init] = calls[0];
-  assert.equal(url, RELEASES_URL);
-  assert.equal(url, 'https://api.github.com/repos/junjunup/TokenUsageAssistant/releases?per_page=30');
-  assert.equal(init.method, 'GET');
-  assert.equal(init.redirect, 'error');
-  assert.deepEqual(Object.keys(init.headers).sort(), ['Accept', 'User-Agent']);
-  assert.equal(init.headers['User-Agent'], 'TokenUsageAssistant/1.8.0-beta.7');
+  assert.deepEqual(
+    calls.map(([url]) => url),
+    [FEED_URL, RELEASES_URL],
+    'the API is asked only when the feed gives nothing',
+  );
+  assert.equal(FEED_URL, 'https://github.com/junjunup/TokenUsageAssistant/releases.atom');
+  assert.equal(RELEASES_URL, 'https://api.github.com/repos/junjunup/TokenUsageAssistant/releases?per_page=30');
+  for (const [, init] of calls) {
+    assert.equal(init.method, 'GET');
+    assert.equal(init.redirect, 'error');
+    assert.deepEqual(Object.keys(init.headers).sort(), ['Accept', 'User-Agent']);
+    assert.equal(init.headers['User-Agent'], 'TokenUsageAssistant/1.8.0-beta.7');
+  }
   assert.equal(state.status, 'available');
   assert.deepEqual(state.latest, { version: '1.8.0-beta.8', url: PAGE_PREFIX + 'v1.8.0-beta.8' });
 });
 
-test('checks at start and every 24 h; failures are silent and retried next cycle; stop ends it', async (t) => {
+test('checks at start and every 24 h; a failure is flagged and retried after an hour; stop ends it', async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
-  const answers = [
-    () => reply(403, { message: 'rate limited' }),
-    () => {
+  const fail = {
+    limited: () => reply(403, { message: 'rate limited' }),
+    offline: () => {
       throw new Error('offline');
     },
-    () => ({ ok: true, status: 200, text: async () => 'not json' }),
-    () => reply(200, [{ tag_name: 'v1.8.0-beta.7' }, { tag_name: 'v1.8.0-beta.6' }]),
+    garbled: () => ({ ok: true, status: 200, text: async () => 'not json' }),
+  };
+  // One entry per check: what the feed and then the API answer.
+  const answers = [
+    [fail.limited, fail.limited],
+    [fail.offline, fail.offline],
+    [fail.garbled, fail.garbled],
+    [() => feed('v1.8.0-beta.7', 'v1.8.0-beta.6')],
+    [fail.offline, fail.limited],
+    [fail.garbled, () => reply(200, [{ tag_name: 'v1.8.0-beta.8' }])],
   ];
-  let calls = 0;
-  const changes = [];
+  let checks = 0,
+    now = 1000;
+  const changes = [],
+    asked = [];
   const checker = new UpdateChecker({
     currentVersion: '1.8.0-beta.7',
-    fetch: async () => answers[calls++](),
-    onChange: (s) => changes.push(s.status),
+    now: () => now,
+    fetch: async (url) => {
+      if (url === FEED_URL) checks++;
+      asked.push(url);
+      return answers[checks - 1][url === FEED_URL ? 0 : 1]();
+    },
+    onChange: (s) => changes.push(s.status + (s.failing ? ' failing' : '')),
   });
-  const flush = async () => {
-    for (let i = 0; i < 10; i++) await Promise.resolve();
+  const HOUR = 60 * 60 * 1000;
+  const pass = async (ms) => {
+    now += ms;
+    t.mock.timers.tick(ms);
+    for (let i = 0; i < 40; i++) await Promise.resolve();
   };
   checker.start();
-  await flush();
-  assert.equal(calls, 1);
-  assert.equal(checker.state.status, 'idle', '403 changes nothing');
-  for (const expected of [2, 3, 4]) {
-    t.mock.timers.tick(24 * 60 * 60 * 1000);
-    await flush();
-    assert.equal(calls, expected);
-  }
-  assert.equal(checker.state.status, 'current', 'same version is not an update');
-  assert.equal(checker.state.latest, null);
+  await pass(0);
+  assert.equal(checks, 1);
+  assert.deepEqual([checker.state.status, checker.state.failing, checker.state.checkedAt], ['idle', true, null]);
+  await pass(HOUR - 1);
+  assert.equal(checks, 1, 'not before an hour');
+  await pass(1);
+  await pass(HOUR);
+  assert.equal(checks, 3);
+  await pass(HOUR);
+  const checkedAt = now;
+  assert.deepEqual(checker.state, { status: 'current', latest: null, checkedAt, failing: false });
+  assert.equal(asked.length, 7, 'the feed answered: the API is not asked');
+  await pass(24 * HOUR - 1);
+  assert.equal(checks, 4, 'after a success the next check is a day later');
+  await pass(1);
+  assert.equal(checks, 5);
+  assert.deepEqual(
+    checker.state,
+    { status: 'current', latest: null, checkedAt, failing: true },
+    'a failure keeps the last answer and its time',
+  );
+  await pass(HOUR);
+  assert.deepEqual([checker.state.status, checker.state.failing], ['available', false]);
   checker.stop();
-  t.mock.timers.tick(48 * 60 * 60 * 1000);
-  await flush();
-  assert.equal(calls, 4, 'no request after stop');
-  assert.deepEqual(changes, ['current', 'idle']);
+  await pass(48 * HOUR);
+  assert.equal(checks, 6, 'no request after stop');
+  assert.deepEqual(changes, ['idle failing', 'current', 'current failing', 'available', 'idle']);
 });
 
 test('the update check is a default-on, user-switchable setting and is wired main-window-only', () => {
