@@ -2,7 +2,7 @@
 
 Token 用量助手：中文本机桌面助手（Windows x64 + Apple Silicon macOS），独立查看 AI 编程平台的额度/余额与本机编程工具的用量。非任何平台的官方客户端。
 
-- 当前版本：**1.9.0-beta.8**（阶段 16–17：主界面重排为总览 / 用量分析 / 设置，总览并排显示账户剩余与本机工具用量，设置分标签、账户列表，「需要重新连接」与账户读不出来时的说明；2026-11-23 发布。上一版 1.9.0-beta.7 是阶段 11–14。四种安装包由 CI 的 Release 工作流产出，见 [docs/RELEASING.md](docs/RELEASING.md)）
+- 当前版本：**1.9.0-beta.9**（阶段 18–23：限额体检、过期额度显示「—」与恢复通知、Mac 菜单栏跟随前台应用、Claude 桌面版额度同步模组、填 Key 的说明、macOS 安全加固；2026-12-22 备好，用户确认后发布。上一版 1.9.0-beta.8 是阶段 16–17。四种安装包由 CI 的 Release 工作流产出，见 [docs/RELEASING.md](docs/RELEASING.md)）
 - 当前改进计划：[IMPROVEMENT_PLAN.md](IMPROVEMENT_PLAN.md)，其中第 1 节是用户已拍板的决策（D1–D30）
 - 工作方式：**追赶模式**（D18，2026-11-03）——快速迭代、大刀阔斧改进，红线不让步，见第 7 节
 - 旧规则原文：[docs/history/AGENTS-through-1.8.0-beta.5.md](docs/history/AGENTS-through-1.8.0-beta.5.md)；逐条去向：[docs/history/AGENTS-migration.md](docs/history/AGENTS-migration.md)
