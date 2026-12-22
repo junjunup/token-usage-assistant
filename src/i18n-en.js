@@ -141,8 +141,8 @@ export const EN = {
 
   // Settings: preferences
   额度提醒: 'Quota alerts',
-  '套餐账户独立监测，窗口低于阈值时提醒；按量余额不使用百分比阈值。':
-    'Each plan account is watched on its own and alerts when a window drops below the threshold; pay-as-you-go balances do not use the percentage.',
+  '套餐账户独立监测，窗口低于阈值或用尽时提醒，到了重置时间再提醒一次；按量余额不使用百分比阈值。':
+    'Each plan account is watched on its own: it alerts when a window drops below the threshold or is used up, and once more when its reset time comes; pay-as-you-go balances do not use the percentage.',
   开启额度提醒: 'Turn on quota alerts',
   悬浮窗: 'Floating widget',
   '独立桌面窗口，关闭主面板后仍可查看额度。':
@@ -1542,6 +1542,8 @@ export const EN = {
   额度偏低: 'Quota low',
   额度充足: 'Quota OK',
   部分额度暂不可获取: 'Some quota unavailable',
+  '已到重置时间 · 等待新数据': 'Reset time reached · waiting for new data',
+  重置前的值不再代表当前额度: 'The value from before the reset is no longer current',
   '月额度已用尽 · 有购买余额': 'Monthly credits used up · purchased credits left',
   '月额度已用尽 · 有免费余额': 'Monthly credits used up · free credits left',
   可用余额已用尽: 'Available balance used up',

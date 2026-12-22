@@ -22,6 +22,7 @@ import {
 } from './generated/balance-domain.js';
 import { PROVIDERS } from './generated/provider-catalog.js';
 import { panelState, paceLine } from './generated/menubar-panel.js';
+import { currentParts } from './generated/domain.js';
 import { accountOverview } from './generated/account-overview.js';
 const now = Date.now();
 let state = {
@@ -228,6 +229,12 @@ snapshots.kimi = {
 };
 state.version = version;
 // T7.10: ?desktop-preview=panel-unsynced shows the Claude account as connected but never synced.
+// T22.1 (?desktop-preview=window-expired): Claude's 5-hour window was used up and its reset time has since passed.
+if (new URLSearchParams(location.search).get('desktop-preview') === 'window-expired') {
+  const five = snapshots.claude.parts.credits.windows[0];
+  Object.assign(five, { remainingPercent: 0, usedPercent: 100, exceeded: true, resetAt: now - 1200000 });
+  snapshots.claude.updatedAt = { credits: now - 7200000 };
+}
 if (new URLSearchParams(location.search).get('desktop-preview') === 'panel-unsynced' && snapshots.claude) {
   snapshots.claude.parts = {};
   snapshots.claude.updatedAt = {};
@@ -503,6 +510,7 @@ function snapshot() {
   const active = previewSummaries().find((a) => a.active);
   return {
     ...state,
+    data: { ...state.data, parts: currentParts(state.data.parts, state.data.updatedAt) },
     overview: accountOverview(previewSummaries(), state.settings),
     systemLanguage: navigator.language,
     // T14.3: like main.cjs, only while the setting is on.
@@ -772,7 +780,7 @@ export function previewSummaries() {
     active: a.id === state.activeAccountId,
     capabilities: PROVIDERS.find((p) => p.id === a.provider)?.capabilities || null,
     status: snapshots[a.provider]?.status,
-    parts: snapshots[a.provider]?.parts,
+    parts: currentParts(snapshots[a.provider]?.parts, snapshots[a.provider]?.updatedAt),
     updatedAt: snapshots[a.provider]?.updatedAt,
   }));
 }

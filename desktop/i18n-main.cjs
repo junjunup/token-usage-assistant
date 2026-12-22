@@ -47,6 +47,9 @@ const EN = {
   '可打开助手查看重置时间。': 'Open the assistant for the reset time.',
   '{name}已用尽': '{name} used up',
   '{name}偏低': '{name} low',
+  '{name}已到重置时间': '{name}: reset time reached',
+  '重置时间 {time}。新的剩余以平台下次返回为准。':
+    'Reset time {time}. What is left now shows with the next platform update.',
   '剩余 {left}，低于 {threshold}% 提醒阈值。': '{left} left, below the {threshold}% alert threshold.',
   '提醒已就绪：剩余额度低于 {threshold}% 时通知你。': "Alerts are ready: you'll be notified below {threshold}%.",
   // Dialogs
