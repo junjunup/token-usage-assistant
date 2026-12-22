@@ -1,5 +1,5 @@
 const { EventEmitter } = require('node:events');
-const { nextDelay, AlertTracker, monthlyQuota } = require('./domain.cjs');
+const { nextDelay, nextReset, AlertTracker, monthlyQuota } = require('./domain.cjs');
 const { log } = require('./logger.cjs');
 class UsageMonitor extends EventEmitter {
   // minIntervalSeconds: a floor for the refresh interval (Codex uses 120 s, T4.4).
@@ -18,6 +18,7 @@ class UsageMonitor extends EventEmitter {
     this.generation = 0;
     this.key = '';
     this.timer = null;
+    this.resetTimer = null;
     this.pending = null;
     this.failures = 0;
     this.alerts = new AlertTracker();
@@ -62,7 +63,42 @@ class UsageMonitor extends EventEmitter {
       status: key ? 'stale' : 'unconfigured',
       nextRefreshAt: null,
     };
+    this.watchReset(true);
     this.emitState();
+  }
+  // T22.1: when a window's reset time comes, its value stops being current. No query is made: windows that had been
+  // reported low or used up are announced once, and the change event makes every surface show the new state.
+  // `overdue`: a saved snapshot may hold windows that expired while the app was closed; look at them soon after start.
+  watchReset(overdue = false) {
+    clearTimeout(this.resetTimer);
+    this.resetTimer = null;
+    const now = this.now(),
+      at = nextReset(this.state.parts.credits, now);
+    if (!this.key || (at === null && !overdue)) return;
+    const delay = overdue ? 1000 : at - now + 1000;
+    this.resetTimer = setTimeout(
+      () => {
+        if (this.announceResets()) this.save();
+        this.watchReset();
+        this.emitState();
+      },
+      Math.min(delay, 2147483647),
+    );
+    this.resetTimer.unref?.();
+  }
+  announceResets() {
+    const { parts, updatedAt } = this.state,
+      before = JSON.stringify(this.alerts.levels);
+    for (const notice of this.alerts.expire(parts.credits, updatedAt.credits, this.settings, this.now()))
+      this.notify(notice);
+    return before !== JSON.stringify(this.alerts.levels);
+  }
+  save() {
+    try {
+      this.persist({ parts: this.state.parts, updatedAt: this.state.updatedAt, alerts: this.alerts.levels });
+    } catch (e) {
+      log.warn('monitor', 'persist-failed', { errno: e?.code });
+    }
   }
   updateSettings(settings) {
     this.settings = settings;
@@ -89,6 +125,8 @@ class UsageMonitor extends EventEmitter {
       this.state.updatedAt = {};
       this.alerts = new AlertTracker();
     }
+    // T22.1: before new values replace them, windows that expired since the last read are announced and re-armed.
+    this.announceResets();
     for (const [kind, value] of Object.entries(result.parts)) {
       this.state.parts[kind] = value;
       this.state.updatedAt[kind] = result.observedAt === undefined ? now : result.observedAt;
@@ -118,16 +156,13 @@ class UsageMonitor extends EventEmitter {
       ...result.errors.filter((e) => e.status === 429).map((e) => now + Math.max(e.retryAfterMs || 0, 30000)),
     );
     if (result.parts.credits && !result.stale)
-      for (const alert of this.alerts.check(result.parts.credits, this.settings, monthlyQuota(this.state)))
+      for (const alert of this.alerts.check(result.parts.credits, this.settings, monthlyQuota(this.state), now))
         this.notify(alert);
     // T14.2: balance accounts remind below the user's amount (per currency).
     if (result.parts.balance && !result.stale)
       for (const alert of this.alerts.checkBalance(result.parts.balance, this.settings)) this.notify(alert);
-    try {
-      this.persist({ parts: this.state.parts, updatedAt: this.state.updatedAt, alerts: this.alerts.levels });
-    } catch (e) {
-      log.warn('monitor', 'persist-failed', { errno: e?.code });
-    }
+    this.save();
+    this.watchReset();
     this.schedule(nextDelay(result.errors, this.failures, this.intervalSeconds));
   }
   schedule(delay) {
@@ -182,6 +217,7 @@ class UsageMonitor extends EventEmitter {
   dispose() {
     this.generation++;
     clearTimeout(this.timer);
+    clearTimeout(this.resetTimer);
     this.pending = null;
     this.key = '';
   }

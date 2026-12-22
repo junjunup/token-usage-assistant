@@ -13,7 +13,7 @@ const iso = (/** @type {any} */ v) =>
 
 /**
  * @typedef {import('./menubar-status.cjs').AccountSummary} AccountSummary
- * @typedef {{ id: string, label: string, remainingPercent: number|null, state: 'active'|'idle'|'unlimited',
+ * @typedef {{ id: string, label: string, remainingPercent: number|null, state: 'active'|'idle'|'unlimited'|'expired',
  *   exceeded: boolean, resetAt: string|null, alert: string }} SnapshotWindow
  * @typedef {{ currency: string, amount: string|null, available: boolean|null }} SnapshotBalance
  * @typedef {{ id: string, label: string, provider: string, status: string, stale: boolean, updatedAt: string|null,
@@ -50,8 +50,15 @@ function statusSnapshot(summaries, settings, now) {
         id: s.id,
         label: s.label,
         remainingPercent: s.percent,
-        state: /** @type {'active'|'idle'|'unlimited'} */ (
-          s.window?.unlimited ? 'unlimited' : s.text === '未启用' ? 'idle' : 'active'
+        // T22.1: expired = the reset time has passed and the platform has not reported the new window yet.
+        state: /** @type {'active'|'idle'|'unlimited'|'expired'} */ (
+          s.window?.unlimited
+            ? 'unlimited'
+            : s.window?.resetState === 'expired'
+              ? 'expired'
+              : s.text === '未启用'
+                ? 'idle'
+                : 'active'
         ),
         exceeded: !!s.window?.exceeded,
         resetAt: iso(s.resetAt),

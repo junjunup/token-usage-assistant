@@ -9,7 +9,7 @@ const { HistoryStore } = require('./history.cjs');
 const { HistoryDatabase, createHistory } = require('./history-db.cjs');
 const { providerInfo } = require('./provider-catalog.cjs');
 const { createClient, ProviderError } = require('./providers.cjs');
-const { text } = require('./domain.cjs');
+const { text, currentParts } = require('./domain.cjs');
 const { pathKey, executableShape } = require('./platform.cjs');
 const validId = (id) => typeof id === 'string' && /^(legacy-commandcode|[0-9a-f-]{36})$/.test(id);
 function publicError(message) {
@@ -116,9 +116,11 @@ class AccountManager extends EventEmitter {
     };
   }
   // Menu-bar status input (T7.4): read-only, only the fields desktop/menubar-status.cjs needs. No credentials.
-  summaries() {
+  // T22.1: quota windows past their reset time carry no value here, so every surface built on this list agrees.
+  summaries(now = Date.now()) {
     return this.entries.map((e) => {
-      const state = this.runtimes.get(e.id)?.monitor.state;
+      const state = this.runtimes.get(e.id)?.monitor.state,
+        parts = currentParts(state?.parts, state?.updatedAt, now);
       return {
         id: e.id,
         label: e.label,
@@ -127,10 +129,10 @@ class AccountManager extends EventEmitter {
         capabilities: providerInfo(e.provider)?.capabilities || null,
         status: state?.status || 'stale',
         parts: {
-          credits: state?.parts.credits,
-          balance: state?.parts.balance,
-          summary: state?.parts.summary,
-          subscription: state?.parts.subscription,
+          credits: parts?.credits,
+          balance: parts?.balance,
+          summary: parts?.summary,
+          subscription: parts?.subscription,
         },
         updatedAt: { ...(state?.updatedAt || {}) },
       };

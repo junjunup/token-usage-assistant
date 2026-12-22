@@ -74,6 +74,7 @@ function reset(w, now) {
 }
 function usage(w) {
   if (w.applicable === false) return t('此模型未包含在当前套餐中');
+  if (w.resetState === 'expired') return t('重置前的值不再代表当前额度');
   if (w.unlimited && w.unit === 'USD') return t('这把 Key 未设花费上限');
   if (w.unlimited) return t('平台明确返回不设此窗口限制');
   if (w.unit === 'USD' && number(w.remainingAmount) && number(w.cap))

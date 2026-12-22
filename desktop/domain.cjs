@@ -274,6 +274,54 @@ function balancesBelow(balance, settings) {
   }
   return out;
 }
+/**
+ * T22.1: a window whose reset time passed after its value was read. The value describes the previous window, so it is
+ * no longer the current quota. A value read at or after the reset is the platform's own current answer and stays.
+ * @param {any} w quota window
+ * @param {number|null|undefined} observedAt when the value was read (0 / missing: before the reset)
+ * @param {number} now
+ * @returns {boolean}
+ */
+function windowExpired(w, observedAt, now) {
+  if (!w || w.applicable === false || w.unlimited) return false;
+  if (typeof w.resetAt !== 'number' || w.resetAt <= 0 || w.resetAt > now) return false;
+  return !(typeof observedAt === 'number' && observedAt >= w.resetAt);
+}
+/**
+ * T22.1: the parts as they stand now: an expired window keeps its name, cap and reset time, and its value becomes
+ * unknown ("—"). It is never turned into 100 %: what the new window holds is only known from the platform. The stored
+ * snapshot is not changed.
+ * @param {any} parts
+ * @param {any} updatedAt
+ * @param {number} [now]
+ * @returns {any}
+ */
+function currentParts(parts, updatedAt, now = Date.now()) {
+  const c = parts?.credits,
+    observedAt = updatedAt?.credits;
+  if (!c) return parts;
+  const current = (/** @type {any} */ w) =>
+    windowExpired(w, observedAt, now)
+      ? {
+          ...w,
+          used: null,
+          remainingAmount: null,
+          remainingPercent: null,
+          usedPercent: null,
+          exceeded: false,
+          resetState: 'expired',
+        }
+      : w;
+  if (Array.isArray(c.windows)) {
+    const windows = c.windows.map(current);
+    return windows.every((/** @type {any} */ w, /** @type {number} */ i) => w === c.windows[i])
+      ? parts
+      : { ...parts, credits: { ...c, windows } };
+  }
+  const five = current(c.five),
+    week = current(c.week);
+  return five === c.five && week === c.week ? parts : { ...parts, credits: { ...c, five, week } };
+}
 /** @param {any} state app state */
 function quotaStatus(state) {
   const d = state.data,
@@ -302,6 +350,8 @@ function quotaStatus(state) {
       )
     )
       return ['额度偏低', 'amber'];
+    if (windows.some((/** @type {any} */ w) => w.resetState === 'expired'))
+      return ['已到重置时间 · 等待新数据', 'neutral'];
     if (windows.every((/** @type {any} */ w) => w.unlimited || typeof w.remainingPercent === 'number'))
       return ['额度充足', 'green'];
     return ['部分额度暂不可获取', 'neutral'];
@@ -322,6 +372,7 @@ function quotaStatus(state) {
     )
   )
     return ['额度偏低', 'amber'];
+  if ([c.five, c.week].some((w) => w?.resetState === 'expired')) return ['已到重置时间 · 等待新数据', 'neutral'];
   if (typeof c.monthly !== 'number') return ['月额度待同步', 'neutral'];
   if ([c.five, c.week].every((w) => w && (typeof w.remainingPercent === 'number' || w.unlimited)))
     return ['额度充足', 'green'];
@@ -422,6 +473,20 @@ function patchSettings(current, patch) {
   }
   return /** @type {Settings} */ (result);
 }
+const RESET_NOTICE_MS = 12 * 60 * 60 * 1000;
+/**
+ * T22.1: the next time a window's value stops being current, or null.
+ * @param {any} credits
+ * @param {number} now
+ * @returns {number|null}
+ */
+function nextReset(credits, now) {
+  const windows = Array.isArray(credits?.windows) ? credits.windows : [credits?.five, credits?.week];
+  const times = windows
+    .filter((/** @type {any} */ w) => w && w.applicable !== false && !w.unlimited && w.resetAt > now)
+    .map((/** @type {any} */ w) => w.resetAt);
+  return times.length ? Math.min(...times) : null;
+}
 class AlertTracker {
   /** @param {Record<string, number>} [saved] */
   constructor(saved = {}) {
@@ -432,16 +497,19 @@ class AlertTracker {
    * @param {any} credits
    * @param {Settings} settings
    * @param {any} [monthly] monthlyQuota() result
+   * @param {number} [now] a window whose own reset time has passed never alerts (T22.1): the platform is about to replace it
    */
-  check(credits, settings, monthly = null) {
+  check(credits, settings, monthly = null, now = 0) {
     /** @type {any[]} */
     const alerts = [];
+    const passed = (/** @type {any} */ w) => windowExpired(w, null, now);
     if (Array.isArray(credits?.windows)) {
       for (const w of credits.windows) {
         if (w.applicable === false || w.unlimited) {
           delete this.levels[w.id];
           continue;
         }
+        if (passed(w)) continue;
         if (typeof w.remainingPercent !== 'number' && !w.exceeded) continue;
         const level = w.exceeded ? 2 : w.remainingPercent < settings.threshold ? 1 : 0;
         if (settings.notifications && level > (this.levels[w.id] ?? 0))
@@ -458,7 +526,7 @@ class AlertTracker {
     }
     for (const key of ['five', 'week']) {
       const w = credits?.[key];
-      if (!w || w.remainingPercent === null) continue;
+      if (!w || w.remainingPercent === null || passed(w)) continue;
       const level = w.exceeded ? 2 : w.remainingPercent < settings.threshold ? 1 : 0;
       if (settings.notifications && level > (this.levels[key] ?? 0))
         alerts.push({ key, level, remaining: w.remainingPercent, resetAt: w.resetAt });
@@ -485,6 +553,34 @@ class AlertTracker {
     return alerts;
   }
   /**
+   * T22.1: windows that had been reported low or used up and whose reset time has now passed. Each is reported once and
+   * re-armed, so the next window can alert again. This says only that the reset time came, never how much is left.
+   * @param {any} credits the values read before the reset
+   * @param {number|null|undefined} observedAt
+   * @param {Settings} settings
+   * @param {number} now
+   */
+  expire(credits, observedAt, settings, now) {
+    /** @type {any[]} */
+    const notices = [];
+    /** @type {{ key: string, label?: string, w: any }[]} */
+    const windows = Array.isArray(credits?.windows)
+      ? credits.windows.map((/** @type {any} */ w) => ({
+          key: w.id,
+          label: [w.group, w.label].filter(Boolean).join(' · '),
+          w,
+        }))
+      : ['five', 'week'].map((key) => ({ key, w: credits?.[key] }));
+    for (const { key, label, w } of windows) {
+      if (!this.levels[key] || !windowExpired(w, observedAt, now)) continue;
+      this.levels[key] = 0;
+      // After a long absence (computer asleep, app closed) the moment has passed; the window simply shows "—".
+      if (settings.notifications && now - w.resetAt <= RESET_NOTICE_MS)
+        notices.push({ key, ...(label ? { label } : {}), reset: true, resetAt: w.resetAt });
+    }
+    return notices;
+  }
+  /**
    * T14.2: a balance account's rows that fell below the reminder amount (one notification per crossing; back above
    * the amount, or the amount cleared, re-arms it).
    * @param {any} balance normalized balance part
@@ -507,6 +603,9 @@ class AlertTracker {
   }
 }
 module.exports = {
+  windowExpired,
+  currentParts,
+  nextReset,
   ENDPOINTS,
   DEFAULT_SETTINGS,
   finite,

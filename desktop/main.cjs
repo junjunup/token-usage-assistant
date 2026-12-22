@@ -30,7 +30,7 @@ const path = require('node:path');
 const fs = require('node:fs');
 const { execFile } = require('node:child_process');
 const { LocalStore } = require('./store.cjs');
-const { patchSettings, percentText, unsubscribed } = require('./domain.cjs');
+const { patchSettings, percentText, unsubscribed, currentParts } = require('./domain.cjs');
 const { ApiError } = require('./api.cjs');
 const { AnalyticsService } = require('./analytics-service.cjs');
 const { ToolSources } = require('./tool-sources.cjs');
@@ -46,7 +46,7 @@ const { StatusExport } = require('./status-export.cjs');
 const { discoverTools } = require('./tool-discovery.cjs');
 const { UpdateChecker, PAGE_PREFIX } = require('./update-check.cjs');
 const { ProviderStatus, describe: describeStatus } = require('./provider-status.cjs');
-const { tm, setMainLanguage } = require('./i18n-main.cjs');
+const { tm, setMainLanguage, isEnglish } = require('./i18n-main.cjs');
 const { AutoInstaller, canInstall } = require('./auto-update.cjs');
 const { formatAmount } = require('./balance-domain.cjs');
 const { connectionStatus } = require('./subscription-status.cjs');
@@ -159,9 +159,14 @@ function syncActive() {
     }
   }
 }
+// T22.1: the current account as it stands now: a quota window past its reset time has no current value.
+function currentData() {
+  const data = monitor?.snapshot();
+  return data && { ...data, parts: currentParts(data.parts, data.updatedAt) };
+}
 function state() {
   const sources = toolSources?.list() || [],
-    data = monitor?.snapshot();
+    data = currentData();
   return {
     version: app.getVersion(),
     analyticsRevision: (analytics?.revision || 0) + (toolSources?.revision || 0) + (associations?.revision || 0),
@@ -668,6 +673,21 @@ function quotaAlert(alert) {
   const name =
     alert.label || tm(alert.key === 'monthly' ? '月度套餐额度' : alert.key === 'five' ? '5 小时额度' : '每周额度');
   const prefix = alert.accountLabel ? alert.accountLabel + ' · ' : '';
+  // T22.1: only the platform's reset time is known at this point, so nothing is said about how much is left.
+  if (alert.reset) {
+    const time = new Date(alert.resetAt).toLocaleString(isEnglish() ? 'en-US' : 'zh-CN', {
+      month: 'numeric',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    });
+    showNotification(
+      prefix + tm('{name}已到重置时间', { name }),
+      tm('重置时间 {time}。新的剩余以平台下次返回为准。', { time }),
+    );
+    return;
+  }
   const detail =
     alert.key === 'monthly'
       ? alert.hasPurchased
@@ -696,7 +716,7 @@ function updateTray() {
   if (!tray || !settings) return;
   // T7.5 / T11.2: the menu-bar (Mac) or tray (Windows) icon shows the most urgent account window (menubar-icon.cjs).
   menubar?.update(accounts?.summaries() || [], menubarSettings());
-  const credit = monitor?.state.parts.credits;
+  const credit = currentParts(monitor?.state.parts, monitor?.state.updatedAt)?.credits;
   const balance = monitor?.state.parts.balance;
   const lines =
     accounts?.active.client.capabilities?.balance && !accounts?.active.client.capabilities?.quota

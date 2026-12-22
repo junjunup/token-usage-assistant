@@ -615,7 +615,7 @@ export function DesktopApp() {
     [
       {
         title: t('额度提醒'),
-        note: t('套餐账户独立监测，窗口低于阈值时提醒；按量余额不使用百分比阈值。'),
+        note: t('套餐账户独立监测，窗口低于阈值或用尽时提醒，到了重置时间再提醒一次；按量余额不使用百分比阈值。'),
         key: 'notifications',
         label: t('开启额度提醒'),
       },
