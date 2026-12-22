@@ -62,7 +62,7 @@ Token 用量助手是本机桌面工具：只**读取**你已连接的平台账�
 ### 联网
 
 - 只访问你已连接平台的上述官方地址。
-- 检查更新：启动时和每 24 小时访问一次 GitHub 的公开版本列表（`api.github.com`），不发送账户或设备信息；可在设置里关闭。
+- 检查更新：启动时和每 24 小时访问一次 GitHub 的公开版本列表（安装包仓库的 `github.com/…/releases.atom`；取不到时改用 `api.github.com`），两处都取不到时 1 小时后再试；不发送账户或设备信息；可在设置里关闭。
 - 下载更新（只有 Windows 安装版，T12.8）：只有你在「检查更新」里点了「下载并安装」，才从安装包仓库 `junjunup/TokenUsageAssistant` 的发布页（`github.com` 及其下载服务器）读取更新说明文件并下载新版安装包，核对说明文件里的 SHA-512 后存到本机的 `%LOCALAPPDATA%\commandcode-companion-updater`；再点「重启并安装」才运行安装程序（带正常的安装界面）。不发送账户或设备信息，不会自动下载，也不会在退出时自动安装。安装包没有代码签名，校验值和安装包来自同一个发布页，可信程度与你手动从那里下载相同。便携版和 Mac 版只提示，不下载。
 - 服务商状态（T14.3，默认关闭）：只有你在设置里打开「服务商状态」后，应用才每 5 分钟访问一次你已连接平台的公开状态页：Anthropic `status.claude.com`、OpenAI `status.openai.com`、Moonshot `status.moonshot.cn`、MiniMax `status.minimax.io`（只读 `/api/v2/status.json` 里的整体状态）。地址固定在应用里，请求不带任何凭据、Cookie 或账户信息，不跟随重定向；其他平台不访问。关闭后不再访问，也不保留结果。
 - 没有统计、遥测或广告。
@@ -82,6 +82,7 @@ Token 用量助手是本机桌面工具：只**读取**你已连接的平台账�
 ### 怎么删除
 
 - 删除某个连接：应用会删除该连接的密钥、用量快照和采样历史。
+- 移除某个本机工具来源：应用会删除自己的索引里该来源的全部记录（会话编号、时间、模型和计数）；工具自己的文件不动。
 - 完全卸载：删除应用，再删除上面的数据目录；用过 Harness 插件的，再删除 `~/.token-usage-assistant/`，并在 Harness 中卸载插件。
 
 ---
@@ -146,7 +147,7 @@ Only on your computer:
 ### Network
 
 - Only the official addresses above, for the platforms you connect.
-- Update check: at start and every 24 hours, GitHub's public release list (`api.github.com`), sending no account or device information; it can be turned off in settings.
+- Update check: at start and every 24 hours, GitHub's public release list (the installer repository's `github.com/…/releases.atom`, or `api.github.com` when that fails), trying again after 1 hour when neither answers; it sends no account or device information and can be turned off in settings.
 - Downloading an update (Windows installed build only, T12.8): only after you click "下载并安装" (download and install) does the app read the update description from the installer repository `junjunup/TokenUsageAssistant` (`github.com` and its download servers), download the new installer, check its SHA-512 and keep it in `%LOCALAPPDATA%\commandcode-companion-updater`; the installer (with its normal window) runs only after a second click. No account or device information is sent, nothing downloads on its own and nothing installs on quit. The installers are not code-signed: the checksum comes from the same release page, the same trust as downloading it there yourself. The portable and Mac builds only tell you.
 - Provider status (T14.3, off by default): only after you turn on "服务商状态" (Provider status) in settings does the app, every 5 minutes, read the public status page of the platforms you connected: Anthropic `status.claude.com`, OpenAI `status.openai.com`, Moonshot `status.moonshot.cn`, MiniMax `status.minimax.io` (only the overall status in `/api/v2/status.json`). The addresses are fixed in the app; requests carry no credentials, cookies or account information and follow no redirects; other platforms are not contacted. Turning it off stops the requests and keeps nothing.
 - No analytics, telemetry or ads.
@@ -166,4 +167,5 @@ Off by default. Only after you turn on "命令行读取额度" (Read quotas from
 ### Deleting data
 
 - Removing a connection deletes its key, usage snapshots and sample history.
+- Removing a local tool source deletes everything the app's own index holds for it (session ids, times, models and counts); the tool's own files are untouched.
 - Full removal: delete the app and the data folder above; if you used the Harness plugin, also delete `~/.token-usage-assistant/` and remove the plugin in Harness.
