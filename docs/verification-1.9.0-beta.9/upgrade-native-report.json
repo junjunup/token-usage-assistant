@@ -1,0 +1,52 @@
+{
+  "kind": "native-packaged-module-upgrade",
+  "syntheticOnly": true,
+  "profile": "1.9.0-beta.8-to-1.9.0-beta.9",
+  "fromVersion": "1.9.0-beta.8",
+  "toVersion": "1.9.0-beta.9",
+  "platform": "win32",
+  "electron": "44.9.3",
+  "startedAt": "2026-12-22T16:12:25.271Z",
+  "checks": {
+    "oldPackageRecognized": true,
+    "newPackageIs190Beta9": true,
+    "nativeSafeStorageAvailable": true,
+    "oldVaultDecryptsFiveAccounts": true,
+    "oldPricesHaveImplicitUSD": true,
+    "vaultContainsNoPlaintextSyntheticCredentials": true,
+    "preferencesAndWindowBoundsPreserved": true,
+    "nativeVaultStillDecrypts": true,
+    "allFiveAccountsAndSelectionPreserved": true,
+    "cachedSnapshotsAndHistoryLoaded": true,
+    "legacySourceMigratedIndependently": true,
+    "storedLegacyPriceRatesPreserved": true,
+    "packagedWorkerAnalyzesMigratedSource": true,
+    "reportPricesGainExplicitUSD": true,
+    "estimateUsesOriginalUSDRates": true,
+    "toolDataNotAttributedToSelectedAccount": true,
+    "legacyZcodeQueryStillWorks": true,
+    "sixteenPlatformCapabilitiesPresent": true,
+    "existingFilesRemainByteIdentical": true,
+    "190Beta8RollbackCanReadVaultAndSettings": true,
+    "190Beta8RollbackCanReadLegacySourceAndPrice": true,
+    "upgradeDoesNotAutoAssociate": true,
+    "manualAssociationWorksAfterUpgrade": true,
+    "associationConfigurationSurvivesRestart": true,
+    "newMetadataDoesNotAffectOldVault": true,
+    "newBuildKeepsUnknownPreferences": true,
+    "noNetworkRequests": true,
+    "isolatedUserDataOnly": true
+  },
+  "limitations": [
+    "Does not install or execute the NSIS installer.",
+    "Does not validate system login startup or a physical reboot.",
+    "Does not read or modify real user accounts, app data, billing records, or tool logs."
+  ],
+  "packages": {
+    "oldAsarSha256": "8dc368f3ee526465237a43fccc903ebe085dfbd247cebf6f048e6371b7464d8b",
+    "newAsarSha256": "a07629356e372624d0bc0f1695c02b68cf6bdbd7c6c4e5ce9fcfb370b6373d83"
+  },
+  "status": "passed",
+  "finishedAt": "2026-12-22T16:12:25.497Z",
+  "oldPackageSource": "source rebuild of tag v1.9.0-beta.8 (not a downloaded release binary)"
+}

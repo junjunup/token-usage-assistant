@@ -1,0 +1,737 @@
+{
+  "ok": true,
+  "version": "1.9.0-beta.9",
+  "sourceVersion": "1.9.0-beta.9",
+  "at": "2026-12-22T16:12:05.923Z",
+  "asarSha256": "a07629356e372624d0bc0f1695c02b68cf6bdbd7c6c4e5ce9fcfb370b6373d83",
+  "payloads": [
+    {
+      "kind": "Setup",
+      "entry": "inner-0/resources/app.asar",
+      "asarSha256": "a07629356e372624d0bc0f1695c02b68cf6bdbd7c6c4e5ce9fcfb370b6373d83"
+    },
+    {
+      "kind": "Portable",
+      "entry": "inner-0/resources/app.asar",
+      "asarSha256": "a07629356e372624d0bc0f1695c02b68cf6bdbd7c6c4e5ce9fcfb370b6373d83"
+    }
+  ],
+  "licenses": [
+    {
+      "file": "resources/LICENSE.txt",
+      "sha256": "2550e64301574f50d56439ae147403a80b418f427684cee56c6c0a8ab0250b11"
+    },
+    {
+      "file": "resources/THIRD_PARTY_NOTICES.md",
+      "sha256": "ec3bece8a9ce920e6fc6155f068fe16320f32e6b97a8268baa2a85b28a6ea877"
+    },
+    {
+      "file": "resources/THIRD_PARTY_LICENSES.txt",
+      "sha256": "eb72a32a137cd4c069cdab95e932781ec75e991dc7b1054a92cb83278852db5c"
+    }
+  ],
+  "fuses": {
+    "RunAsNode": false,
+    "EnableCookieEncryption": false,
+    "EnableNodeOptionsEnvironmentVariable": false,
+    "EnableNodeCliInspectArguments": false,
+    "EnableEmbeddedAsarIntegrityValidation": false,
+    "OnlyLoadAppFromAsar": true,
+    "LoadBrowserProcessSpecificV8Snapshot": false,
+    "GrantFileProtocolExtraPrivileges": true
+  },
+  "dependencies": [
+    "argparse@2.0.1",
+    "builder-util-runtime@9.7.0",
+    "debug@4.4.3",
+    "electron-updater@6.8.10",
+    "fs-extra@10.1.0",
+    "graceful-fs@4.2.11",
+    "js-yaml@4.3.2",
+    "jsonfile@6.2.1",
+    "lazy-val@1.0.5",
+    "lodash.escaperegexp@4.1.2",
+    "lodash.isequal@4.5.0",
+    "ms@2.1.3",
+    "sax@1.6.1",
+    "semver@7.7.4",
+    "tiny-typed-emitter@2.1.0",
+    "universalify@2.0.1"
+  ],
+  "verifiedFiles": 165,
+  "desktopFiles": 121,
+  "files": [
+    {
+      "file": "TokenUsageAssistant-Portable-1.9.0-beta.9.exe",
+      "bytes": 112611176,
+      "sha256": "bfff05313f49c82ca79cf6738d6f3d9ede22b1eb36cd0f3b30c644565e4e7f42"
+    },
+    {
+      "file": "TokenUsageAssistant-Setup-1.9.0-beta.9.exe",
+      "bytes": 112831444,
+      "sha256": "f76ca60f388817086dad6c3cae318ab5aa4b9f038c1de5baa84ff24f3b23b335"
+    }
+  ],
+  "checks": [
+    {
+      "file": "desktop/account-overview.cjs",
+      "sha256": "b3cc72a3ca6d68c5f44ed83e3d24de632e5e83495867ace0998e04021695101c"
+    },
+    {
+      "file": "desktop/accounts.cjs",
+      "sha256": "b38500d07f079c9f2f7cd58a9813504c50192fcad964d7b811f6b2eeae7787ef"
+    },
+    {
+      "file": "desktop/analytics-core.cjs",
+      "sha256": "f7060fe01267a9483b0e403ea55fc84ca3d1429f2a343d5f4a31466cafe47a55"
+    },
+    {
+      "file": "desktop/analytics-fixture.cjs",
+      "sha256": "db1d7695f47a4e63a159462f40770843381550434c4745413f62faab6d3997dc"
+    },
+    {
+      "file": "desktop/analytics-service.cjs",
+      "sha256": "27092e74acb5330c9a51f7bb1a9701fca3b3f1f9754c1622b8f652c526ba2c88"
+    },
+    {
+      "file": "desktop/api.cjs",
+      "sha256": "6644027feadeafa6790c43493b097f57012de435e823c97c5b29cba65d215805"
+    },
+    {
+      "file": "desktop/assets/app.icns",
+      "sha256": "795b66c75cc7e597577af2ec1f9118efd2e7980673a1e1e7c7e740b142d48b43"
+    },
+    {
+      "file": "desktop/assets/app.ico",
+      "sha256": "1d7a31bc79a81155d9189a078f5470ebe79c8936b50e6feaeba380413427ef92"
+    },
+    {
+      "file": "desktop/assets/app.png",
+      "sha256": "f96992773d2364f2fd81c037623a747f7e9b25ac2fb10b706ee5cc9aa797008d"
+    },
+    {
+      "file": "desktop/assets/brand-mark.svg",
+      "sha256": "416033cd7f719705c638455dae355b4c92c92a42437363c34b0abb2d02bc0e57"
+    },
+    {
+      "file": "desktop/assets/tray.png",
+      "sha256": "b5b0936d13427f0fa4ca2ca79be13f3e47e2efbe3937f9e18ed03c901914eb03"
+    },
+    {
+      "file": "desktop/association-rules.cjs",
+      "sha256": "b9c1e3419f05396dbdd29b0b07818f8e08de71ca9963816729b1d9bfc4d26341"
+    },
+    {
+      "file": "desktop/associations.cjs",
+      "sha256": "69f0170e71028bf36ddd6032086da60c9739bd1fe334abf7317b791ed39bfb0b"
+    },
+    {
+      "file": "desktop/auto-update.cjs",
+      "sha256": "fa022b349adeb6e46d182d5083d690e38ae956031af6b0f4f114f469eb4a758e"
+    },
+    {
+      "file": "desktop/balance-domain.cjs",
+      "sha256": "a15a7d89f7ac7eebc5ecc088013d455dea617af8e7f218cc71211eb213620afc"
+    },
+    {
+      "file": "desktop/branding.cjs",
+      "sha256": "4e11a8ed0e27af759e449cd9700ee7ff11de436ee8c0da56b3c570a13a53ed95"
+    },
+    {
+      "file": "desktop/claude-collector.cjs",
+      "sha256": "810016ced9ba825c3e8801c35f69c64c8b5250ad54e3aef78521fa49bf163e60"
+    },
+    {
+      "file": "desktop/claude-config.cjs",
+      "sha256": "5ec45c19364468455a1e4e1d68048088c7dde351a6393b339c7725f50eb3b649"
+    },
+    {
+      "file": "desktop/claude-launcher.ps1",
+      "sha256": "772962561931c181aeb5328412bee1f025b6670ef94c3595274ae23c51535e56"
+    },
+    {
+      "file": "desktop/claude-log-reader.cjs",
+      "sha256": "00650b7469822ee9f50bcd9506ec170c5614e861abd91f2bbcaa6519e8119ccc"
+    },
+    {
+      "file": "desktop/claude-statusline.cjs",
+      "sha256": "03973f1698ef687887b9de83d9ea099eaa5846a7f9c346d26b06bc10fa77c729"
+    },
+    {
+      "file": "desktop/claude-statusline.ps1",
+      "sha256": "15ca8597897dfd9ad7aac5abc9abcf02b638b0d5c465f6c8e9fbc2f2bea2c655"
+    },
+    {
+      "file": "desktop/claude-statusline.sh",
+      "sha256": "00c82d6baa75993929f3481e84d36778ef6cdec4c93db694eaf8362a11457624"
+    },
+    {
+      "file": "desktop/cline-reader.cjs",
+      "sha256": "7b85760373a949c3eb4977e10efa6b885b474c68151fde9147d65f3c0cd8fdb7"
+    },
+    {
+      "file": "desktop/codex-connect.cjs",
+      "sha256": "a3d37cd8ba0856eef88f6369344ff09d1d477a197cc16e6b2c241a292e1cd411"
+    },
+    {
+      "file": "desktop/codex-reader.cjs",
+      "sha256": "75f868d76800c4b144211ab66b7099beb3d94db57c8fa13c16be99b2ba174410"
+    },
+    {
+      "file": "desktop/codex-rpc.cjs",
+      "sha256": "b43fa64ae4d59d0e1596abc3ed8b4fc5405ada41dfa0823e35b253526e29c867"
+    },
+    {
+      "file": "desktop/coverage-report.cjs",
+      "sha256": "56321112a9431f821c60311c299a90092340e7c2d0c2f9d0ea60b9b5e952a5f8"
+    },
+    {
+      "file": "desktop/csv-export.cjs",
+      "sha256": "421c1451508f35878c9fb4a80c108b150861523fec44932006fc8af54e43b15b"
+    },
+    {
+      "file": "desktop/diagnostics.cjs",
+      "sha256": "71c6ae03fb8e9bfd982a114edade166feb4bc02497fd81e85baaf4c05f8c6b62"
+    },
+    {
+      "file": "desktop/domain.cjs",
+      "sha256": "97e6a165b1b58e29116b16ccf35b804fa1b46f52c0a03afd8f25b539ec33c519"
+    },
+    {
+      "file": "desktop/foreground-app.cjs",
+      "sha256": "93080f2a7b9dbeb31b56891d08728a8023a6e02895e62bf888346d45f9de2d9c"
+    },
+    {
+      "file": "desktop/gemini-reader.cjs",
+      "sha256": "509266b6874b2ab029906cc4aa2b5cb1b9fe85850040f995130d34a0bb88ca66"
+    },
+    {
+      "file": "desktop/harness-reader.cjs",
+      "sha256": "4030eb24ec59ce3b2834fa2c362f3cded1cb2e9d1b00be8d23003950ad77d4b5"
+    },
+    {
+      "file": "desktop/history-db.cjs",
+      "sha256": "1e1acf728b3a02ad40738229863a8b6d15ffbd52479dd3e8c89c3647ad5becad"
+    },
+    {
+      "file": "desktop/history.cjs",
+      "sha256": "1cdc6b588f326f154e9203f92f7aa39081f2c1045049ee6915d9f8fd6e902ce3"
+    },
+    {
+      "file": "desktop/i18n-main.cjs",
+      "sha256": "9bb82f82a3f82459d7a3c50266c8dad5a9364f553cd454b9f39761089e4fa68a"
+    },
+    {
+      "file": "desktop/key-format.cjs",
+      "sha256": "f5ffb27b71e8ab28bc4595d2682f6dc5ede7fdc5aa933f04549d0933e3fac473"
+    },
+    {
+      "file": "desktop/kimi-code-reader.cjs",
+      "sha256": "2cf91749d2140147c18f61411a9d9ca72b249a769d4f68e6d62575ec58969064"
+    },
+    {
+      "file": "desktop/logger.cjs",
+      "sha256": "f6984c3d456a1bbba5ea648bd7f66bacdc1a21fedba1dcf039ae4e02f5ae2168"
+    },
+    {
+      "file": "desktop/main.cjs",
+      "sha256": "d5ef0ab8963e0b626d2b336794ab11283ed90651ec629ba5dde836e536378e3a"
+    },
+    {
+      "file": "desktop/menubar-icon.cjs",
+      "sha256": "7fb2f710216483ec81bd56c704a0f96c4aeae6b88fc92b2f6d158b5ba5e475de"
+    },
+    {
+      "file": "desktop/menubar-panel.cjs",
+      "sha256": "f056cfe2ab14d47f7f5aa8b437ab1de07c327cc5e8fe05667551c599ee5ffd97"
+    },
+    {
+      "file": "desktop/menubar-popover.cjs",
+      "sha256": "f13105b79b5e5e60a38a844595937355d06e94ff6fa2d0de433426214452768a"
+    },
+    {
+      "file": "desktop/menubar-render/mark.js",
+      "sha256": "f8aca552d54de7f7d2b41c572896506f8ab986ae251ca3243ac5fd3f87bcdede"
+    },
+    {
+      "file": "desktop/menubar-render/render.html",
+      "sha256": "e62aa9c44b306286abf6496acdde7dfcee176213636b3acf8631f28d4bd6a826"
+    },
+    {
+      "file": "desktop/menubar-render/render.js",
+      "sha256": "4bb0514b0fd28c67b7ee0bffd5b4437a1139ea5b4aaa5476c47b242229342b63"
+    },
+    {
+      "file": "desktop/menubar-status.cjs",
+      "sha256": "cea3f26fe2412f9b265727260da70ba555941c13e28f0ec6104924cb90346abe"
+    },
+    {
+      "file": "desktop/metadata-json.cjs",
+      "sha256": "511cc4a2e5638dd7e788e10d4e422cbdc179abd24da512b4c77a30187480e842"
+    },
+    {
+      "file": "desktop/monitor.cjs",
+      "sha256": "28d9e54b77f8f9d15b2e7329d94fa3fd4caf029940e8de52359c047bd4ea926e"
+    },
+    {
+      "file": "desktop/onboarding.cjs",
+      "sha256": "f9530625a391eb472031b982302f33cd33d6bd5afb178f9130417831be4ff351"
+    },
+    {
+      "file": "desktop/opencode-reader.cjs",
+      "sha256": "b91478dd6caa5d2131f4d228a467a575377f69ca1e3d1252d1c23e16ddd893b9"
+    },
+    {
+      "file": "desktop/panel-placement.cjs",
+      "sha256": "138d87c555f7b63be9b84e3fc4498e62354f606d4d9b07ae7db8cab1b46ac983"
+    },
+    {
+      "file": "desktop/platform.cjs",
+      "sha256": "adabcf9912a091a6223b26eaeaea6b47f12ca94efdd32fb37e10cfd85abecf9d"
+    },
+    {
+      "file": "desktop/preload.cjs",
+      "sha256": "29255ede990f162014d29c22ed6fdcb4c444c497071602846855b338e494828a"
+    },
+    {
+      "file": "desktop/provider-catalog.cjs",
+      "sha256": "34eb13f7405117e755bf6d35f82f795d98385c02e41e11697e74ec63a1178682"
+    },
+    {
+      "file": "desktop/provider-domain.cjs",
+      "sha256": "6464cf0059e5dd2b5ae1b3ec8bfb39d9d9ed8a18e50b47ae869649ca313984d0"
+    },
+    {
+      "file": "desktop/provider-fixture.cjs",
+      "sha256": "0ea74df07885a42acf3a4a163cdd443ba82a81f762e29ffe30f98bebf2b8842d"
+    },
+    {
+      "file": "desktop/provider-status.cjs",
+      "sha256": "46d0d0f8ae9f74dfe8d8074d11845ab20121fccc14614bf33d179a2d33d7dc4d"
+    },
+    {
+      "file": "desktop/providers.cjs",
+      "sha256": "e23dc761e1555534910e0649a476bd48bcc0f63ebb2255fb37bf6975db01dd8a"
+    },
+    {
+      "file": "desktop/providers/claude.cjs",
+      "sha256": "aa9d8c3243a7929c0066776d10c037a7b4232b1fc0071a1e2c0b854a7e42f8ab"
+    },
+    {
+      "file": "desktop/providers/codex.cjs",
+      "sha256": "7d032d4054a96d9a9347d55dfaf26c19ddfd56b7bc68c1961eb68bbc99afcb19"
+    },
+    {
+      "file": "desktop/providers/commandcode.cjs",
+      "sha256": "6c82419b6166db3b6bf471e656225eb2517a355078483c4b970c36b450cd10be"
+    },
+    {
+      "file": "desktop/providers/deepseek.cjs",
+      "sha256": "026fe9fade348f3d20d301839173d54a53a47028793c456eee1ce7fd50676335"
+    },
+    {
+      "file": "desktop/providers/glm.cjs",
+      "sha256": "9c4357b8a4424534a331c66fde38dc0eb441a5a299027372794b44437ed97231"
+    },
+    {
+      "file": "desktop/providers/index.cjs",
+      "sha256": "523be5f8074b790b3bbdf917f13b6b197c4fe201fd767abcb9610100ada21316"
+    },
+    {
+      "file": "desktop/providers/kimi-admin.cjs",
+      "sha256": "c792ee8fa5c2a285fd92da744500bb55f2b09968c3345e945b1a7723b8556cf1"
+    },
+    {
+      "file": "desktop/providers/kimi-code.cjs",
+      "sha256": "4239cdbe3e2f1443f600e13070a4089acc40272f23b8472e6ecc22caa9dc58ee"
+    },
+    {
+      "file": "desktop/providers/kimi.cjs",
+      "sha256": "195ddcb58f472aa5fe06dd2e36dd22d06611abfaa5e7cdbdf8c7c3c01b4c1bc3"
+    },
+    {
+      "file": "desktop/providers/minimax.cjs",
+      "sha256": "fdf75e1e0506f5ef823104dc9de33f5f5503f37f0cfa37fb2e9ea7e7acff2f5c"
+    },
+    {
+      "file": "desktop/providers/opencode-go.cjs",
+      "sha256": "22c3fea41cf5b311a6300d335ac3e437d0680d8ad5ad61b7809f0235a409704c"
+    },
+    {
+      "file": "desktop/providers/openrouter.cjs",
+      "sha256": "45481dd1714911a3205951b0c808488c5714309f3236e7501f2e44dad01c0cde"
+    },
+    {
+      "file": "desktop/providers/siliconflow.cjs",
+      "sha256": "e9fc1d9fbf7c29006668792a5d326eadc89800cf1125e25703bcfdd0e0db17e4"
+    },
+    {
+      "file": "desktop/providers/stepfun.cjs",
+      "sha256": "1b7f2a302b1dcafca3297a1e9307dad0d23e1e096938824f61bce291e212c4c9"
+    },
+    {
+      "file": "desktop/providers/volcengine.cjs",
+      "sha256": "3d1340eb3f14a3d46b780360b9c53b3897fdded09ba7f5084f4826f1d5295c76"
+    },
+    {
+      "file": "desktop/providers/zenmux-payg.cjs",
+      "sha256": "5b01eb1e30c2805bcc41d4aad126da7c5aed53be0d3344c86c5a457962818761"
+    },
+    {
+      "file": "desktop/providers/zenmux.cjs",
+      "sha256": "18330906a0ae52461a0ceebb2d45f3963d643d85ba5aae7865edbd74c97a6e90"
+    },
+    {
+      "file": "desktop/qwen-reader.cjs",
+      "sha256": "b22f2ac2bea50d22a19b26c20038ae88b25324f2ce28d2967a321cb8a5ed91fa"
+    },
+    {
+      "file": "desktop/session-totals-reader.cjs",
+      "sha256": "a327f8338bcb4c0e6790d1afbd820e546999c20ccb964dbe652cb292eef1e059"
+    },
+    {
+      "file": "desktop/smoke/association-native-smoke.cjs",
+      "sha256": "a940d1b100917f74b2a5048e58026f8ce9c5a591d38c9e0870bd9acc72106565"
+    },
+    {
+      "file": "desktop/smoke/balance-native-smoke.cjs",
+      "sha256": "e099755d8c54a4326a14a92480fb8349eff40085a958cd8b64f50dff092de8fd"
+    },
+    {
+      "file": "desktop/smoke/branding-native-smoke.cjs",
+      "sha256": "f395e1571332d6cdd1cb3bb61cb4df8962ba8f90ebb75da0ae72e14af5a601c4"
+    },
+    {
+      "file": "desktop/smoke/index.cjs",
+      "sha256": "722c2e989155db7d643d1e5ed0f40660c5348ea2099977c793d7ba92cba02964"
+    },
+    {
+      "file": "desktop/smoke/onboarding-native-smoke.cjs",
+      "sha256": "0b409a874ed2355e853504170325c9d462ea09a6f86a3e7a6a148c97892c72e2"
+    },
+    {
+      "file": "desktop/smoke/opencode-fixture.cjs",
+      "sha256": "079d696012ab1de4fb3bef3010bbb6dba4fb86342dc1d8cdf04bc516eed138a4"
+    },
+    {
+      "file": "desktop/smoke/opencode-native-smoke.cjs",
+      "sha256": "36d89aaa999ae4981ac72214c9f36f1ee6105bff6b2843d27a978194d05bfba0"
+    },
+    {
+      "file": "desktop/smoke/provider-native-smoke.cjs",
+      "sha256": "3371679998e68d8aa5364f6489345fc1d7890693c5583a02d0c0d72bcec7716f"
+    },
+    {
+      "file": "desktop/smoke/single-widget-native-smoke.cjs",
+      "sha256": "306a4a8cb4009cafee5422c816217df80178e1c92aa6c40f33f6519e12c222c7"
+    },
+    {
+      "file": "desktop/smoke/smoke-fixture.cjs",
+      "sha256": "79893e4d8b726ea6954d157a4ef74337f0cf8b22cae5c5b0fababb39cf0b86b5"
+    },
+    {
+      "file": "desktop/smoke/subscription-native-smoke.cjs",
+      "sha256": "8867f503ce591d3351fac1303dd34913a5d39c399e6bc4484fa83fcd81dbe2b5"
+    },
+    {
+      "file": "desktop/smoke/tool-fixture.cjs",
+      "sha256": "85aa0228cb735eacadb26d286d1707ce700fd45541a5b1c354a47940696b7330"
+    },
+    {
+      "file": "desktop/smoke/tool-native-smoke.cjs",
+      "sha256": "1840d043a8777886cc27623506f9d5bb85217ed6569ab2ba43c293c7a8934959"
+    },
+    {
+      "file": "desktop/status-export.cjs",
+      "sha256": "1de20d2ee32ae0f7e02e83d7b59f70cb275ba7a9836155bf94ba361540bfaba2"
+    },
+    {
+      "file": "desktop/status-snapshot.cjs",
+      "sha256": "6d27e224ab5adcd1d753c1eb79c7927fd5bb30a5b4bb23415ac3587505aa160a"
+    },
+    {
+      "file": "desktop/store.cjs",
+      "sha256": "ba817d1fd02b718d6404b6c9ed880bf614a7b4714eaf8207e2e025fff4606cce"
+    },
+    {
+      "file": "desktop/subscription-status.cjs",
+      "sha256": "34ef048feceed4b01f37033832b65e21142d285064e4204615583b9b3caf6d41"
+    },
+    {
+      "file": "desktop/subscriptions.cjs",
+      "sha256": "33011134157f53e51215d982d311d0d8c4d0b0b1778360da6bb24c46ce80bcce"
+    },
+    {
+      "file": "desktop/tool-analytics.cjs",
+      "sha256": "3dfd1fc58656816857c064bbf48c857bc51a2f683fd499a2acfff617d89662fa"
+    },
+    {
+      "file": "desktop/tool-discovery.cjs",
+      "sha256": "7ff6a8b032113967bde4977c5c57f9ff5d2c2621bb327e4b41698f03032531f7"
+    },
+    {
+      "file": "desktop/tool-kinds/claude-code-logs.cjs",
+      "sha256": "27a4ace3fee6f4981809e25beaefcafea8ee7022bf7fd26036261fbec36193b1"
+    },
+    {
+      "file": "desktop/tool-kinds/claude-code.cjs",
+      "sha256": "db0d3f86e2ad37351e9828fe0341932e70d89257939984fb716b7e10b4a97275"
+    },
+    {
+      "file": "desktop/tool-kinds/cline.cjs",
+      "sha256": "e8b003294af2a78176b7871373cd581c28050da8fb437a794bb892069fa68e4d"
+    },
+    {
+      "file": "desktop/tool-kinds/codex.cjs",
+      "sha256": "d873a0a924b311bb3659a9ba1531cc609622357d6d3fe24830a9b48c2d194010"
+    },
+    {
+      "file": "desktop/tool-kinds/crush.cjs",
+      "sha256": "9a086efd2b918ee466a0be3e63d7684521d971110d5704cabe79a032c0fcec0e"
+    },
+    {
+      "file": "desktop/tool-kinds/gemini-cli.cjs",
+      "sha256": "561844c8970a34c3b9372daf1412eb1f1af43fab3dc174abd19bc417fce5e2dd"
+    },
+    {
+      "file": "desktop/tool-kinds/goose.cjs",
+      "sha256": "40f0c98df28fd0de2011d5677c59538643a7a7ccddd44c8971628fcdde20d6ba"
+    },
+    {
+      "file": "desktop/tool-kinds/harness.cjs",
+      "sha256": "9fae6d0fda516573cb149cbb35dd45c697bc323e17aebf52b25d4db65e110a3e"
+    },
+    {
+      "file": "desktop/tool-kinds/index.cjs",
+      "sha256": "2f98c074616b41a8e46fbcf59cf0804db44efae155eb3bebaae3cf4be3b5010c"
+    },
+    {
+      "file": "desktop/tool-kinds/kilo.cjs",
+      "sha256": "fd75ca84adc1bef2ea835a588cfe1e726ddbaa424750dbe3e9e5b7422665dec4"
+    },
+    {
+      "file": "desktop/tool-kinds/kimi-code-cli.cjs",
+      "sha256": "17b3824f7eff2990d84eff22033b62935936f7dc8aa5560398537e3ac0101f22"
+    },
+    {
+      "file": "desktop/tool-kinds/opencode.cjs",
+      "sha256": "02e4a96d428ddbe491261ba09dafe5f511c790b861057f9a4db80eda59052a2a"
+    },
+    {
+      "file": "desktop/tool-kinds/qwen-code.cjs",
+      "sha256": "db05599f4927ed32d7e66bc047e4861eeb31acc86d24e10c7c87cfa1206b8be0"
+    },
+    {
+      "file": "desktop/tool-kinds/zcode.cjs",
+      "sha256": "9bd1a962377286444aa18c0cd06fdf2275b6a86a45ed3be6edaa636dc2ca2679"
+    },
+    {
+      "file": "desktop/tool-sources.cjs",
+      "sha256": "1557e384c5f554910d5e5e0296877efbd343d7140d4b874190bcfc44b5e8c1bc"
+    },
+    {
+      "file": "desktop/tool-worker.cjs",
+      "sha256": "27f82a80853c5da4ef1289c9292d4b67dfa353d984622d4d2eb168d5ce09814f"
+    },
+    {
+      "file": "desktop/update-check.cjs",
+      "sha256": "f63d5225ee68871fd5356d16df758b77019a637223e3428beb408da75375d7ca"
+    },
+    {
+      "file": "desktop/upstream-contracts.cjs",
+      "sha256": "21a86cd130d11156ccc4fc814c9d4afcea99517bd5aa990500320d93aeaa30af"
+    },
+    {
+      "file": "desktop/widget-bounds.cjs",
+      "sha256": "ddba027a0deb62a846026f0bea507df99b2685d962dce1793d18378ef5eff607"
+    },
+    {
+      "file": "desktop/window-visibility.cjs",
+      "sha256": "fa20c7cdc6b09d276adc5baa66e3c3e56108d499b8dc294e93569fb0ed092f89"
+    },
+    {
+      "file": "desktop/zcode-reader.cjs",
+      "sha256": "0a73a58427fa9e245602c0d9d165c9cbddbf13ea8e1fc93c4b9e329a47354d6a"
+    },
+    {
+      "file": "desktop/zcode-worker.cjs",
+      "sha256": "c2f3be76ac7c82df32525a0001e15ee2a8fc5adc492395983bca732329600478"
+    },
+    {
+      "file": "dist/client/assets/geist-cyrillic-400-normal-DXusLSnH.woff2",
+      "sha256": "a84e32ccb6abf96b931d1dd242bd95b00433e3efb721c7345e7713747a050ca1"
+    },
+    {
+      "file": "dist/client/assets/geist-cyrillic-400-normal-DkrqoNl2.woff",
+      "sha256": "3e8ea3d40e9a78b6e3b12a28453ca9840386781c42609292ae2c4558dc3bbfee"
+    },
+    {
+      "file": "dist/client/assets/geist-cyrillic-500-normal-BboVsk8R.woff",
+      "sha256": "4ac63e96a203c646402ca8e2eddd674b9f83e044d2fd543d8c914ba3b92c7d55"
+    },
+    {
+      "file": "dist/client/assets/geist-cyrillic-500-normal-NWpm63d5.woff2",
+      "sha256": "2f6cfec71f9f8ec8efc18fd3d8e9cfc2b4c8dd073ef0189758ef8d0df9d44a91"
+    },
+    {
+      "file": "dist/client/assets/geist-cyrillic-600-normal-BeW5VFD_.woff2",
+      "sha256": "05f146c56f1659e43557865a3dabc2237b855135f45cb9ec974f777afa653d58"
+    },
+    {
+      "file": "dist/client/assets/geist-cyrillic-600-normal-CnEeIcMC.woff",
+      "sha256": "17984ba91446a2fe06abc91e9cfe2dd03183b25e096f9dbd0ac23da58577e4fe"
+    },
+    {
+      "file": "dist/client/assets/geist-cyrillic-ext-400-normal-ChfpGzr5.woff",
+      "sha256": "6f98f6c17620699c7543827ca21c82b321babb3075222e4e1096cdaf36b7f2d6"
+    },
+    {
+      "file": "dist/client/assets/geist-cyrillic-ext-500-normal-BXrH8YSv.woff",
+      "sha256": "bbb8d94b28352406df02647b02d33ae2b84a47b0379063feddf6c3d0058e686e"
+    },
+    {
+      "file": "dist/client/assets/geist-cyrillic-ext-600-normal-PR76dHFV.woff",
+      "sha256": "0ae10fd42dbf30ff3fb02e7db19628d7e6e54190ea4772eef7fca7ea0ca2e8a7"
+    },
+    {
+      "file": "dist/client/assets/geist-latin-400-normal-B40WzpMT.woff2",
+      "sha256": "ead637fd0b6b887d829b3ce3f25fdc242b1de0cfb69c0d97987933675d1315ba"
+    },
+    {
+      "file": "dist/client/assets/geist-latin-400-normal-akEymXtG.woff",
+      "sha256": "b3f9725f946d712db8a411a4ec1bbac766ce87baac703d4a8dcb9f38a89b2cfc"
+    },
+    {
+      "file": "dist/client/assets/geist-latin-500-normal-BDXIbFrL.woff",
+      "sha256": "184e4ca021088a07ea0b86a0bc743dadc37ec86ddbfff46d80658a5c6ec7c743"
+    },
+    {
+      "file": "dist/client/assets/geist-latin-500-normal-CTWBw9NS.woff2",
+      "sha256": "6145bf6706dbc1b6686f04f871489cf724951f00b752745896ccdcac07639a53"
+    },
+    {
+      "file": "dist/client/assets/geist-latin-600-normal-CSETrqM2.woff2",
+      "sha256": "edde7cc4e2719898f981a6d970a756030fff75a8ed36dd6a457a60181b889ebf"
+    },
+    {
+      "file": "dist/client/assets/geist-latin-600-normal-DsPlZH-9.woff",
+      "sha256": "a08b94ffdc16be071cc85ace7ea5884463fc05775346ec2a292be651b3665a25"
+    },
+    {
+      "file": "dist/client/assets/geist-latin-ext-400-normal-Bz1pQMyt.woff",
+      "sha256": "4b5402bd7cc384ace038bf652e0b31287403e0bc54f935117ebc94f2129493a7"
+    },
+    {
+      "file": "dist/client/assets/geist-latin-ext-400-normal-CND6cjiG.woff2",
+      "sha256": "6e4c9792d82ae0ddb7e0e4c83afa7deb9fcf785ca373c25f63cfe577d0f78fd7"
+    },
+    {
+      "file": "dist/client/assets/geist-latin-ext-500-normal-BovoTgeE.woff2",
+      "sha256": "b35a1f6ecc3923cc5edfcc45b4394e5905168fe10bf6f507c1d752962f69cbc2"
+    },
+    {
+      "file": "dist/client/assets/geist-latin-ext-500-normal-C9fx-R30.woff",
+      "sha256": "85134ca03690bce2d29036598467111b0e538334ce3031f9ceb4979cb10020a5"
+    },
+    {
+      "file": "dist/client/assets/geist-latin-ext-600-normal-CVFbg5dS.woff2",
+      "sha256": "bc1a2cbd3a79ed5b1209c2b8d3c7abe5458675f6ed6f80ddb3a16fa82d3ad5d3"
+    },
+    {
+      "file": "dist/client/assets/geist-latin-ext-600-normal-TmIUreF9.woff",
+      "sha256": "558a2a706b6a7a50979f200c0bf9ecd086a52a886671938657b32bed56d2e865"
+    },
+    {
+      "file": "dist/client/assets/geist-mono-cyrillic-400-normal-C51Di1Mf.woff2",
+      "sha256": "c3e3d9893a3de6713b06bc2fadeacafd9ec05594c5ed18f2e23383669d9dbb9f"
+    },
+    {
+      "file": "dist/client/assets/geist-mono-cyrillic-400-normal-CPJFfJgk.woff",
+      "sha256": "02b8fba2fdff88ac36fe4dbea0323081886af73ea68dabe08cad05ca62a489be"
+    },
+    {
+      "file": "dist/client/assets/geist-mono-cyrillic-500-normal-D2cXvDHF.woff2",
+      "sha256": "4c8a1cdd921e467c7f8d410b2308986a3acdf1065b9e0bdc4976108a855edb1f"
+    },
+    {
+      "file": "dist/client/assets/geist-mono-cyrillic-500-normal-DfuvdVgn.woff",
+      "sha256": "91a08f259b2314d053eab6473643a2b0bb3b78ffd5a70fbfcb7006fa1a1cbe7a"
+    },
+    {
+      "file": "dist/client/assets/geist-mono-latin-400-normal-B2yvC1Cq.woff",
+      "sha256": "ec7ecd39327c39a2b2792c8b402d094619b6c1e517a74420cde8fd67a71ed083"
+    },
+    {
+      "file": "dist/client/assets/geist-mono-latin-400-normal-DTRLJnHl.woff2",
+      "sha256": "3f98383b122fe015a48536cd4a1cda855a201718923ffe74931a01597107b9b5"
+    },
+    {
+      "file": "dist/client/assets/geist-mono-latin-500-normal-D-GG86Jb.woff",
+      "sha256": "04dde39e58d3539d8a8933f649c556887984c89efe1d1da53c8bb2412da12138"
+    },
+    {
+      "file": "dist/client/assets/geist-mono-latin-500-normal-YINYabwD.woff2",
+      "sha256": "72971bd4908d3984fa1b1426bb363730e4957e16a0f58bfbca76993095715488"
+    },
+    {
+      "file": "dist/client/assets/geist-mono-latin-ext-400-normal-CfzLURNc.woff",
+      "sha256": "7cc6e726dcf12d457c59e75d843d9486fe05410495d36735035c9c984345638c"
+    },
+    {
+      "file": "dist/client/assets/geist-mono-latin-ext-400-normal-DI-rJ0UV.woff2",
+      "sha256": "8ede9cb664d0e0446ed066201d58e444f6147645ae0cb1108f765f68c54fe0a4"
+    },
+    {
+      "file": "dist/client/assets/geist-mono-latin-ext-500-normal-Buglb9-a.woff2",
+      "sha256": "84c2a01e0e35619e561d46285ccecec68aae76cb96c618b8e047806cb5530741"
+    },
+    {
+      "file": "dist/client/assets/geist-mono-latin-ext-500-normal-CrWEgvU_.woff",
+      "sha256": "1c1714e8e9c550c95828150544640b0a04697562b460bb3a522a555a7ebbdef2"
+    },
+    {
+      "file": "dist/client/assets/geist-mono-symbols2-400-normal-DjbiTEEA.woff",
+      "sha256": "980c7c91c59d3f4a3e361c7204fdf521302f1fb01ea35f958f57a79e6e6291a3"
+    },
+    {
+      "file": "dist/client/assets/geist-mono-symbols2-500-normal-CmnCPGa0.woff",
+      "sha256": "85f29019cb4ec8c86d58ecd7ce89d35fabcf7e7c58bd62a9b38d33aeb7498e20"
+    },
+    {
+      "file": "dist/client/assets/geist-mono-vietnamese-400-normal-CZEPLOgu.woff",
+      "sha256": "5e6255c9b6336d6cc03b626d802b1408da4662e77a9030ccbc4101c2ed851526"
+    },
+    {
+      "file": "dist/client/assets/geist-mono-vietnamese-500-normal-Dx9-epDo.woff",
+      "sha256": "288bc86db5dbad0b24f8b2e0d480b72878f02de90fcf31a1ccb9a918035fffe6"
+    },
+    {
+      "file": "dist/client/assets/geist-vietnamese-400-normal-C8xY9-dI.woff",
+      "sha256": "24a1dc9527ac1e09ec0b6919ed7b6b33ee832ff706250685cfdb3889f4c75a37"
+    },
+    {
+      "file": "dist/client/assets/geist-vietnamese-500-normal-_b1ojCbH.woff",
+      "sha256": "36786365f10dcd806be53c6ccda951ef9a37fc0cb6bf6897711fe197c0565188"
+    },
+    {
+      "file": "dist/client/assets/geist-vietnamese-600-normal-B5MZcNo4.woff",
+      "sha256": "7b435ac2b914001418853c9642135bbe69561ce84563bf6bdad6be27956a7dcf"
+    },
+    {
+      "file": "dist/client/assets/geist-vietnamese-600-normal-BFUgqsz8.woff2",
+      "sha256": "cd6e1b9ef0dbeb78753dd294cf803cc78cb6393d9fe09fc7be5c8b4d79cd8c2c"
+    },
+    {
+      "file": "dist/client/assets/index-gBQ0tF1n.css",
+      "sha256": "33d20fcf432afea0d6e5fb05ecba1c70a54f9a57012cce9a7793c9279d5e8107"
+    },
+    {
+      "file": "dist/client/assets/index-wJ_Z8IsN.js",
+      "sha256": "8b2ccf31efb9d00bb0873f6a50a1d826f411bd6e459379747a8d691da82db27e"
+    },
+    {
+      "file": "dist/client/index.html",
+      "sha256": "fd830f6dd75aee6cba51f7e41fd49d4ea4e76607b798a6c04343e7a9e0007247"
+    }
+  ]
+}

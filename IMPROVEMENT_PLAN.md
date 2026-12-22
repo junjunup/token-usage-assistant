@@ -198,7 +198,7 @@
 | 22 可信度 | T22.4 总览与面板百分比标「剩余」，点卡片滚到详情 | 是（UI） | — | D29 ④ | [x] |
 | 23 找得到 | T23.1 限额体检：零安装脚本 + Claude Code 插件 | 是 | — | D30 ② | [x] |
 | 23 找得到 | T23.2 README 首屏重写、中英文截图、仓库简介与标签 | 否 | T23.1 | D30 ③ | [x] |
-| 23 找得到 | T23.3 发版 1.9.0-beta.9 与首发帖（原文先给用户看） | 是 | T23.2 | D30 ⑤ | [ ] |
+| 23 找得到 | T23.3 发版 1.9.0-beta.9（2026-12-23 已发）与首发帖（由用户发，未发） | 是 | T23.2 | D30 ⑤ | [ ] |
 | 23 找得到 | T23.4 开发服务器只监听本机，Vite 6.4.6（发版前发现的安全公告） | 否 | — | D30 | [x] |
 | 23 找得到 | T23.5 体检插件的命令写成全名（实测短名不被识别） | 否 | T23.1 | D30 ② | [x] |
 | 17 好用 | T17.8 账户列表读不出来时写明原因与「重新读取」，不显示成「没有账户」（真实数据代测发现） | 是（UI） | — | D24 ① | [x] |
@@ -811,6 +811,7 @@
 | 2026-12-22 | T23.1–T23.2 | `task/T23.1-limit-checkup`（合并 `0658015`）：限额体检脚本与 Claude Code 插件、marketplace 条目；README 首屏、`showcase` 预览场景与中英文截图、安装包仓库首页文案；两个仓库的简介、主页链接，源码仓库 20 个标签 | 557 项：本机 550 通过 / 0 失败 / 7 跳过；lint、typecheck、format 通过；CI `51024624837` 两个平台通过（Windows 550 / 0 / 7，macOS 556 / 0 / 1）；发版分支打包试跑 `51025183856`（打包、打包后 smoke、包完整性、beta.8 升级验证）通过 | ①；在一台 Mac 的真实日志上与独立统计一致；从公开地址直接运行、从 marketplace 安装到隔离配置都成功 | 别人不装应用就能试 | 插件命令里 Claude 照原样复述结果的一步当时未验证（T23.5 已实测）；Windows PowerShell 的命令未实测 |
 | 2026-12-22 | T23.4 | `task/T23.4-dev-server-security`：`vite.config.mjs` 的开发服务器由 `0.0.0.0` 改为 `127.0.0.1`，去掉 `terminal.local`；Vite 6.4.5 → 6.4.6（2026-11-09 发布，已满两周，去掉 6.4.5 的例外） | 557 项：本机 550 通过 / 0 失败 / 7 跳过；lint、typecheck、format、build 通过 | ①；升级前后 `dist/client` 逐字节相同；从局域网地址连不上、本机能打开 | 安装包不受影响 | Dependabot 其余告警：`semver`（随 electron-updater 进安装包）只在解析版本范围时触发，更新组件不解析范围，暂不覆盖它的版本；`tar`、`cross-spawn`、`http-cache-semantics`、`minimatch` 只用于打包与检查，发版后单独更新 |
 | 2026-12-22 | T23.5 | `task/T23.5-command-name`：Claude Code 2.1.329 把插件命令只注册成 `limit-checkup:limit-checkup`，文档原来写的 `/limit-checkup` 不被识别；CHANGELOG 与插件说明改为全名，测试检查文档只出现全名。T23.4 合并后的 main CI `51078872335` 两个平台通过（macOS 第一次没分到机器被取消、一步未跑，重跑后通过） | 557 项：本机 550 通过 / 0 失败 / 7 跳过；lint、typecheck、format 通过 | ③（Claude 代测）：真实登录的 Claude Code 里用全名运行，默认模型与 Haiku 的回复都与脚本输出逐行一致；短名两种模型都不识别 | 照文档输入就能用 | 只测了非交互方式（`claude -p`、`--plugin-dir`）；交互界面里从菜单选没有测 |
+| 2026-12-23 | 1.9.0-beta.9（发布） | 按用户的确认：标签 `v1.9.0-beta.9`（→ `e2f0b35`，打标签前该提交的 CI `51084554472` 两个平台通过，macOS 重排 5 次才分到机器）；标签 CI `51105414941`（Windows 通过，macOS 仍在排队，同一提交在 main 上已通过）；Release `51105415024`（windows / mac / release 均 success）；`archive-release.cjs` 核对 4 个安装包的 SHA256 都在 CI 完整性报告里、升级验证 passed（`1.9.0-beta.8-to-1.9.0-beta.9`），报告存入 `docs/verification-1.9.0-beta.9/`、安装包存入发布产物目录；发布源码仓库草稿（prerelease）；Publish 演练 `51106844580` → 正式运行 `51106993749`（均 success）；安装包仓库 README 更新为 `docs/installer-repo/README.md`（`d3e1547`） | — | ②；Mac 上体检命令另有 ③（Claude 代测）；Windows 未做 ③ | 安装包仓库 [v1.9.0-beta.9](https://github.com/junjunup/TokenUsageAssistant/releases/tag/v1.9.0-beta.9)：draft=false、prerelease=true，7 个文件；4 个安装包的哈希在 GitHub 资源摘要、`SHA256SUMS.txt`、存档目录三方一致；用真实订阅地址核对更新检查能读到 beta.9 | Windows 从 beta.8 应用内升级到 beta.9 待用户实测（验收清单第 16 项）；发帖待用户 |
 
 2026-10-23 之前的执行记录见归档快照第 6 节。
 
