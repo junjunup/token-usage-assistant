@@ -96,6 +96,13 @@ html.panel-surface #root {
   font-size: 15px;
   font-weight: 500;
 }
+.panel-left {
+  margin-left: 4px;
+  font-family: Geist, sans-serif;
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--muted);
+}
 .panel-pct.amber,
 .panel-cell b.amber {
   color: var(--amber);

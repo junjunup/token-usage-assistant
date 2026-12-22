@@ -53,7 +53,7 @@ function Tile({ row, disabled, onSelect }) {
       className={'aa-tile' + (row.active ? ' selected' : '')}
       aria-pressed={row.active}
       disabled={disabled}
-      onClick={() => !row.active && onSelect(row.id)}
+      onClick={() => onSelect(row.id)}
     >
       <span className="aa-tile-head">
         <i className={dot(row.tone)} />
@@ -70,6 +70,8 @@ function Tile({ row, disabled, onSelect }) {
         <span className="aa-label">{t(f?.label || '—')}</span>
         <strong className={'mono ' + (note?.kind === 'auth' ? 'aa-dim' : textTone(row.tone))}>
           {t(f?.text || '—')}
+          {/* T22.4: a bare "35%" can be read as used; the account details word it the same way. */}
+          {f?.kind === 'window' && f.percent !== null && <small className="aa-left">{t('剩余')}</small>}
         </strong>
       </span>
       {f?.kind === 'window' ? (

@@ -36,7 +36,10 @@ function Row({ row }) {
     <div className="panel-row">
       <div className="panel-row-meta">
         <span className="panel-muted">{t(row.label)}</span>
-        <span className={'panel-pct ' + row.tone}>{t(row.text)}</span>
+        <span className={'panel-pct ' + row.tone}>
+          {t(row.text)}
+          {row.percent !== null && <small className="panel-left">{t('剩余')}</small>}
+        </span>
       </div>
       <Bar value={row.percent} label={t(row.label) + t(' 剩余')} tone={barTone[row.tone]} small />
       <div className="panel-muted panel-reset">
