@@ -530,6 +530,16 @@ export function DesktopApp() {
     setSettingsTab(tab);
     setView('settings');
   };
+  // T22.4: the details are below the local tools, often off-screen, so picking a card also brings them into view.
+  const showAccount = async (id) => {
+    if (id !== state?.activeAccountId) await action(() => bridge.selectAccount(id));
+    const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    requestAnimationFrame(() =>
+      document
+        .getElementById('account-detail')
+        ?.scrollIntoView({ block: 'start', behavior: smooth ? 'smooth' : 'auto' }),
+    );
+  };
   // T17.3: open the accounts tab with the form for a new account, for the current one, or closed.
   const openAccount = (mode) => {
     setAccountEdit(mode === 'update' ? { mode, id: state?.activeAccountId } : mode ? { mode } : null);
@@ -1115,7 +1125,7 @@ export function DesktopApp() {
               <AllAccountsGrid
                 overview={overview}
                 disabled={state.connecting}
-                onSelect={(id) => action(() => bridge.selectAccount(id))}
+                onSelect={showAccount}
                 onManage={() => openAccount(null)}
               />
             )}
@@ -1145,7 +1155,7 @@ export function DesktopApp() {
             )}
             {view === 'overview' && !setup && overviewCards && (
               // T16.2: names the account the details below belong to (the one picked in the cards above).
-              <div className="ao-detail-head">
+              <div className="ao-detail-head" id="account-detail">
                 <div className="section-title">
                   ACCOUNT DETAIL <span className="label-cn">{t('/ 账户详情')}</span>
                 </div>

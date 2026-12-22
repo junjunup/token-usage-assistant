@@ -139,6 +139,7 @@
 }
 /* T16.2: heading above the selected account's details. */
 .ao-detail-head {
+  scroll-margin-top: 16px;
   display: flex;
   justify-content: space-between;
   align-items: baseline;
