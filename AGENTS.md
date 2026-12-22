@@ -3,7 +3,7 @@
 Token 用量助手：中文本机桌面助手（Windows x64 + Apple Silicon macOS），独立查看 AI 编程平台的额度/余额与本机编程工具的用量。非任何平台的官方客户端。
 
 - 当前版本：**1.9.0-beta.8**（阶段 16–17：主界面重排为总览 / 用量分析 / 设置，总览并排显示账户剩余与本机工具用量，设置分标签、账户列表，「需要重新连接」与账户读不出来时的说明；2026-11-23 发布。上一版 1.9.0-beta.7 是阶段 11–14。四种安装包由 CI 的 Release 工作流产出，见 [docs/RELEASING.md](docs/RELEASING.md)）
-- 当前改进计划：[IMPROVEMENT_PLAN.md](IMPROVEMENT_PLAN.md)，其中第 1 节是用户已拍板的决策（D1–D24）
+- 当前改进计划：[IMPROVEMENT_PLAN.md](IMPROVEMENT_PLAN.md)，其中第 1 节是用户已拍板的决策（D1–D29）
 - 工作方式：**追赶模式**（D18，2026-11-03）——快速迭代、大刀阔斧改进，红线不让步，见第 7 节
 - 旧规则原文：[docs/history/AGENTS-through-1.8.0-beta.5.md](docs/history/AGENTS-through-1.8.0-beta.5.md)；逐条去向：[docs/history/AGENTS-migration.md](docs/history/AGENTS-migration.md)
 
@@ -21,6 +21,7 @@ Token 用量助手：中文本机桌面助手（Windows x64 + Apple Silicon macO
 
 - 缺失显示「—」，不显示 0；缺失字段保持未知，不填零，并标明覆盖范围和已知部分。
 - `resetAt=0` 显示「未启用」，与「缺少重置数据」区分；不编造倒计时（包括 5 小时窗口）。
+- 过期窗口（T22.1）：重置时间已过、而数值是重置前读到的，剩余一律显示「—」并写「等待新数据」，不显示旧值，也不假定已恢复到 100%；不参与告警与排序，保存的快照不改（`domain.cjs` 的 `windowExpired` / `currentParts`，凡是显示窗口额度的地方都经过它）。到点的通知只说「已到重置时间」，只发给提醒过的窗口。
 - USD 与 CNY 分别保留，不合并、不换汇；旧的未声明币种价格按 USD 解释；金额保留十进制精度。
 - 余额差不当作消费；订阅百分比不套用到按量余额。零余额是成功的查询；查询失败不伪造 0，保留上次成功值及其时间。
 - 平台/账户汇总与工具汇总不相加。账户接口数据、本机工具统计、采样历史、估算费用分别标注；费用只是按用户单价的估算，不是账单。
@@ -68,6 +69,7 @@ Token 用量助手：中文本机桌面助手（Windows x64 + Apple Silicon macO
 - **Kimi 开放平台 · 组织余额**（T21.2，D28 ②，平台 `kimi-admin`）：固定 HTTPS `GET /v1/admin/organizations/account`（国内 `api.moonshot.cn` 为 CNY、国际 `api.moonshot.ai` 为 USD，与普通 Key 同站同币种），Bearer 鉴权，用户在组织管理里创建、只给 `billing:read` 的 Admin Key（`sk-admin-`；官方写明 Admin Key 不能调用推理接口；Admin API 为测试阶段，组织需先认证）。`available_balance` 是毫分整数（1 元 / 1 美元 = 100000），按十进制换算、不经浮点，是唯一保存的值；`total_*` 是累计值，不当作余额组成。错误体 `{ error: { … } }` 视为平台失败，原文不显示；403 提示缺少 `billing:read`。
 - **OpenRouter**（T10.2，D16 ③）：固定 HTTPS `GET https://openrouter.ai/api/v1/key`，普通 API Key、Bearer 鉴权，不跟随重定向；不调用管理密钥接口。只展示**这把 Key** 的花费上限、预算与已报告花费（USD，UTC 日 / 周一起的周 / 月），不是账户余额也不是账单，与工具用量、其他平台不相加。`limit` 为 null 显示「不限」（不是 0），`limit_reset` / `reset_interval` 为 null 显示「不重置」；`budgets` 里 `key_limit` 一项与 Key 上限是同一个限制，只显示一次，重置时间取它的 `resets_at`（服务端给的，不自行推算）。Key 名称、用户 / 组织 / 工作区编号等身份字段一律不保存。金额按服务端数字的最短十进制形式显示，不四舍五入到一位（紧凑位置按 D17 ④ 两位小数，见第 8 节）。
 - **硅基流动 / 阶跃星辰 / ZenMux**（T13.3，D20，依据见 [MORE-PLATFORMS](docs/research/MORE-PLATFORMS.md)）：都是固定 HTTPS GET、Bearer 鉴权、不跟随重定向。硅基流动 `GET /v1/user/info`（国内 `api.siliconflow.cn` 为 CNY、国际 `api.siliconflow.com` 为 USD），`totalBalance` 是核心字段，`balance` / `chargeBalance` 按官方示例推断为赠金 / 充值（界面写明是推断），都是十进制字符串；身份字段不保存。阶跃星辰 `GET https://api.stepfun.com/v1/accounts`，只用 `balance`（JSON 数字）作可用余额，`total_cash_balance` / `total_voucher_balance` 是累计值不当作余额组成；只开国内站（CNY；国际站币种未写明）；后付费账户余额为 0 也视为可调用；Step Plan 额度没有查询接口。ZenMux 用用户创建的 Management API Key：订阅 `GET /api/v1/management/subscription/detail` 只显示 5 小时、7 天窗口（`usage_percentage` 是 0–1 小数，`resets_at` 为 null 时不编造重置时间），每月额度没有实时用量不作窗口；按量余额 `GET /api/v1/management/payg/balance`（USD）是单独的平台条目。小米 MiMo、阿里云百炼 Coding Plan 没有公开的用量接口，不做。
+- **检查更新**（T22.3，`desktop/update-check.cjs`）：固定先读安装包仓库的 `github.com/…/releases.atom`（不限流），取不到才用 `api.github.com`；只取版本标签，页面地址由常量拼出；失败 1 小时后重试并在设置里写明，成功后 24 小时一次；不带账户或设备信息、不跟随重定向。
 - **导出与命令行**（T13.4、T13.5，D20）：CSV 导出（`desktop/csv-export.cjs`）与用量分析同一套范围、来源、筛选和去重，只含元数据，缺失留空不写 0，费用标币种且为估算，每行写记录单位，公式开头的单元格加撇号。命令行（`desktop/status-snapshot.cjs`、`status-export.cjs`）默认关闭，开启后在数据目录 `cli/` 维护 `status.json` / `status.txt` 与 `tua-status` 命令（只打印这两个文件）；顺序与告警用菜单栏规则，缺失为 null，金额为原始十进制字符串带币种，不含凭据与身份；值变化或每分钟才重写；关闭即删除；不开本机 HTTP 服务（D20 ③），smoke 模式不写。
 - **非官方接口（D19 ②，2026-11-03）**：没有官方文档、但被多个第三方项目使用的只读接口可以接入，条件：只用用户在本应用里填写的凭据；只读；界面与 PRIVACY 写明「非官方接口」；按结构契约读取，字段变化时显示「格式不兼容」，不猜；验证等级先标「样例验证」。不因此读取别的应用的凭据或浏览器 Cookie。首个适用：Kimi Code 订阅（T12.2）。
 - **Kimi Code 订阅**（T12.2，D19 ②，非官方接口）：固定 HTTPS `GET /coding/v1/usages`，国内 `api.kimi.com`、国际 `api.kimi.ai`，用户在本应用里填的 Kimi Code API Key（不是开放平台的 Key），Bearer 鉴权，不跟随重定向。认两种结构：`usages` 比例池（`limit_5h` / `limit_7d` / `limit_month_total` 的 `used_ratio` 与 `reset_time`）和旧的计数（`usage` 为每周、`limits[]` 带窗口时长）；比例池优先，计数只补比例池没有的窗口。数字可以是 JSON 数字或纯数字字符串，重置时间可以是带时区的 ISO 或纪元秒，缺失显示「—」不编造；至少解出一个窗口，否则「格式不兼容」。只显示百分比，不换算次数或 Token；每月总额度与 Kimi 其他功能共用。界面、README、PRIVACY 都写明「非官方接口」。依据见 [KIMI-CODE](docs/research/KIMI-CODE.md)。
@@ -129,6 +131,7 @@ Token 用量助手：中文本机桌面助手（Windows x64 + Apple Silicon macO
 - 回归保护：悬浮窗收起后回到原来的底边（1.4.1）；侧栏品牌按钮零内边距，Logo 居中；Windows 窗口使用多尺寸 ICO，并显式设置任务栏信息，指向稳定启动器或安装后的 EXE；Mac 打包版以 bundle 内的 icns 为准（Dock 图标覆盖只在开发版生效）。
 - 品牌或图标改动，必须验证渲染后的 SVG/路径中心，以及最终包中系统返回的原生窗口图标；只提取 EXE 资源不够。
 - 说明文字（T6.3，2026-10-25 用户确认）：超过约 40 字的状态说明用「一行结论 + ⓘ 详情」（`src/Disclosure.jsx`），默认收起、不记忆；需要用户操作的提示、错误信息、需要确认的文字和本身就是详情的弹窗不折叠。后端说明分成 `note` / `noteDetail`、`message` / `messageDetail` 两个字段。
+- 百分比写明含义（T22.4）：总览卡片与面板各行的窗口百分比旁标「剩余」；点账户卡片（包括当前账户）滚到账户详情，系统要求减少动态效果时直接跳转。
 - 界面语言（T14.4，D21 ④）：源码里的界面文字仍写中文，显示时经 `src/i18n.js` 的 `t()`；英文在 `src/i18n-en.js`，按中文原文为键，动态文字（共享模块拼出的重置时间、窗口名、节奏）按模式翻译，以「 · 」分隔的标签逐段翻译；没有英文的原样显示中文，不机翻。设置 `language`：`system`（默认；中文系统为中文，其他为英文）/ `zh` / `en`。全部页面已翻译；主进程的通知、托盘菜单与 Mac 应用菜单、原生对话框、托盘提示和 Claude 状态栏用 `desktop/i18n-main.cjs` 的 `tm()`（同一语言设置，切换语言时重建菜单）；主进程报给界面的错误和提示仍写中文，由界面 `t()` 翻译，多句说明逐句翻译。界面里不得有局部变量叫 `t`（测试会查）。账户名、平台返回的原始数据不翻译。新增界面文字时在 `i18n-en.js` 补英文（`tests/i18n.test.cjs` 会检查已翻译页面）。原生 smoke 固定以中文运行。
 - 用户给出持久的设计反馈或决定时，记录在本节。
 - Mac 菜单栏（2026-10-18 起）：收纳态是菜单栏状态图标（默认 ②「刻度环 + 一个数值」，平时单色、告警按程度变黄 / 红），左键弹出面板、右键原生菜单；面板宽 360pt、跟随应用主题，三格只显示账户接口数据，面板内切换账户不影响主窗口。细节与已批准的偏差见 [docs/island-1.9.0-design/HANDOFF.md](docs/island-1.9.0-design/HANDOFF.md) §3、§4。设置在「设置 → 外观与系统」的「菜单栏图标与面板」子组（仅 Mac，T7.7）：图标形态、菜单栏显示用量、告警时变色、面板截屏与共享保护；图标被系统藏到刘海后面时只提示，不自动切换形态。菜单栏显示哪个账户（T20.2–T20.3，D27，2026-11-25 用户确认草图并要求默认跟随前台应用，实现截图 `work/t20/`）：设置 `menubarAccount`，默认 `foreground`（跟随前台应用，只在 Mac 上有效）/ `auto`（剩余最少）/ 账户编号（固定，账户被移除后按默认处理）；跟随时 Claude 桌面版 → Claude、Codex 应用（`com.openai.codex`）→ Codex、Command Code 应用 → Command Code，终端与编辑器底下只有 `claude` 或只有 `codex` 时切到对应平台，同平台多个账户取最紧的，分不清或切到其他应用时保持上一个，还没有对应应用在前台时与 `auto` 相同；面板默认打开同一个账户；告警通知不受影响；设置行在「菜单栏图标与面板」第一行，下面写明现在跟随的是哪个应用与对应关系。已取消的套餐（T20.1，D27 ①：Command Code 订阅接口明确没有有效订阅，且月度 / 购买 / 免费余额都为 0）显示「未订阅」，灰色、不告警，在菜单栏、面板、总览、托盘里都排在所有账户之后；订阅查询失败不算未订阅。同一账户内图标先显示额度窗口（5 小时 / 每周等），月度余额不参与「剩余最少」的比较；没有可用窗口时才显示金额；余额告警比窗口更严重时显示余额（T7.9，2026-10-18 用户决定）；面板账户标签用同一规则（T7.11）。金额在菜单栏图标、面板账户标签、悬浮窗与总览的「全部账户」里按 D17 ④ 显示：两位小数（十进制逐位四舍五入，不经浮点），不足 0.01 的非零金额显示「<0.01」，不显示「0.00」；面板的余额行、主窗口详情与存储保留服务端给出的全部位数（T11.3，`balance-domain.cjs` 的 `compactAmount`）。服务商状态（T14.3，2026-11-05 用户按草图确认，设计稿 [docs/design/T14.3-provider-status/](docs/design/T14.3-provider-status/)）：开启后显示在账户详情顶部账户行的右侧（「<公司> 官方状态：<状态> · N 分钟前查询 · 状态页 ↗」），绿 / 琥珀 / 红 / 中性四色，没有状态页的平台照旧显示原来的文字。余额提醒金额（T14.2，D21）：设置 `balanceThresholdCNY` / `balanceThresholdUSD`（十进制字符串，最多两位小数，空 = 不提醒，默认空），只和同币种比较、不换汇，按十进制逐位比较（`belowAmount`）；低于时与「不可用于调用」同为琥珀色，参与菜单栏 / 托盘、面板、总览、命令行快照的排序，每次跌破通知一次；余额缺失不算低于；诊断信息只写是否设置、不写金额。
@@ -142,6 +145,6 @@ Token 用量助手：中文本机桌面助手（Windows x64 + Apple Silicon macO
 - `--smoke-test` 必须配新建的隔离 `--test-directory`；迁移和升级验证只能指向隔离目录，不得指向真实 userData。
 - 原生 smoke 冻结（D18）：不再新增段落，只修被改动弄坏的检查；开发版运行方法：先 `pnpm run build`，再 `electron . --smoke-test --test-directory=<新建的临时目录>`，结果在该目录的 `smoke-result.json`。
 - Mac 开发版（`pnpm run desktop`）自 T3.1 起使用独立的数据目录和 Keychain 条目，可以直接用于启动验收；打包版和 smoke 仍按上一条使用隔离目录。smoke 使用模拟钥匙串（见第 5 节），不会弹钥匙串授权窗；代价是 smoke 不再测到真实钥匙串读写，这部分由真机使用覆盖。
-- 因 Harness 运行时未安装而跳过的测试要明确报告，不算通过。当前基线（T21.2）：本机 530 通过 / 0 失败 / 7 跳过（共 537；6 项 Harness、1 项只在 Windows 运行）；CI 安装了两个已验证版本的 Harness 运行时（T8.10、T8.13），macOS 为 536 通过 / 0 失败 / 1 跳过；Windows 为 530 通过、7 项平台跳过（其中 6 项是 T18.3 起只在 macOS 运行的 sh 状态栏组件测试）。本机要跑这 6 项，按插件 README 安装两套运行时并设置四个环境变量。
+- 因 Harness 运行时未安装而跳过的测试要明确报告，不算通过。当前基线（T22.4）：本机 541 通过 / 0 失败 / 7 跳过（共 548；6 项 Harness、1 项只在 Windows 运行）；CI 安装了两个已验证版本的 Harness 运行时（T8.10、T8.13），macOS 为 547 通过 / 0 失败 / 1 跳过；Windows 为 541 通过、7 项平台跳过（其中 6 项是 T18.3 起只在 macOS 运行的 sh 状态栏组件测试）。本机要跑这 6 项，按插件 README 安装两套运行时并设置四个环境变量。
 - `pnpm run typecheck`（T5.5 起：8 个纯领域模块的严格 JSDoc 类型检查，T7.4 / T7.6 加入 `menubar-status.cjs`、`menubar-panel.cjs`，T6.2 加入 `coverage-report.cjs`，T9.13 加入 `upstream-contracts.cjs`，T11.1 加入 `account-overview.cjs`，T11.2 加入 `panel-placement.cjs`，T11.4 加入 `onboarding.cjs`；已接入 CI）必须通过。修改这些模块时同步维护注解；可能缺失的数值写成 `number|null`，不要用 0 代替。
 - 本地服务和预览由执行模型自己启动，并在可用的浏览器中查看，不让用户手动启动。
