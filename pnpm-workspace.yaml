@@ -4,5 +4,16 @@ allowBuilds:
 minimumReleaseAgeExclude:
   - electron@44.9.3 # D12 ①: security advisory GHSA-jr5w-w6x2-84p9 (fixed in 44.9.1), released less than two weeks ago
 overrides:
-  # GHSA-g3hv-75wg-m249 (Dependabot #37): fixed only in 11.0.1; electron-builder, @electron/universal and ESLint still ask for ^9 / ^10. Development and build only, not in the installers.
-  'minimatch@>=7.0.0 <11.0.1': 11.0.5
+  # T23.7: upstream (electron-builder 26, @electron/rebuild 4, @electron/universal 2, electron-updater 6) still asks
+  # for the affected versions. Drop each line once upstream's own range reaches the fixed version.
+  # GHSA-g3hv-75wg-m249, GHSA-cf2h-pxjq-68xw, GHSA-c859-jr93-m5j4 (Dependabot #37, #39, #61) and GHSA-3924-r96c-gp9w:
+  # fixed in 11.0.10; asked for as ^9 / ^10. Build and lint only, not in the installers.
+  'minimatch@>=7.0.0 <11.0.12': 11.0.12
+  # Dependabot #40-#42, #44-#49, #51-#58, #65, #66 (19 alerts, all but #48 fixed only in tar 8.0.0 / 8.0.2): asked for
+  # as ^7.5. Build only: electron-builder unpacks its own tools with it. tar 8 has no Node streams, which node-gyp 12
+  # needs, so node-gyp moves with it (13.2.0 is its first version on tar 8; it never runs here: npmRebuild is false).
+  'tar@>=7.0.0 <8.1.5': 8.1.5
+  'node-gyp@>=12.0.0 <13.2.0': 13.2.0
+  # GHSA-rfgr-cjwv-66j6 (Dependabot #72): electron-updater and app-builder-lib pin ~7.7.3. In the installers, through
+  # electron-updater, which never parses a range. Published 2026-11-02, past the two-week rule.
+  'semver@>=7.0.0 <7.8.6': 7.8.6
