@@ -63,10 +63,11 @@ test('installer README and public notes stay aligned with the source READMEs', (
     assert.ok(read(readme).includes(`"${file}"`), `${readme}: ${file}`);
   });
   for (const readme of ['README.md', 'README.en.md']) {
-    const pitch = read(readme)
-      .split('\n')
-      .find((line) => line.startsWith('**') && line.length > 80);
-    assert.ok(installer.includes(pitch), readme + ' and the installer page open with the same sentence');
+    // T24.1: the README opens with the limit checkup; the installer page is about the app, so it opens with the
+    // sentence that opens the README's section on the app.
+    const app = read(readme).split(/^## (?:桌面应用|The desktop app)/m)[1],
+      pitch = app.split('\n').find((line) => line.startsWith('**') && line.length > 80);
+    assert.ok(installer.includes(pitch), readme + ' and the installer page introduce the app with the same sentence');
   }
   const blob = 'https://github.com/junjunup/token-usage-assistant/blob/main/';
   for (const doc of [
