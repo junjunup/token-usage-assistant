@@ -476,6 +476,8 @@ export const EN = {
   '上限、预算与花费来自 OpenRouter 官方接口，只针对这把 Key；Token 明细不在此接口中。工具分析是独立来源，与这里不相加。':
     "Limit, budgets and spend come from OpenRouter's official API for this key only; token details are not in it. Tool analytics are a separate source and are not added here.",
   '只有套餐额度，没有 Token 明细与费用': 'Plan quota only, no token details or cost',
+  '此连接只有套餐额度，没有 Token 或账单汇总': 'This connection has plan quota only, no token or billing totals',
+  '浏览器示例数据；额度与本机工具明细分别展示。': 'Sample data in the browser; quotas and local tool records are shown separately.',
   '额度来自官方接口；Token 与实际费用不在此接口中。工具分析是独立来源。':
     'Quota comes from the official API; tokens and actual cost are not in it. Tool analytics are a separate source.',
   '/ 已报告花费': '',
