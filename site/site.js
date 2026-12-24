@@ -111,7 +111,7 @@ function show(next, own) {
     }),
   );
   $('notes').replaceChildren(
-    ...[...findings(report, lang), ...(report.stops.length ? [x.counted] : []), ...(own ? [x.scope] : [])].map((note) =>
+    ...[...findings(report, lang), ...(report.stops.length ? x.counted : []), ...(own ? [x.scope] : [])].map((note) =>
       make('p', { textContent: note }),
     ),
   );

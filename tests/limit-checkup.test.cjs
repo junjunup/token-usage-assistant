@@ -151,7 +151,10 @@ test('T23.1: the report states facts and coverage; nothing found is not reported
     en,
     /Held you up for 12h in all\n\n +5-hour limit +stopped you 5 times\n +held you up for 12h, 4h at most/,
   );
-  assert.match(zh, /时间从被拦算到重置；重置前又用上的，只算到那时。这段时间里你未必都想用。/);
+  assert.match(
+    zh,
+    /同一个上限在重置前只算拦了一次。\n {2}时间从被拦算到重置；重置前又用上的，只算到那时（被拦后 10 分钟内的回复不算）。这段时间里你未必都想用。/,
+  );
   assert.match(en, /4 of the 5 fell between Dec 6 and Dec 9\./);
   assert.doesNotMatch(zh, /本机日志从/);
   assert.doesNotMatch(zh + en, /\x1b/); // eslint-disable-line no-control-regex -- colors only on a terminal
@@ -181,7 +184,7 @@ test('T24.1: a stop lasts until the reset, or until Claude answered again before
   assert.deepEqual([early.heldMs, early.stops[0].early, early.stops[0].backAt], [35 * M, true, at(6, 15, 35)]);
   assert.match(
     render(early, { lang: 'zh' }),
-    /挡了 35 分\n[\s\S]*有 1 次没等到重置就又用上了（换了模型或用了额外用量），只算到那时/,
+    /挡了 35 分\n[\s\S]*有 1 次没等到重置就又用上了（例如换了模型或用了额外用量），只算到那时/,
   );
   assert.match(render(early), /Once you were using Claude again before the reset/);
   // None of these is an answer from Claude.
@@ -203,9 +206,9 @@ test('T24.1: time still to come is not counted; coming back right after the rese
       'p/a.jsonl': [6, 7, 8].flatMap((d, i) => [rejected(at(d, 14), at(d, 16)), replied(at(d, 16, [10, 11, 2][i]))]),
     }),
   );
-  assert.match(render(r, { lang: 'zh' }), /3 次里有 2 次，重置后 10 分钟内你就接着用了/);
-  assert.match(render(r), /2 of the 3 times you were back within 10 minutes of the reset/);
-  assert.doesNotMatch(render(waiting, { lang: 'zh' }), /接着用了/);
+  assert.match(render(r, { lang: 'zh' }), /3 次里有 2 次，重置后 10 分钟内就又用上了/);
+  assert.match(render(r), /2 of the 3 times Claude was in use again within 10 minutes of the reset/);
+  assert.doesNotMatch(render(waiting, { lang: 'zh' }), /10 分钟内就又用上了/);
 });
 
 test('T23.1: options, language and log locations', () => {

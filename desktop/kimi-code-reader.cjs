@@ -1,6 +1,6 @@
 // Kimi Code CLI session files (T12.4, D19): <home>/sessions/**/wire.jsonl, one per agent, written by Kimi Code
 // (MoonshotAI/kimi-code). Read-only and by structure (D15): only the whitelisted leaves of `usage.record` lines are
-// decoded, so prompts, replies and tool data never enter memory.
+// decoded; prompts, replies and tool data are skipped, never parsed or kept.
 // - `usage.record` (agent-core-v2 agent/usage/usageOps.ts) is one model call's usage, added up by Kimi Code itself
 //   for its session totals: { time, agentId, model, usage: { inputOther, output, inputCacheRead?, inputCacheCreation } }.
 // - Input = inputOther + inputCacheRead + inputCacheCreation; when inputCacheRead is missing Kimi Code itself gives no

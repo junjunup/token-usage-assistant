@@ -2,7 +2,7 @@
 
 **中文** · [English](#english)
 
-**GLM、Kimi、MiniMax、DeepSeek、Claude、Codex……手上所有 AI 编程套餐还剩多少、什么时候重置，放在一个窗口里看。** 哪个快用完，Windows 托盘或 Mac 菜单栏的图标会变色，不用再挨个开控制台。只读；Key 只加密存在你的电脑上；没有服务器，不收集数据，不调用任何模型。非任何平台的官方客户端。
+**GLM、Kimi、MiniMax、DeepSeek、Claude、Codex……手上的 AI 编程套餐各剩多少、什么时候重置，放在一个窗口里看。** 哪个快用完，它会发系统通知；不开窗口，也能在 Windows 托盘或 Mac 菜单栏看到还剩多少。对你的账户只读；Key 只加密存在你的电脑上；没有服务器，不收集数据，不调用任何模型。非任何平台的官方客户端。
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junjunup/token-usage-assistant/main/docs/readme/overview-dark.png">
@@ -36,7 +36,7 @@
 
 ## English
 
-**Claude, Codex, GLM, Kimi, MiniMax, DeepSeek and more: see what is left of every AI coding plan, and when it resets, in one window.** When one runs low, the icon in the Windows tray or Mac menu bar changes color, so there is no need to open each console. Read-only; keys stay on your computer, encrypted; no server, no telemetry, no model calls. Not an official client of any platform.
+**Claude, Codex, GLM, Kimi, MiniMax, DeepSeek and more: see what is left of each of your AI coding plans, and when it resets, in one window.** When one runs low, it sends a notification; the Windows tray or Mac menu bar shows what is left without opening a window. Read-only toward your accounts; keys stay on your computer, encrypted; no server, no telemetry, no model calls. Not an official client of any platform.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junjunup/token-usage-assistant/main/docs/readme/overview-en-dark.png">

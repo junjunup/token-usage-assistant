@@ -3,11 +3,11 @@ export const WORDS = {
   zh: {
     title: 'Claude 的限额，挡了你多久？',
     description:
-      '把 Claude Code 的日志文件夹拖进来，看过去 30 天被限额拦下的每一次，一共挡了你多少小时。在你的浏览器里读，不上传。',
+      '把 Claude Code 的日志文件夹拖进来，看过去 30 天被限额拦了几次、一共挡了你多少小时。在你的浏览器里读，不上传。',
     otherLang: 'English',
     app: 'Token 用量助手',
     headline: 'Claude 的限额，<br />挡了你多久？',
-    lead: '把 Claude Code 的日志文件夹拖到下面，看过去 30 天里被拦下的每一次，一共挡了你多少小时。只在这个网页里读，不上传。',
+    lead: '把 Claude Code 的日志文件夹拖到下面，看过去 30 天被拦了几次、一共挡了你多少小时。只在这个网页里读，不上传。',
     sampleTag: '现在是示例数据',
     yoursTag: '这是你的数据',
     open: '没被挡',
@@ -26,9 +26,9 @@ export const WORDS = {
     copied: '已复制',
     choose: '或者直接选文件夹',
     chooseHint:
-      '浏览器会把这一步叫作「上传」，其实只是允许这个网页读它。目前在 Chrome 内核里实测过，Safari 和 Firefox 还没测。',
+      '浏览器会把这一步叫作「上传」，其实只是允许这个网页读它。目前只在 Mac 上实测过 Chrome 和 Safari 的内核，Firefox 和别的系统还没测。',
     trust:
-      '不放心的话，打开这个页面后先断网再拖，结果一样。它只看哪些请求被限额拒绝、其他回复是什么时间，不看对话；这个网页的安全设置也禁止脚本连接任何地址。',
+      "不放心的话，打开这个页面后先断网再拖，结果一样。它只挑出哪些请求被限额拒绝、其他回复是什么时间，对话不解析、不保存；网页的安全设置（connect-src 'none'）也挡住了脚本往外发数据的接口。",
     source: '看代码',
     terminal: '也可以在终端里跑',
     terminalHint: 'macOS / Linux，需要 Node.js 18 以上。第二行应该显示 {hash}，不一样就别运行。',
@@ -56,12 +56,12 @@ export const WORDS = {
       n ? `${days} 天里，Claude 的限额挡了我 ${time}` : `${days} 天里，Claude 的限额一次都没拦我`,
     cardCount: (n) => `拦下 ${n} 次`,
     cardSample: '示例数据',
-    cardFoot: '数的是 Claude Code 写在本机的记录，不是估算',
+    cardFoot: '数据来自 Claude Code 写在本机的记录',
     hour: (h) => `${h} 时`,
     wallLabel: (r) => `近 ${r.days} 天每个小时的格子图，共被拦下 ${r.stops.length} 次。逐次的时间见下面的列表。`,
     appTitle: '想在被拦之前就知道：手上的套餐还剩多少，一个窗口看全',
     appLead:
-      '上面看的是过去，这个桌面应用看的是现在：Claude、Codex、GLM、Kimi、MiniMax、DeepSeek……哪个快用完，Windows 托盘或 Mac 菜单栏的图标会变色。下面就是它的界面，装的是示例数据，可以随便点。',
+      '上面看的是过去，这个桌面应用看的是现在：Claude、Codex、GLM、Kimi、MiniMax、DeepSeek……哪个快用完，它会发系统通知；不开窗口，也能在 Windows 托盘或 Mac 菜单栏看到还剩多少。下面就是它的界面，装的是示例数据，可以随便点。',
     demoOpen: '打开演示',
     demoFull: '在新窗口打开',
     demoAlt: '应用的用量总览：10 个账户按剩余最少排序，Claude 的 5 小时窗口只剩 12%（示例数据）',
@@ -70,8 +70,8 @@ export const WORDS = {
     before: [
       '除了 Codex 和 Claude，每个账户都要你自己填 Key，只加密存在你的电脑上。它不读浏览器 Cookie，也不读别的应用的登录令牌。',
       '没有服务器，不收集数据，不调用任何模型。',
-      '安装包没有代码签名，系统会提示无法验证发布者。',
-      '多数平台还没和真实账户核对过，Windows 也没做过完整的真机验收。数字不对请告诉我。',
+      '支持 Windows x64 和 Apple 芯片的 Mac（macOS 13 以上）。安装包没有开发者签名，系统会提示无法验证发布者。',
+      '多数平台还没用真实账户试过，Windows 版也没有在真机上完整验收过。数字不对请告诉我。',
     ],
     download: '下载 Windows / Mac 安装包',
     github: '在 GitHub 上看源码',
@@ -81,11 +81,11 @@ export const WORDS = {
   en: {
     title: 'How long did Claude’s limits hold you up?',
     description:
-      'Drop your Claude Code logs folder and see every time a usage limit stopped you in the last 30 days, and how many hours that took. Read in your browser, never uploaded.',
+      'Drop your Claude Code logs folder and see how many times a usage limit stopped you in the last 30 days, and for how many hours. Read in your browser, never uploaded.',
     otherLang: '中文',
     app: 'Token Usage Assistant',
     headline: 'How long did Claude’s<br />limits hold you up?',
-    lead: 'Drop your Claude Code logs folder below to see every stop of the last 30 days and the hours they took. It is read on this page and never uploaded.',
+    lead: 'Drop your Claude Code logs folder below to see how often you were stopped in the last 30 days, and for how many hours. It is read on this page and never uploaded.',
     sampleTag: 'This is sample data',
     yoursTag: 'This is your data',
     open: 'Not held up',
@@ -108,9 +108,9 @@ export const WORDS = {
     copied: 'Copied',
     choose: 'Or choose the folder',
     chooseHint:
-      'Your browser calls this step an upload. It only lets this page read the folder. Tested in Chromium so far, not in Safari or Firefox.',
+      'Your browser calls this step an upload. It only lets this page read the folder. So far tested on a Mac only, in the engines of Chrome and Safari; not in Firefox or on other systems.',
     trust:
-      'To be sure, go offline after opening this page and drop the folder then: it works the same. It only looks at which requests were rejected and when the other answers came, not at conversations, and the page’s security policy forbids its scripts to connect anywhere.',
+      "To be sure, go offline after opening this page and drop the folder then: it works the same. It only picks out which requests were rejected and when the other answers came. Conversations are not parsed or kept, and the page’s security policy (connect-src 'none') blocks the calls scripts use to send data.",
     source: 'Read the code',
     terminal: 'Or run it in a terminal',
     terminalHint:
@@ -140,13 +140,13 @@ export const WORDS = {
       n ? `Claude’s limits held me up for ${time} in ${days} days` : `Claude’s limits never stopped me in ${days} days`,
     cardCount: (n) => `stopped me ${n === 1 ? 'once' : n + ' times'}`,
     cardSample: 'Sample data',
-    cardFoot: 'Counted from the records Claude Code keeps, not estimated',
+    cardFoot: 'From the records Claude Code keeps on this computer',
     hour: (h) => `${h}:00`,
     wallLabel: (r) =>
       `Every hour of the last ${r.days} days, with ${r.stops.length} stops. Their times are in the list below.`,
-    appTitle: 'Know before you are stopped: what is left on every plan, in one window',
+    appTitle: 'Know before you are stopped: what is left on your plans, in one window',
     appLead:
-      'The page above looks back; this desktop app shows the present: Claude, Codex, GLM, Kimi, MiniMax, DeepSeek and more. When one runs low, the icon in the Windows tray or Mac menu bar changes color. Below is its interface with sample data. Click around.',
+      'The page above looks back; this desktop app shows the present: Claude, Codex, GLM, Kimi, MiniMax, DeepSeek and more. When one runs low, it sends a notification, and the Windows tray or Mac menu bar shows what is left without opening a window. Below is its interface with sample data. Click around.',
     demoOpen: 'Open the demo',
     demoFull: 'Open in a new window',
     demoAlt:
@@ -156,8 +156,8 @@ export const WORDS = {
     before: [
       'Except for Codex and Claude, you enter a key for each account, stored encrypted on your computer only. The app reads no browser cookies and no other app’s login tokens.',
       'There is no server, no data collection, and no model is ever called.',
-      'The installers are not code-signed, so your system will say it cannot verify the publisher.',
-      'Most platforms have not been checked against a real account yet, and Windows has had no full test on a real machine. If a number is wrong, please say so.',
+      'It runs on Windows x64 and on Macs with Apple silicon (macOS 13 or later). The installers carry no developer signature, so your system will say it cannot verify the publisher.',
+      'Most platforms have not been tried with a real account yet, and the Windows version has had no full test on a real machine. If a number is wrong, please say so.',
     ],
     download: 'Download for Windows / Mac',
     github: 'Source on GitHub',

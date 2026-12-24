@@ -29,10 +29,11 @@
     晚上 18–24 点  ■■ 2
 
   → 10 次里有 9 次集中在 12 月 8 日到 12 月 12 日。
-  → 10 次里有 8 次，重置后 10 分钟内你就接着用了。
+  → 10 次里有 8 次，重置后 10 分钟内就又用上了。
 
-  时间从被拦算到重置；重置前又用上的，只算到那时。这段时间里你未必都想用。
-  数据是 Claude Code 自己写在本机的记录，不是估算；不读对话，不联网。
+  同一个上限在重置前只算拦了一次。
+  时间从被拦算到重置；重置前又用上的，只算到那时（被拦后 10 分钟内的回复不算）。这段时间里你未必都想用。
+  次数和时刻来自 Claude Code 自己写在本机的记录。不解析对话，不联网。
   只含这台电脑上的 Claude Code。它默认约 30 天后清理旧日志，更早的可能已经没了。
   github.com/junjunup/token-usage-assistant
 ```
@@ -83,7 +84,7 @@ claude plugin install limit-checkup --marketplace junjunup/token-usage-assistant
 
 ## 数字怎么来的
 
-**次数。** Claude Code 的请求被限额拒绝时，会在本机会话日志里记一条：哪个上限、什么时候重置。这里只数这些记录，**不估算**。同一个上限在同一次重置之前，不管重试多少次，都只算一次。
+**次数。** Claude Code 的请求被限额拒绝时，会在本机会话日志里记一条：哪个上限、什么时候重置。这里只数这些记录，不靠 Token 用量去猜。同一个上限在同一次重置之前，不管重试多少次，都只算一次。没写明是哪个上限的记录不计入，只在报告里另外写条数。
 
 **时间。**
 
@@ -95,7 +96,7 @@ claude plugin install limit-checkup --marketplace junjunup/token-usage-assistant
 
 ## 隐私
 
-只读 `~/.claude/projects` 和 `~/.config/claude/projects` 下的 `.jsonl` 会话日志（设了 `CLAUDE_CONFIG_DIR` 就只读那里）。每条记录最多解码五个字段：`type`、`timestamp`、`error`、`quotaLimits`、`requestId`，最后一个只看有没有。对话内容直接跳过，不解码。不写任何文件，代码里没有联网的部分。
+只读 `~/.claude/projects` 和 `~/.config/claude/projects` 下的 `.jsonl` 会话日志（设了 `CLAUDE_CONFIG_DIR` 就只读那里）。每条记录最多解析五个字段：`type`、`timestamp`、`error`、`quotaLimits`、`requestId`，最后一个只看有没有。其余内容，包括对话，不解析、不保存、不显示。不写任何文件，代码里没有联网的部分。
 
 想随时知道还剩多少，用[桌面应用](../../README.md#桌面应用被拦之前就知道)。
 
@@ -132,10 +133,11 @@ claude plugin install limit-checkup --marketplace junjunup/token-usage-assistant
     evening 18–24    ■■ 2
 
   → 9 of the 10 fell between Dec 8 and Dec 12.
-  → 8 of the 10 times you were back within 10 minutes of the reset.
+  → 8 of the 10 times Claude was in use again within 10 minutes of the reset.
 
-  Time runs from the stop to the reset, or until you were using Claude again. You may not have wanted all of it.
-  From the records Claude Code itself keeps here, not an estimate. No conversation is read, nothing is sent.
+  A limit counts as one stop until it resets.
+  Time runs from the stop to the reset, or until Claude was in use again (answers within 10 minutes of the stop do not count). You may not have wanted all of it.
+  Stops and times come from the records Claude Code itself keeps here. Conversations are not parsed, nothing is sent.
   Claude Code on this computer only. It deletes logs after about 30 days by default, so older stops may be gone.
   github.com/junjunup/token-usage-assistant
 ```
@@ -186,7 +188,7 @@ For example `node limit-checkup.cjs --days 60 --lang en`.
 
 ## Where the numbers come from
 
-**Stops.** When a usage limit rejects a request, Claude Code writes a record to its session log on your computer: which limit, and when it resets. Only those records are counted. **Nothing is estimated.** All rejections by the same limit before the same reset count as one stop, however often you retried.
+**Stops.** When a usage limit rejects a request, Claude Code writes a record to its session log on your computer: which limit, and when it resets. Only those records are counted; nothing is guessed from token counts. All rejections by the same limit before the same reset count as one stop, however often you retried. Records that do not name a limit are not counted; the report only says how many there are.
 
 **Time.**
 
@@ -198,6 +200,6 @@ For example `node limit-checkup.cjs --days 60 --lang en`.
 
 ## Privacy
 
-It reads the `.jsonl` session logs under `~/.claude/projects` and `~/.config/claude/projects` (or only `CLAUDE_CONFIG_DIR`, if you set it). Of a record it decodes at most five fields: `type`, `timestamp`, `error`, `quotaLimits` and `requestId`, and of the last only whether it is there. Conversation text is skipped without being decoded. It writes no files and contains no network code.
+It reads the `.jsonl` session logs under `~/.claude/projects` and `~/.config/claude/projects` (or only `CLAUDE_CONFIG_DIR`, if you set it). Of a record it parses at most five fields: `type`, `timestamp`, `error`, `quotaLimits` and `requestId`, and of the last only whether it is there. Everything else, conversations included, is not parsed, kept or shown. It writes no files and contains no network code.
 
 To see what is left at any moment, use the [desktop app](../../README.en.md#the-desktop-app-know-before-you-are-stopped).
