@@ -49,7 +49,7 @@
 macOS / Linux，在随便哪个文件夹里：
 
 ```bash
-curl -fsSLO https://raw.githubusercontent.com/junjunup/token-usage-assistant/967efb9651be86636e2e5f3e09f3e626603985e1/integrations/limit-checkup/limit-checkup.cjs
+curl -fsSLO https://raw.githubusercontent.com/junjunup/token-usage-assistant/3cbda6e3d986ee4ff84f7b830aa0e5f8907c7227/integrations/limit-checkup/limit-checkup.cjs
 shasum -a 256 limit-checkup.cjs
 node limit-checkup.cjs
 ```
@@ -57,12 +57,12 @@ node limit-checkup.cjs
 Windows（PowerShell）：
 
 ```powershell
-irm https://raw.githubusercontent.com/junjunup/token-usage-assistant/967efb9651be86636e2e5f3e09f3e626603985e1/integrations/limit-checkup/limit-checkup.cjs -OutFile limit-checkup.cjs
+irm https://raw.githubusercontent.com/junjunup/token-usage-assistant/3cbda6e3d986ee4ff84f7b830aa0e5f8907c7227/integrations/limit-checkup/limit-checkup.cjs -OutFile limit-checkup.cjs
 (Get-FileHash limit-checkup.cjs).Hash
 node limit-checkup.cjs
 ```
 
-第二行应该显示 `2f5b9543bae63f81884090c71738b7b80cac15a98fd8c6a4a641468c3cf471d6`（大小写不论），不一样就别运行。地址里写死了提交号，仓库以后怎么改，你下载到的都是这一份。想先看代码：只有[一个文件](limit-checkup.cjs)，没有依赖。
+第二行应该显示 `9217a8213428597eda5a4eceaa07f3a9aecb690082f764b81a03233fc30e23a5`（大小写不论），不一样就别运行。地址里写死了提交号，仓库以后怎么改，你下载到的都是这一份。想先看代码：只有[一个文件](limit-checkup.cjs)，没有依赖。
 
 ## 装成 Claude Code 插件
 
@@ -153,7 +153,7 @@ Open <https://junjunup.github.io/token-usage-assistant/en/> and drop the `projec
 macOS / Linux, in any folder:
 
 ```bash
-curl -fsSLO https://raw.githubusercontent.com/junjunup/token-usage-assistant/967efb9651be86636e2e5f3e09f3e626603985e1/integrations/limit-checkup/limit-checkup.cjs
+curl -fsSLO https://raw.githubusercontent.com/junjunup/token-usage-assistant/3cbda6e3d986ee4ff84f7b830aa0e5f8907c7227/integrations/limit-checkup/limit-checkup.cjs
 shasum -a 256 limit-checkup.cjs
 node limit-checkup.cjs
 ```
@@ -161,12 +161,12 @@ node limit-checkup.cjs
 Windows (PowerShell):
 
 ```powershell
-irm https://raw.githubusercontent.com/junjunup/token-usage-assistant/967efb9651be86636e2e5f3e09f3e626603985e1/integrations/limit-checkup/limit-checkup.cjs -OutFile limit-checkup.cjs
+irm https://raw.githubusercontent.com/junjunup/token-usage-assistant/3cbda6e3d986ee4ff84f7b830aa0e5f8907c7227/integrations/limit-checkup/limit-checkup.cjs -OutFile limit-checkup.cjs
 (Get-FileHash limit-checkup.cjs).Hash
 node limit-checkup.cjs
 ```
 
-The second line should print `2f5b9543bae63f81884090c71738b7b80cac15a98fd8c6a4a641468c3cf471d6` (upper or lower case). If it does not, do not run the file. The address names one commit, so you get this exact file whatever happens in the repository later. Prefer to read it first? It is [one file](limit-checkup.cjs) with no dependencies.
+The second line should print `9217a8213428597eda5a4eceaa07f3a9aecb690082f764b81a03233fc30e23a5` (upper or lower case). If it does not, do not run the file. The address names one commit, so you get this exact file whatever happens in the repository later. Prefer to read it first? It is [one file](limit-checkup.cjs) with no dependencies.
 
 ## As a Claude Code plugin
 
