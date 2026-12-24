@@ -554,6 +554,13 @@ footer {
   }
 }
 @media (max-width: 480px) {
+  table {
+    font-size: 13px;
+  }
+  th,
+  td {
+    padding-right: 10px;
+  }
   .top,
   main,
   footer {
