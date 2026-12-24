@@ -427,9 +427,9 @@ export const EN = {
   全部账户: 'All accounts',
   '/ 全部账户': '',
   '个账户 ·': 'accounts ·',
-  '· 按剩余最少排序，点选查看详情': '· least left first; click for details',
+  '· 快用完的在前，点选查看详情': '· running low first; click for details',
   最紧: 'Tightest',
-  按剩余最少: 'least left first',
+  快用完的在前: 'running low first',
   余额: 'balance',
 
   // Platform dashboards
@@ -501,7 +501,7 @@ export const EN = {
   已实测: 'Live-tested',
   用真实账户只读验证过: 'Verified read-only with a real account',
   样例验证: 'Sample-tested',
-  只用官方接口样例测试过: 'Tested only with official API samples',
+  '只用接口样例测试过，还没用真实账户试过': 'Tested only with API samples, not yet with a real account',
   实验: 'Experimental',
   实验性支持: 'Experimental support',
 

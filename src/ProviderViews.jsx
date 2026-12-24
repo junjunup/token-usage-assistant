@@ -34,7 +34,7 @@ const toneFor = (w, threshold) =>
 // T6.1: how far each platform has been checked (registry `verification`), shown next to its name.
 const VERIFICATION = {
   live: { text: '已实测', title: '用真实账户只读验证过' },
-  contract: { text: '样例验证', title: '只用官方接口样例测试过' },
+  contract: { text: '样例验证', title: '只用接口样例测试过，还没用真实账户试过' },
   experimental: { text: '实验', title: '实验性支持' },
 };
 export function verificationBadge(provider) {

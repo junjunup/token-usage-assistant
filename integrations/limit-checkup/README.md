@@ -42,7 +42,7 @@
 
 ## 在网页里看（什么都不用装）
 
-打开 <https://junjunup.github.io/token-usage-assistant/>，把 `.claude` 里的 `projects` 文件夹拖进去。只在你的浏览器里读，不上传；数的就是下面这同一个文件。
+打开 <https://junjunup.github.io/token-usage-assistant/>，把 `.claude` 里的 `projects` 文件夹拖进去。只在你的浏览器里读，不上传；计数用的就是下面这个文件。
 
 ## 在终端里运行（需要 Node.js 18 以上）
 
@@ -70,7 +70,7 @@ node limit-checkup.cjs
 claude plugin install limit-checkup --marketplace junjunup/token-usage-assistant
 ```
 
-之后在 Claude Code 里输入 `/limit-checkup:limit-checkup`。这样会用掉一次很短的 Claude 回复，统计结果也会进入那次会话；网页和终端不会。
+之后在 Claude Code 里输入 `/limit-checkup:limit-checkup`。这样会用掉一次 Claude 回复（Claude 把报告原样贴出来），统计结果也会进入那次会话；网页和终端不会。
 
 ## 参数
 
@@ -174,7 +174,7 @@ The second line should print `9217a8213428597eda5a4eceaa07f3a9aecb690082f764b81a
 claude plugin install limit-checkup --marketplace junjunup/token-usage-assistant
 ```
 
-Then type `/limit-checkup:limit-checkup` in Claude Code. That uses one very short Claude reply, and the counts become part of that session; the page and the terminal do neither.
+Then type `/limit-checkup:limit-checkup` in Claude Code. That uses one Claude reply (Claude repeats the report as it is), and the counts become part of that session; the page and the terminal do neither.
 
 ## Options
 

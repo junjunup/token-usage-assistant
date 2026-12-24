@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <!-- connect-src 'none': no script on this page may open a connection. What you drop is read here and not sent. -->
+    <!-- What you drop is read here; no script sends it. connect-src 'none' also turns off fetch, XHR and WebSocket. -->
     <meta
       http-equiv="Content-Security-Policy"
       content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob:; frame-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'"

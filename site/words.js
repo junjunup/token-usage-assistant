@@ -26,9 +26,9 @@ export const WORDS = {
     copied: '已复制',
     choose: '或者直接选文件夹',
     chooseHint:
-      '浏览器会把这一步叫作「上传」，其实只是允许这个网页读它。目前只在 Mac 上实测过 Chrome 和 Safari 的内核，Firefox 和别的系统还没测。',
+      '有的浏览器会把这一步叫作「上传」，其实只是允许这个网页读它。目前只在 Mac 上实测过 Chrome 和 Safari 的内核，Firefox 和别的系统还没测。',
     trust:
-      "不放心的话，打开这个页面后先断网再拖，结果一样。它只挑出哪些请求被限额拒绝、其他回复是什么时间，对话不解析、不保存；网页的安全设置（connect-src 'none'）也挡住了脚本往外发数据的接口。",
+      "不放心的话，打开这个页面后先断网再拖，结果一样。它只挑出哪些请求被限额拒绝、其他回复是什么时间、日志从哪天开始；对话不解析、不保存。脚本里没有往外发数据的代码（仓库的测试会查），网页的安全策略也设成了 connect-src 'none'。",
     source: '看代码',
     terminal: '也可以在终端里跑',
     terminalHint: 'macOS / Linux，需要 Node.js 18 以上。第二行应该显示 {hash}，不一样就别运行。',
@@ -61,15 +61,15 @@ export const WORDS = {
     wallLabel: (r) => `近 ${r.days} 天每个小时的格子图，共被拦下 ${r.stops.length} 次。逐次的时间见下面的列表。`,
     appTitle: '想在被拦之前就知道：手上的套餐还剩多少，一个窗口看全',
     appLead:
-      '上面看的是过去，这个桌面应用看的是现在：Claude、Codex、GLM、Kimi、MiniMax、DeepSeek……哪个快用完，它会发系统通知；不开窗口，也能在 Windows 托盘或 Mac 菜单栏看到还剩多少。下面就是它的界面，装的是示例数据，可以随便点。',
+      '上面看的是过去，这个桌面应用看的是现在：GLM、Kimi、MiniMax、Claude、Codex 的编程套餐还剩多少、什么时候重置，DeepSeek 这类按量账户还有多少余额。哪个套餐快用完，它会发系统通知；不开窗口，也能在 Windows 托盘或 Mac 菜单栏看到还剩多少。下面就是它的界面，装的是示例数据，可以随便点。',
     demoOpen: '打开演示',
     demoFull: '在新窗口打开',
-    demoAlt: '应用的用量总览：10 个账户按剩余最少排序，Claude 的 5 小时窗口只剩 12%（示例数据）',
+    demoAlt: '应用的用量总览：10 个账户，快用完的排在最前，Claude 的 5 小时窗口只剩 12%（示例数据）',
     demoNote: '网页演示里不能填 Key。',
     beforeTitle: '装之前先知道',
     before: [
       '除了 Codex 和 Claude，每个账户都要你自己填 Key，只加密存在你的电脑上。它不读浏览器 Cookie，也不读别的应用的登录令牌。',
-      '没有服务器，不收集数据，不调用任何模型。',
+      '没有云端服务，没有遥测，不调用任何模型。',
       '支持 Windows x64 和 Apple 芯片的 Mac（macOS 13 以上）。安装包没有开发者签名，系统会提示无法验证发布者。',
       '多数平台还没用真实账户试过，Windows 版也没有在真机上完整验收过。数字不对请告诉我。',
     ],
@@ -108,9 +108,9 @@ export const WORDS = {
     copied: 'Copied',
     choose: 'Or choose the folder',
     chooseHint:
-      'Your browser calls this step an upload. It only lets this page read the folder. So far tested on a Mac only, in the engines of Chrome and Safari; not in Firefox or on other systems.',
+      'Some browsers call this step an upload. It only lets this page read the folder. So far tested on a Mac only, in the engines of Chrome and Safari; not in Firefox or on other systems.',
     trust:
-      "To be sure, go offline after opening this page and drop the folder then: it works the same. It only picks out which requests were rejected and when the other answers came. Conversations are not parsed or kept, and the page’s security policy (connect-src 'none') blocks the calls scripts use to send data.",
+      "To be sure, go offline after opening this page and drop the folder then: it works the same. It only picks out which requests were rejected, when the other answers came, and when the logs begin. Conversations are not parsed or kept. The scripts have no code that sends data (a test in the repository checks this), and the page’s security policy is connect-src 'none'.",
     source: 'Read the code',
     terminal: 'Or run it in a terminal',
     terminalHint:
@@ -146,16 +146,16 @@ export const WORDS = {
       `Every hour of the last ${r.days} days, with ${r.stops.length} stops. Their times are in the list below.`,
     appTitle: 'Know before you are stopped: what is left on your plans, in one window',
     appLead:
-      'The page above looks back; this desktop app shows the present: Claude, Codex, GLM, Kimi, MiniMax, DeepSeek and more. When one runs low, it sends a notification, and the Windows tray or Mac menu bar shows what is left without opening a window. Below is its interface with sample data. Click around.',
+      'The page above looks back; this desktop app shows the present: what is left of your Claude, Codex, GLM, Kimi and MiniMax coding plans and when they reset, and the balance of pay-as-you-go accounts such as DeepSeek. When a plan runs low, it sends a notification, and the Windows tray or Mac menu bar shows what is left without opening a window. Below is its interface with sample data. Click around.',
     demoOpen: 'Open the demo',
     demoFull: 'Open in a new window',
     demoAlt:
-      'The app’s overview: ten accounts, least remaining first, with 12% left in Claude’s 5-hour window (sample data)',
+      'The app’s overview: ten accounts, those running low first, with 12% left in Claude’s 5-hour window (sample data)',
     demoNote: 'The web demo does not take keys.',
     beforeTitle: 'Before you install',
     before: [
       'Except for Codex and Claude, you enter a key for each account, stored encrypted on your computer only. The app reads no browser cookies and no other app’s login tokens.',
-      'There is no server, no data collection, and no model is ever called.',
+      'No cloud service, no telemetry, and no model is ever called.',
       'It runs on Windows x64 and on Macs with Apple silicon (macOS 13 or later). The installers carry no developer signature, so your system will say it cannot verify the publisher.',
       'Most platforms have not been tried with a real account yet, and the Windows version has had no full test on a real machine. If a number is wrong, please say so.',
     ],
