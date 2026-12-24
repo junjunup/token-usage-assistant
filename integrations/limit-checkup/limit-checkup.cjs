@@ -2,9 +2,10 @@
 // Limit checkup: how often Claude's usage limits stopped you, and for how long, from the records Claude Code keeps on
 // this computer.
 //
-// Reads  ~/.claude/projects/**/*.jsonl, and in it only the lines of Claude's side. Of such a line five fields are
-//        decoded: type, timestamp, error, quotaLimits, and whether there is a requestId. Conversation text is skipped
-//        as bytes, never decoded. Nothing is written, nothing is sent: there is no network code in this file.
+// Reads  the *.jsonl session logs under ~/.claude/projects and ~/.config/claude/projects (or CLAUDE_CONFIG_DIR). Of a
+//        record at most five fields are decoded: type, timestamp, error, quotaLimits, and requestId, of which only
+//        whether it is there is used. Conversation text is skipped as bytes, never decoded. Nothing is written,
+//        nothing is sent: there is no network code in this file.
 // Counts one stop per limit window (all rejections before the same reset are one stop), held until the reset, or until
 //        Claude answered again before it. Nothing is estimated.
 //
@@ -87,8 +88,9 @@ function defaultRoots(env = process.env, home = os.homedir()) {
 }
 
 const NEEDLES = ['"quotaLimits"', '"rate_limit"', '"type":"assistant"'];
-// The records of rejected requests, and in `replies` the times of all other answers, from a log handed over piece by piece. The pieces are latin1 text: one character
-// per byte, so nothing is lost where a piece cuts a character in two, and the fields read here are ASCII.
+// The records of rejected requests, and in `replies` the times of all other answers, from a log handed over piece by
+// piece. The pieces are latin1 text: one character per byte, so nothing is lost where a piece cuts a character in two,
+// and the fields read here are ASCII.
 function rejectionReader() {
   const found = [],
     replies = [];

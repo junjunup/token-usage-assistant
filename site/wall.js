@@ -4,8 +4,9 @@ import { midnight, periodStart, summarize } from './limit-checkup.js';
 const MINUTE = 60000;
 export const isWeekly = (type) => type !== 'five_hour';
 
-// Days of the period, each with its 24 local hours and the stretches in it that a limit was in the way,
-// from the moment it stopped you until it reset, or until Claude answered again before that. `known` is false before the first log: that is not "no stops".
+// Days of the period, each with its 24 local hours and the stretches in it that a limit was in the way, from the moment
+// it stopped you until it reset, or until Claude answered again before that. `known` is false before the first log:
+// that is not "no stops".
 export function days(report) {
   const out = [];
   for (let day = report.from; day <= report.to;) {

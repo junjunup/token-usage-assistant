@@ -1,5 +1,6 @@
 // Reads the dropped folder in this browser tab. Same rules as the command: only .jsonl session logs, and of those only
-// the records of rejected requests and the times of the other answers, found by the same code (limit-checkup.js is that file, unchanged).
+// the records of rejected requests and the times of the other answers, found by the same code (limit-checkup.js is that
+// file, unchanged).
 import { HEAD, firstTimeIn, periodStart, rejectionReader, summarize } from './limit-checkup.js';
 
 const PIECE = 4 << 20;

@@ -1,5 +1,5 @@
 ---
-description: How often usage limits stopped you in the last 30 days / 过去 30 天被限额拦了几次
+description: How long usage limits held you up in the last 30 days / 过去 30 天被限额挡了多久
 allowed-tools: Bash(node:*)
 disable-model-invocation: true
 ---
