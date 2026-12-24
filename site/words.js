@@ -25,7 +25,8 @@ export const WORDS = {
     copy: '复制',
     copied: '已复制',
     choose: '或者直接选文件夹',
-    chooseHint: '浏览器会把这一步叫作「上传」，其实只是允许这个网页读它。',
+    chooseHint:
+      '浏览器会把这一步叫作「上传」，其实只是允许这个网页读它。目前在 Chrome 内核里实测过，Safari 和 Firefox 还没测。',
     trust:
       '不放心的话，打开这个页面后先断网再拖，结果一样。它只看哪些请求被限额拒绝、其他回复是什么时间，不看对话；这个网页的安全设置也禁止脚本连接任何地址。',
     source: '看代码',
@@ -67,7 +68,7 @@ export const WORDS = {
     demoNote: '网页演示里不能填 Key。',
     beforeTitle: '装之前先知道',
     before: [
-      '每个账户要你自己填 Key，只加密存在你的电脑上。它不读浏览器 Cookie，也不读别的应用的登录令牌。',
+      '除了 Codex 和 Claude，每个账户都要你自己填 Key，只加密存在你的电脑上。它不读浏览器 Cookie，也不读别的应用的登录令牌。',
       '没有服务器，不收集数据，不调用任何模型。',
       '安装包没有代码签名，系统会提示无法验证发布者。',
       '多数平台还没和真实账户核对过，Windows 也没做过完整的真机验收。数字不对请告诉我。',
@@ -106,7 +107,8 @@ export const WORDS = {
     copy: 'Copy',
     copied: 'Copied',
     choose: 'Or choose the folder',
-    chooseHint: 'Your browser calls this step an upload. It only lets this page read the folder.',
+    chooseHint:
+      'Your browser calls this step an upload. It only lets this page read the folder. Tested in Chromium so far, not in Safari or Firefox.',
     trust:
       'To be sure, go offline after opening this page and drop the folder then: it works the same. It only looks at which requests were rejected and when the other answers came, not at conversations, and the page’s security policy forbids its scripts to connect anywhere.',
     source: 'Read the code',
@@ -152,7 +154,7 @@ export const WORDS = {
     demoNote: 'The web demo does not take keys.',
     beforeTitle: 'Before you install',
     before: [
-      'You enter a key for each account, and it is stored encrypted on your computer only. The app reads no browser cookies and no other app’s login tokens.',
+      'Except for Codex and Claude, you enter a key for each account, stored encrypted on your computer only. The app reads no browser cookies and no other app’s login tokens.',
       'There is no server, no data collection, and no model is ever called.',
       'The installers are not code-signed, so your system will say it cannot verify the publisher.',
       'Most platforms have not been checked against a real account yet, and Windows has had no full test on a real machine. If a number is wrong, please say so.',

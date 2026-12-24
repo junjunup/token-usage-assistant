@@ -8,7 +8,7 @@
 
 <sub>Sample data. Red is time held up by the 5-hour limit, black by the weekly limit.</sub>
 
-**[Open the page and see your own](https://junjunup.github.io/token-usage-assistant/en/)** (Windows, Mac and Linux; nothing to install)
+**[Open the page and see your own](https://junjunup.github.io/token-usage-assistant/en/)**, nothing to install. So far it has been tested in Chromium on a Mac, not in Safari, Firefox or a browser on Windows. If it does not work for you, please [say so](https://github.com/junjunup/token-usage-assistant/issues).
 
 - **Nothing is estimated.** It counts what Claude Code itself wrote on your computer: which request a limit rejected, when that limit resets, and when Claude next answered.
 - **Nothing is uploaded.** The logs are read in your browser, conversations are not looked at, and the page works offline once it is open.
@@ -35,7 +35,7 @@ Current version: **1.9.0-beta.9** (beta, not signed or notarized). History: [CHA
 
 **Before you install**
 
-- **You enter a key for each account yourself.** The app does not read browser cookies, or login tokens and keychain items saved by other apps. That is one more step than tools that pick up your login automatically, and in exchange it never touches those things. It also means account quotas that can only be read with cookies or another app's token (for example Cursor and GitHub Copilot) are not supported.
+- **Except for Codex and Claude, you enter a key for each account yourself.** Codex is asked through the Codex program you are signed in to on your computer, and Claude Code hands over Claude's quota locally. The app does not read browser cookies, or login tokens and keychain items saved by other apps. That is one more step than tools that pick up your login automatically, and in exchange it never touches those things. It also means account quotas that can only be read with cookies or another app's token (for example Cursor and GitHub Copilot) are not supported.
 - **The installers are not code-signed.** Your system may say it cannot verify the publisher; check the files against `SHA256SUMS.txt` on the release page, see [Code signing](docs/CODE-SIGNING.md#english).
 - **Most platforms have not been reconciled against a real account yet.** The table below states the verification level of each one; costs are estimates from your prices, not bills.
 
@@ -43,7 +43,7 @@ Current version: **1.9.0-beta.9** (beta, not signed or notarized). History: [CHA
 
 - **Every account on one screen**: the overview starts with one card per account, sorted by least remaining: what is left in each 5-hour / weekly / monthly window and when it resets, plus the balance of pay-as-you-go platforms (with optional reminder amounts, set separately for CNY and USD). Up to 20 accounts, each refreshed and alerted on its own; optionally the official service status of Anthropic, OpenAI, Moonshot and MiniMax. Right below: how many tokens your local tools used today and over the last 7 days, kept apart from account data and never added to it; tools found at their default location but not added yet are listed too.
 - **A glance without opening a window**: the Windows tray ring shows what the tightest account has left, turning amber when low and red when used up; hover to list each account's tightest value, left-click for the panel. macOS has a menu bar icon with the same panel; both have an always-on-top floating window and light and dark themes.
-- **Local tool usage**: tokens, requests, models and projects for Codex, Claude Code, Gemini CLI, Kimi Code CLI, Qwen Code, Cline, Kilo Code, Goose, Crush, Zcode, OpenCode and DeepSeek Harness; optional cost estimates from prices you enter (USD and CNY kept apart); records can be exported as CSV, and an optional `tua-status` command prints every account's quota as JSON or text.
+- **Local tool usage**: how many tokens each tool used, and by request, model and project where the tool records them (Goose and Crush only keep totals per session), for Codex, Claude Code, Gemini CLI, Kimi Code CLI, Qwen Code, Cline, Kilo Code, Goose, Crush, Zcode, OpenCode and DeepSeek Harness; optional cost estimates from prices you enter (USD and CNY kept apart); records can be exported as CSV, and an optional `tua-status` command prints every account's quota as JSON or text.
 - **Interface language**: Chinese and English (every page, system notifications, the tray and menus, and dialogs; a few raw messages from platforms or tools may still be Chinese). It follows your system language; you can switch it in Settings.
 - **Easy updates**: the installed Windows build updates from "Check for updates" with two clicks (download and install, then restart and install) and never downloads or installs by itself; the portable and Mac builds only tell you about a new version.
 - **Honest numbers**: missing data shows "—", never 0; platform quotas and local usage are never added together; no comparison when coverage is incomplete.
@@ -106,8 +106,8 @@ Missing a platform you use? [Open an issue](https://github.com/junjunup/token-us
 ## Privacy
 
 - Only fixed **read-only** APIs are called (the Kimi Code subscription quota uses an unofficial API, labelled in the app; the optional provider status pages are off by default). Conversation text, prompts, replies, tool content and credentials are never read or exported; third-party databases are opened read-only.
-- You enter credentials in the app yourself; they are encrypted with the system's facilities (Windows DPAPI, macOS Keychain).
-- No server and no telemetry. Diagnostics are exported only when you ask, contain no content or credentials, and are previewed before saving.
+- You enter keys in the app yourself; they are encrypted with the system's facilities (Windows DPAPI, macOS Keychain).
+- No server and no telemetry. Diagnostics are exported only when you ask, contain no conversation content or credentials, and are previewed before saving.
 - The optional mod that syncs quotas from the Claude desktop app is installed by you. It hands the quota numbers, the Claude Code version, the session id and the session's folder to the assistant on your own computer (127.0.0.1), nowhere else.
 
 What is read, where it is stored and which addresses are contacted: **[Privacy](docs/PRIVACY.md#english)**.
