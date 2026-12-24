@@ -26,9 +26,9 @@
 
 ## 隐私
 
-- 联网查额度只用固定地址的**只读**接口；Kimi Code 订阅用的是非官方接口，界面上会注明。此外，启动时和每 24 小时会向 GitHub 查一次新版本，可以关掉；服务商状态查询默认关闭。
+- 联网查额度只用固定地址的**只读**接口；Kimi Code 订阅用的是非官方接口，界面上会注明。此外，启动时和之后每 24 小时会向 GitHub 查一次新版本（没查成就 1 小时后再试），可以关掉；服务商状态查询默认关闭。
 - 编程工具的文件和数据库只读打开，只取用量计数、模型、时间、会话和项目这类元数据；对话、提示词、回复、工具内容不解析、不保存、不导出。
-- Key 只在应用里由你自己填写，用系统能力加密保存（Windows DPAPI、macOS 钥匙串）。
+- Key 只在应用里由你自己填写，加密后存在你的电脑上（Windows 用 DPAPI；macOS 上加密用的密钥由钥匙串保管）。
 - 没有云端服务，没有遥测。逐项说明见 [隐私说明](https://github.com/junjunup/token-usage-assistant/blob/main/docs/PRIVACY.md)。
 
 问题与建议请到源码仓库[提 issue](https://github.com/junjunup/token-usage-assistant/issues/new/choose)；安全问题请按 [SECURITY.md](https://github.com/junjunup/token-usage-assistant/blob/main/SECURITY.md) 私下报告。
@@ -63,9 +63,9 @@ These are beta releases. "Check for updates" in the app only reads this reposito
 
 ### Privacy
 
-- Quotas are queried over the network through fixed, **read-only** APIs only; the Kimi Code subscription uses an unofficial one, labelled in the app. Apart from that, the app asks GitHub for a new version at start and every 24 hours, which you can turn off; the provider status check is off by default.
+- Quotas are queried over the network through fixed, **read-only** APIs only; the Kimi Code subscription uses an unofficial one, labelled in the app. Apart from that, the app asks GitHub for a new version at start and every 24 hours (an hour later if that fails), which you can turn off; the provider status check is off by default.
 - Files and databases of coding tools are opened read-only, and only metadata is taken: usage counts, model, time, session and project. Conversations, prompts, replies and tool content are not parsed, kept or exported.
-- You enter keys in the app yourself; they are encrypted with the system's facilities (Windows DPAPI, macOS Keychain).
+- You enter keys in the app yourself; they are stored encrypted on your computer (with DPAPI on Windows; on macOS the Keychain holds the encryption key).
 - No cloud service and no telemetry. Details: [Privacy](https://github.com/junjunup/token-usage-assistant/blob/main/docs/PRIVACY.md#english).
 
 Issues and suggestions: [open an issue](https://github.com/junjunup/token-usage-assistant/issues/new/choose) in the source repository. Report security issues privately as described in [SECURITY.md](https://github.com/junjunup/token-usage-assistant/blob/main/SECURITY.md).

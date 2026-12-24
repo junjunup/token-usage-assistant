@@ -67,9 +67,11 @@ test('T23.6: both pages are complete, and load nothing from elsewhere', async ()
 });
 
 test('T23.6: the page’s scripts hold no code that sends or stores anything', () => {
-  for (const name of fs.readdirSync(path.join(ROOT, 'site')).filter((n) => n.endsWith('.js')))
+  const scripts = fs.readdirSync(path.join(ROOT, 'site')).filter((n) => n.endsWith('.js'));
+  // The page also loads the checkup itself, built from the command's own file.
+  for (const name of [...scripts.map((n) => path.join(ROOT, 'site', n)), SCRIPT])
     assert.doesNotMatch(
-      fs.readFileSync(path.join(ROOT, 'site', name), 'utf8'),
+      fs.readFileSync(name, 'utf8'),
       /\bfetch\b|XMLHttpRequest|WebSocket|EventSource|sendBeacon|RTCPeer|import\(|localStorage|sessionStorage|indexedDB|\.cookie/,
       name,
     );

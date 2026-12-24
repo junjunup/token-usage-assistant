@@ -110,7 +110,7 @@ export const WORDS = {
     chooseHint:
       'Some browsers call this step an upload. It only lets this page read the folder. So far tested on a Mac only, in the engines of Chrome and Safari; not in Firefox or on other systems.',
     trust:
-      "To be sure, go offline after opening this page and drop the folder then: it works the same. It only picks out which requests were rejected, when the other answers came, and when the logs begin. Conversations are not parsed or kept. The scripts have no code that sends data (a test in the repository checks this), and the page’s security policy is connect-src 'none'.",
+      "To be sure, go offline after opening this page and drop the folder then: it works the same. It only picks out which requests were rejected, when the other answers came, and when the logs begin. Conversations are not parsed or kept. The scripts have no code that sends data (tests in the repository check this), and the page’s security policy is connect-src 'none'.",
     source: 'Read the code',
     terminal: 'Or run it in a terminal',
     terminalHint:

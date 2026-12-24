@@ -13,7 +13,7 @@
 - **Not guessed from token counts.** Which request a limit rejected, and when that limit resets, are records Claude Code itself wrote on your computer.
 - **Nothing is uploaded.** The logs are processed in your browser, conversations are not parsed or kept, and once the page is open you can see your result without a connection.
 - **How stops are counted.** A limit counts as one stop until it resets, however often you retried. Records that do not name a limit are not counted, only mentioned.
-- **How the time is counted.** From the stop to the reset, or only until Claude was in use again (answers within 10 minutes of the stop do not count, because most of those requests were sent before it). The logs cannot tell waiting from sleeping, so both are included: this is how long a limit was in the way, not the working hours you lost.
+- **How the time is counted.** From the stop to the reset, or only until Claude was in use again (answers within 10 minutes of the stop do not count, because those requests may have been sent before it). The logs cannot tell waiting from sleeping, so both are included: this is how long a limit was in the way, not the working hours you lost.
 
 Prefer a terminal, or a Claude Code plugin? See [Limit checkup](integrations/limit-checkup/README.md#english).
 
@@ -44,8 +44,8 @@ Current version: **1.9.0-beta.9** (beta, no developer signature, not notarized).
 ## What the app does
 
 - **Every account on one screen.** One card per account: what is left in its tightest window and when that resets, or the balance on pay-as-you-go platforms. Accounts running low come first. Up to 20 accounts, refreshed every 60 seconds by default (Codex at most every 2 minutes; Claude's quota updates while you use it).
-- **A glance without opening a window.** The Windows tray ring shows the tightest account, amber when low and red when used up. The Mac menu bar shows the one you are using by default (Claude, Codex or Command Code); you can also pin an account or always show the tightest. A left-click on either opens the same small panel. There is also a floating window that can stay on top.
-- **Tokens used by local tools.** It reads the usage records that the coding tools in the table below keep on your computer, shown apart from account quotas and never added to them. It can estimate costs from prices you enter, and export CSV.
+- **A glance without opening a window.** The Windows tray ring shows the tightest account, amber when low and red when used up. The Mac menu bar follows the tool you are using by default: it recognizes Claude and Codex (desktop app or terminal command) and the Command Code desktop app, and otherwise keeps the last one; you can also pin an account or always show the tightest. A left-click on either opens the same small panel. There is also a floating window that can stay on top.
+- **Tokens used by local tools.** It reads the local usage records of the coding tools in the table below, shown apart from account quotas and never added to them. It can estimate costs from prices you enter, and export CSV.
 - **For scripts.** Once turned on under Settings → Advanced, the `tua-status` command prints each account's quota as JSON or text.
 - **Chinese and English interface**, following your system language by default.
 - **Updates.** The installed Windows build can download a new version inside the app and then open its installer, each only when you click; the portable and Mac builds only tell you about a new version.
@@ -107,10 +107,10 @@ Missing a platform you use? [Open an issue](https://github.com/junjunup/token-us
 
 ## Privacy
 
-- Quotas are queried over the network through fixed, **read-only** APIs only; the Kimi Code subscription uses an unofficial one, labelled in the app. Apart from that, the app asks GitHub for a new version at start and every 24 hours, which you can turn off; the provider status check is off by default.
+- Quotas are queried over the network through fixed, **read-only** APIs only; the Kimi Code subscription uses an unofficial one, labelled in the app. Apart from that, the app asks GitHub for a new version at start and every 24 hours (an hour later if that fails), which you can turn off; the provider status check is off by default.
 - Files and databases of coding tools are opened read-only, and only metadata is taken: usage counts, model, time, session and project. Conversations, prompts, replies and tool content are not parsed, kept or exported.
 - It changes another program's settings in one place only, and only after you confirm: "Connect all sessions" puts its status-line helper into Claude Code's user settings (backed up first, and you can restore it).
-- You enter keys in the app yourself; they are encrypted with the system's facilities (Windows DPAPI, macOS Keychain).
+- You enter keys in the app yourself; they are stored encrypted on your computer (with DPAPI on Windows; on macOS the Keychain holds the encryption key).
 - No cloud service and no telemetry. Diagnostics are exported only when you ask, and contain no conversation content or credentials.
 - The optional mod that syncs quotas from the Claude desktop app is installed by you. It hands the quota numbers, the Claude Code version, the session id and the session's folder to the assistant on your own computer (127.0.0.1), nowhere else.
 

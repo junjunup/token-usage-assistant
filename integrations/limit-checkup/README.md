@@ -89,7 +89,7 @@ claude plugin install limit-checkup --marketplace junjunup/token-usage-assistant
 **时间。**
 
 - 从被拦的那一刻算到重置。两个上限同时挡着的时间只算一遍。
-- 重置前你又用上了（换了模型，或用了额外用量），只算到那时。怎么知道的：日志里又有了 Claude 的回复。被拦后 10 分钟内的回复不算，那多半是被拦之前就发出去的。
+- 重置前你又用上了（换了模型，或用了额外用量），只算到那时。怎么知道的：日志里又有了 Claude 的回复。被拦后 10 分钟内的回复不算，那可能是被拦之前就发出去的。
 - 你在睡觉、在开会，日志里看不出来，所以也算在里面。它说的是限额挡着的时间，不是你损失的工时。
 
 **范围。** 只含这台电脑上的 Claude Code，不含网页版和别的电脑；换过账户的话，几个账户会算在一起。Claude Code 默认约 30 天后清理旧日志，早期版本也不写这种记录，所以更早的可能偏少。
@@ -193,7 +193,7 @@ For example `node limit-checkup.cjs --days 60 --lang en`.
 **Time.**
 
 - It runs from the stop to the reset. Time covered by two limits at once counts once.
-- If you were using Claude again before the reset (another model, or extra usage), it runs only until then. The log shows it: Claude answered again. Answers within 10 minutes of the stop do not count, because most of those requests were sent before it.
+- If you were using Claude again before the reset (another model, or extra usage), it runs only until then. The log shows it: Claude answered again. Answers within 10 minutes of the stop do not count, because those requests may have been sent before it.
 - The log cannot tell whether you were asleep or in a meeting, so that time is included. This is how long a limit was in the way, not the working hours you lost.
 
 **Coverage.** Claude Code on this computer only, not claude.ai or other machines; if you switched accounts, they are counted together. Claude Code deletes old logs after about 30 days by default, and early versions did not write these records, so older counts may be too low.
