@@ -1,6 +1,6 @@
 # 项目交接：当前状态快照
 
-> 更新：2026-12-23。本文只写**当前**状态；版本历史见 [CHANGELOG.md](CHANGELOG.md)，旧交接原文见 [docs/history/PROJECT_HANDOFF-through-1.8.0-beta.5.md](docs/history/PROJECT_HANDOFF-through-1.8.0-beta.5.md)。
+> 更新：2026-12-25。本文只写**当前**状态；版本历史见 [CHANGELOG.md](CHANGELOG.md)，旧交接原文见 [docs/history/PROJECT_HANDOFF-through-1.8.0-beta.5.md](docs/history/PROJECT_HANDOFF-through-1.8.0-beta.5.md)。
 > 规则见 [AGENTS.md](AGENTS.md)；进行中的工作见 [IMPROVEMENT_PLAN.md](IMPROVEMENT_PLAN.md)；Mac 菜单栏状态与灵动岛设计见 [docs/island-1.9.0-design/HANDOFF.md](docs/island-1.9.0-design/HANDOFF.md)。
 
 ## 1. 当前版本与环境
@@ -110,6 +110,7 @@
 ## 7. 下一步
 
 - **当前：T23.6 网页（D31，2026-12-23）**：<https://junjunup.github.io/token-usage-assistant/>，源码在 `site/`。拖入 Claude Code 日志文件夹就看到过去 30 天被拦的每一次，下面是应用界面的在线演示。2026-12-23 你同意后已上线：GitHub Pages 由 `pages.yml` 部署，main 上改到 `site/`、`src/`、体检脚本或 README 截图时自动重新部署；源码仓库的主页链接已改为这个网页。网页不加统计，访问量看不到。没有在 Safari、Firefox、Windows 浏览器上测过。
+- **依赖告警（T23.7，2026-12-25）**：26 个 Dependabot 告警全部处理，只进 main，不发版。`pnpm-workspace.yaml` 里有四条版本覆盖（`minimatch`、`tar`、`node-gyp`、`semver`），每条写明了什么时候可以去掉；`tar` 和 `node-gyp` 要一起动。electron-builder 27 正式版或 electron-updater 的下一个 6.8.x 出来后先看能不能去掉。随下一个版本进安装包的只有 `semver` 7.8.6。
 - **阶段 23「让人找得到」（D30，2026-12-22）**：你让执行模型自己规划和维护，目标是第一个 star。查到两个仓库近 14 天的访问量都是 0——问题是没人看到，不是看了不喜欢。T23.1「限额体检」：一条命令、不装应用，看过去 30 天被 Claude 限额拦了几次（`integrations/limit-checkup`）；T23.2 README 首屏重写、中英文新截图、仓库简介与标签。1.9.0-beta.9 已发布（2026-12-23）；发帖由你来。先看这个脚本有没有人用，再决定要不要把体检做进应用；发帖后 30 天内外部下载不到 20 次、也没有反馈，就转为自用维护。
 - **上一阶段：阶段 22「可信度修复」（D29，2026-12-22）已完成，随 1.9.0-beta.9 发布**：执行模型做了第二次第三方深度审查（报告只在本机 `work/reports/第三方深度审查 2026-12-22.md`），你选了「先修这批」。T22.1 过了重置时间的窗口显示「—」，到点通知恢复；T22.2 移除来源时清干净索引；T22.3 更新检查改用不限流的地址、失败会说明；T22.4 百分比标「剩余」、点卡片滚到详情。你的 Mac 上仍是测试包 `dev.74404f0`，装上 beta.9 才看得到。
 - **上一阶段：阶段 21「让用户放心地填 Key」（D28，2026-11-25）已完成，未发版**：连接表单列出只调用的地址（由实际请求代码生成）、本机加密、源码链接、建议单独新建 Key、官方 Key 页面直达，「粘贴」按钮会整理多余的空格 / 引号 / `Bearer `；火山引导建只读子用户（`ArkReadOnlyAccess`，社区实测）；新平台「Kimi 开放平台 · 组织余额（Admin Key）」（只读账单权限，样例验证）。测试包 `1.9.0-beta.8-dev.74404f0`（含阶段 18–21）已装进「应用程序」。
