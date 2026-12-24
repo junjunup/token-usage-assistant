@@ -26,7 +26,7 @@ export function drawCard(canvas, report, lang, { site, isSample }) {
   c.textBaseline = 'alphabetic';
 
   c.fillStyle = INK.ink;
-  const title = w.cardTitle(report.stops.length, report.days),
+  const title = w.cardTitle(report.stops.length, report.days, spanText(report.heldMs, lang)),
     size = fit(c, title, 64, 600, W);
   c.fillText(title, M, M + size);
 
@@ -87,11 +87,11 @@ export function drawCard(canvas, report, lang, { site, isSample }) {
     c.font = `600 34px ${FONT}`;
     const head = `${name}  ${w.cardCount(l.stops)}`;
     c.fillText(head, M + 32, y);
-    if (l.averageWaitMs !== null) {
-      const wait = x.wait(spanText(l.averageWaitMs, lang), l.stops > 1 && spanText(l.longestWaitMs, lang));
+    if (l.stops) {
+      const held = x.held(spanText(l.heldMs, lang), l.stops > 1 && spanText(l.longestMs, lang));
       c.fillStyle = INK.quiet;
-      fit(c, wait, 27, 400, W - 32);
-      c.fillText(wait, M + 32, y + 40);
+      fit(c, held, 27, 400, W - 32);
+      c.fillText(held, M + 32, y + 40);
       y += 40;
     }
     y += 62;

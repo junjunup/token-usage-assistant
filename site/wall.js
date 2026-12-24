@@ -5,18 +5,19 @@ const MINUTE = 60000;
 export const isWeekly = (type) => type !== 'five_hour';
 
 // Days of the period, each with its 24 local hours and the stretches in it that a limit was in the way,
-// from the moment it stopped you until it reset. `known` is false before the first log: that is not "no stops".
+// from the moment it stopped you until it reset, or until Claude answered again before that. `known` is false before the first log: that is not "no stops".
 export function days(report) {
   const out = [];
   for (let day = report.from; day <= report.to;) {
     const next = new Date(day).setDate(new Date(day).getDate() + 1);
     const blocks = report.stops
-      .filter((s) => s.resetsAt > day && s.at < next)
+      .map((s) => ({ heldUntil: s.resetsAt, ...s }))
+      .filter((s) => s.heldUntil > day && s.at < next)
       .map((s) => ({
         type: s.type,
         resetsAt: s.resetsAt,
         from: (Math.max(s.at, day) - day) / (next - day),
-        to: (Math.min(s.resetsAt, next) - day) / (next - day),
+        to: (Math.min(s.heldUntil, next) - day) / (next - day),
       }));
     out.push({
       day,
@@ -46,25 +47,28 @@ export function tick(day, hour) {
   return { base, hits };
 }
 
-// Sample shown before anyone drops a folder: days ago, time, minutes until the reset, limit.
+// Sample shown before anyone drops a folder: days ago, time, minutes until the reset, limit, minutes from the reset
+// until Claude was used again.
 const SAMPLE = [
-  [20, '15:20', 125, 'five_hour'],
-  [14, '10:05', 170, 'five_hour'],
-  [14, '16:10', 140, 'five_hour'],
-  [13, '14:25', 245, 'five_hour'],
-  [12, '09:40', 155, 'five_hour'],
-  [12, '14:55', 205, 'five_hour'],
-  [12, '21:40', 100, 'five_hour'],
-  [11, '13:30', 190, 'five_hour'],
-  [10, '15:45', 65, 'five_hour'],
-  [10, '21:00', 36 * 60, 'seven_day'],
+  [20, '15:20', 125, 'five_hour', 4],
+  [14, '10:05', 170, 'five_hour', 2],
+  [14, '16:10', 140, 'five_hour', 60],
+  [13, '14:25', 245, 'five_hour', 6],
+  [12, '09:40', 155, 'five_hour', 1],
+  [12, '14:55', 205, 'five_hour', 3],
+  [12, '21:40', 100, 'five_hour', 600],
+  [11, '13:30', 190, 'five_hour', 8],
+  [10, '15:45', 65, 'five_hour', 5],
+  [10, '21:00', 36 * 60, 'seven_day', 3],
 ];
 export function sample(now = Date.now()) {
   const today = midnight(now);
-  const records = SAMPLE.map(([ago, time, minutes, type]) => {
+  const replies = [];
+  const records = SAMPLE.map(([ago, time, minutes, type, later]) => {
     const [h, m] = time.split(':').map(Number),
       at = new Date(new Date(today).setDate(new Date(today).getDate() - ago)).setHours(h, m);
+    replies.push(at + (minutes + later) * MINUTE);
     return { at, type, resetsAt: at + minutes * MINUTE };
   });
-  return summarize({ records, files: 1, logsFrom: periodStart(30, now), days: 30, now });
+  return summarize({ records, replies, files: 1, logsFrom: periodStart(30, now), days: 30, now });
 }

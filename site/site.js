@@ -24,6 +24,7 @@ const svg = (name, attributes) => {
 const time = (at) => new Date(at).toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 const until = (s) =>
   (new Date(s.resetsAt) < new Date(s.at).setHours(24, 0, 0, 0) ? '' : x.date(s.resetsAt) + ' ') + time(s.resetsAt);
+const heldMs = (s) => Math.min(s.heldUntil, report.to) - s.at;
 const limitName = (type) => x.names[type] || type;
 
 // ---- the wall ----
@@ -98,22 +99,21 @@ function show(next, own) {
   drawWall();
   $('readout').textContent = '';
   $('tag').textContent = own ? w.yoursTag : w.sampleTag;
-  $('total').textContent = w.total(report.stops.length, report.days);
+  $('total').textContent = w.total(report.stops.length, report.days, spanText(report.heldMs, lang));
   $('limits').replaceChildren(
     ...report.limits.flatMap((l) => {
       const head = make('dt', {
         className: l.stops ? (isWeekly(l.type) ? 'week' : 'five') : '',
         textContent: `${limitName(l.type)}${lang === 'zh' ? '' : ' '}${x.count(l.stops)}`,
       });
-      const wait =
-        l.averageWaitMs === null
-          ? ''
-          : x.wait(spanText(l.averageWaitMs, lang), l.stops > 1 && spanText(l.longestWaitMs, lang));
-      return [head, make('dd', { textContent: wait })];
+      const held = l.stops ? x.held(spanText(l.heldMs, lang), l.stops > 1 && spanText(l.longestMs, lang)) : '';
+      return [head, make('dd', { textContent: held })];
     }),
   );
   $('notes').replaceChildren(
-    ...[...findings(report, lang), ...(own ? [x.scope] : [])].map((note) => make('p', { textContent: note })),
+    ...[...findings(report, lang), ...(report.stops.length ? [x.counted] : []), ...(own ? [x.scope] : [])].map((note) =>
+      make('p', { textContent: note }),
+    ),
   );
   $('actions').hidden = !own;
   $('stops').replaceChildren(
@@ -121,7 +121,9 @@ function show(next, own) {
       make(
         'tr',
         {},
-        ...[x.date(s.at), time(s.at), until(s), limitName(s.type)].map((c) => make('td', { textContent: c })),
+        ...[x.date(s.at), time(s.at), until(s), spanText(heldMs(s), lang), limitName(s.type)].map((c) =>
+          make('td', { textContent: c }),
+        ),
       ),
     ),
   );

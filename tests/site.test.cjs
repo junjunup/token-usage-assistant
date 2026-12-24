@@ -36,6 +36,7 @@ const rejected = (when, resetsAt, rateLimitType = 'five_hour') =>
   });
 const said = (when, text) =>
   JSON.stringify({ type: 'user', timestamp: new Date(when).toISOString(), message: { content: text } });
+const replied = (when) => JSON.stringify({ ...JSON.parse(said(when, 'x')), type: 'assistant', requestId: 'req_x' });
 
 test('T23.6: both pages are complete, and load nothing from elsewhere', async () => {
   const { read, WORDS } = await site();
@@ -80,7 +81,13 @@ test('T23.6: a dropped folder gives the same numbers as the command, records acr
   const old = at(1, 0) - 40 * 86400000,
     long = said(at(5, 9), '字'.repeat(Math.ceil((4 << 20) / 3) - 80)), // ends just short of the first 4 MB
     logs = {
-      'p/a.jsonl': [long, rejected(at(6, 15), at(6, 19)), said(at(7, 9), 'x'), rejected(at(9, 1), at(9, 5, 30))],
+      'p/a.jsonl': [
+        long,
+        rejected(at(6, 15), at(6, 19)),
+        said(at(7, 9), 'x'),
+        rejected(at(9, 1), at(9, 5, 30)),
+        replied(at(9, 3)),
+      ],
       'p/a/sub/b.jsonl': [rejected(at(6, 15, 30), at(6, 19)), rejected(at(12, 20), at(15, 8), 'seven_day')],
       'q/old.jsonl': [said(old, 'x'), rejected(old, old + 3600000)],
     },
@@ -98,6 +105,11 @@ test('T23.6: a dropped folder gives the same numbers as the command, records acr
     command = checkup({ roots: [root], now: NOW });
   assert.deepEqual(JSON.parse(JSON.stringify(page)), JSON.parse(JSON.stringify(command)));
   assert.deepEqual([page.stops.length, page.logsFrom, page.files], [3, old, 3]);
+  assert.deepEqual(
+    page.stops.map((s) => (s.heldUntil - s.at) / 3600000),
+    [4, 2, 60],
+    'the second ended when Claude answered again',
+  );
   assert.deepEqual(seen.at(-1), [3, 3]);
   const broken = {
     size: 9,
@@ -162,9 +174,9 @@ test('T23.6: the sample is the one shown in the README', async () => {
   const r = sample(NOW),
     minutes = (ms) => ms / 60000;
   assert.deepEqual(
-    r.limits.map((l) => [l.type, l.stops, minutes(l.averageWaitMs), minutes(l.longestWaitMs)]),
+    r.limits.map((l) => [l.type, l.stops, minutes(l.heldMs), minutes(l.longestMs)]),
     [
-      ['five_hour', 9, 155, 245],
+      ['five_hour', 9, 1395, 245],
       ['seven_day', 1, 2160, 2160],
     ],
   );

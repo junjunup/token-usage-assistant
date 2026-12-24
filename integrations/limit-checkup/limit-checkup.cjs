@@ -1,10 +1,12 @@
 #!/usr/bin/env node
-// Limit checkup: how often Claude's usage limits stopped you, from the records Claude Code keeps on this computer.
+// Limit checkup: how often Claude's usage limits stopped you, and for how long, from the records Claude Code keeps on
+// this computer.
 //
-// Reads  ~/.claude/projects/**/*.jsonl, and in it only the lines where Claude Code wrote down a rejected request.
-//        Of such a line four fields are decoded: type, timestamp, error and quotaLimits. Conversation text is skipped
+// Reads  ~/.claude/projects/**/*.jsonl, and in it only the lines of Claude's side. Of such a line five fields are
+//        decoded: type, timestamp, error, quotaLimits, and whether there is a requestId. Conversation text is skipped
 //        as bytes, never decoded. Nothing is written, nothing is sent: there is no network code in this file.
-// Counts one stop per limit window (all rejections before the same reset are one stop). Nothing is estimated.
+// Counts one stop per limit window (all rejections before the same reset are one stop), held until the reset, or until
+//        Claude answered again before it. Nothing is estimated.
 //
 // node limit-checkup.cjs [--days 30] [--lang zh|en] [--json]
 'use strict';
@@ -84,11 +86,12 @@ function defaultRoots(env = process.env, home = os.homedir()) {
   return [path.join(home, '.claude'), path.join(home, '.config', 'claude')];
 }
 
-const NEEDLES = ['"quotaLimits"', '"rate_limit"'];
-// The records of rejected requests, from a log handed over piece by piece. The pieces are latin1 text: one character
+const NEEDLES = ['"quotaLimits"', '"rate_limit"', '"type":"assistant"'];
+// The records of rejected requests, and in `replies` the times of all other answers, from a log handed over piece by piece. The pieces are latin1 text: one character
 // per byte, so nothing is lost where a piece cuts a character in two, and the fields read here are ASCII.
 function rejectionReader() {
-  const found = [];
+  const found = [],
+    replies = [];
   let rest = '';
   const lines = (block) => {
     const starts = new Set();
@@ -107,6 +110,7 @@ function rejectionReader() {
           'timestamp',
           'error',
           'quotaLimits',
+          'requestId',
         ]);
       } catch {
         continue; // a line still being written
@@ -119,9 +123,11 @@ function rejectionReader() {
         const known = typeof q.rateLimitType === 'string' && Number.isFinite(q.resetsAt) && q.resetsAt > 0;
         found.push(known ? { at, type: q.rateLimitType, resetsAt: q.resetsAt * 1000 } : { at });
       } else if (r.error === 'rate_limit') found.push({ at });
+      else if (!r.error && r.requestId) replies.push(at); // what Claude Code says by itself has no request
     }
   };
   return {
+    replies,
     push(piece) {
       const block = rest + piece,
         cut = block.lastIndexOf('\n') + 1;
@@ -160,7 +166,7 @@ function readPieces(file, size, each) {
 function rejections(file, chunkSize = 4 << 20) {
   const reader = rejectionReader();
   readPieces(file, chunkSize, (piece) => reader.push(piece));
-  return reader.end();
+  return { records: reader.end(), replies: reader.replies };
 }
 function firstTime(file) {
   let at = null;
@@ -183,7 +189,8 @@ function periodStart(days, now) {
 function checkup({ roots = defaultRoots(), days = 30, now = Date.now(), chunkSize } = {}) {
   const from = periodStart(days, now),
     files = logFiles(roots),
-    records = [];
+    records = [],
+    replies = [];
   let logsFrom = null,
     unreadable = 0;
   for (const file of files) {
@@ -191,14 +198,51 @@ function checkup({ roots = defaultRoots(), days = 30, now = Date.now(), chunkSiz
       const first = firstTime(file);
       if (first !== null && (logsFrom === null || first < logsFrom)) logsFrom = first;
       // A file last written before the period cannot hold a record of it.
-      if (fs.statSync(file).mtimeMs >= from) records.push(...rejections(file, chunkSize));
+      if (fs.statSync(file).mtimeMs < from) continue;
+      const one = rejections(file, chunkSize);
+      records.push(...one.records);
+      for (const at of one.replies) if (at >= from) replies.push(at);
     } catch {
       unreadable++;
     }
   }
-  return summarize({ records, files: files.length, unreadable, logsFrom, days, now });
+  return summarize({ records, replies, files: files.length, unreadable, logsFrom, days, now });
 }
-function summarize({ records, files, unreadable = 0, logsFrom = null, days = 30, now = Date.now() }) {
+// How long a stop held you: until the reset, or until Claude answered again before it (another model, extra usage).
+// Answers within ten minutes of the stop were already on their way when it came, so they do not end it.
+const SOON = 600000;
+function held(stop, replies) {
+  const after = (time) => {
+    let low = 0,
+      high = replies.length;
+    while (low < high) {
+      const middle = (low + high) >> 1;
+      if (replies[middle] < time) low = middle + 1;
+      else high = middle;
+    }
+    return low < replies.length ? replies[low] : null;
+  };
+  const again = after(stop.at + SOON),
+    early = again !== null && again < stop.resetsAt;
+  return {
+    ...stop,
+    heldUntil: Math.max(stop.at, early ? again : stop.resetsAt),
+    early,
+    backAt: early ? again : after(stop.resetsAt),
+  };
+}
+// The time covered by stops, sorted by their beginning; what two limits held at once counts once.
+function heldFor(stops, now) {
+  let total = 0,
+    end = -Infinity;
+  for (const s of stops) {
+    const to = Math.min(s.heldUntil, now);
+    if (to > end) total += to - Math.max(s.at, end);
+    end = Math.max(end, to);
+  }
+  return total;
+}
+function summarize({ records, replies = [], files, unreadable = 0, logsFrom = null, days = 30, now = Date.now() }) {
   const from = periodStart(days, now);
   const windows = new Map(),
     unclear = new Set();
@@ -212,18 +256,20 @@ function summarize({ records, files, unreadable = 0, logsFrom = null, days = 30,
       known = windows.get(key);
     if (!known || r.at < known.at) windows.set(key, r);
   }
-  const stops = [...windows.values()].sort((a, b) => a.at - b.at);
+  const answers = [...replies].sort((a, b) => a - b),
+    stops = [...windows.values()].sort((a, b) => a.at - b.at).map((s) => held(s, answers));
   const types = [...KNOWN.slice(0, 2), ...stops.map((s) => s.type)].filter((t, i, all) => all.indexOf(t) === i);
   const limits = types.map((type) => {
-    const waits = stops.filter((s) => s.type === type && s.resetsAt > s.at).map((s) => s.resetsAt - s.at);
+    const own = stops.filter((s) => s.type === type);
     return {
       type,
-      stops: stops.filter((s) => s.type === type).length,
-      averageWaitMs: waits.length ? Math.round(waits.reduce((a, b) => a + b, 0) / waits.length) : null,
-      longestWaitMs: waits.length ? Math.max(...waits) : null,
+      stops: own.length,
+      heldMs: heldFor(own, now),
+      longestMs: Math.max(0, ...own.map((s) => heldFor([s], now))),
     };
   });
-  return { from, to: now, days, files, unreadable, logsFrom, limits, stops, unclear: unclear.size };
+  const heldMs = heldFor(stops, now);
+  return { from, to: now, days, files, unreadable, logsFrom, heldMs, limits, stops, unclear: unclear.size };
 }
 // The densest 7 days, when they hold at least three quarters of four or more stops and the period is longer.
 function densestWeek(stops, days) {
@@ -251,8 +297,9 @@ const TEXT = {
     },
     title: (r) => `Claude 限额体检 · 近 ${r.days} 天`,
     count: (n) => `拦下 ${n} 次`,
-    wait: (avg, max) => (max ? `被拦时离重置平均还有 ${avg}，最长 ${max}` : `被拦时离重置还有 ${avg}`),
-    span: (d, h, m) => (d ? `${d} 天 ${h} 小时` : h ? `${h} 小时 ${m} 分` : `${m} 分`),
+    total: (time) => `一共挡了你 ${time}`,
+    held: (time, longest) => `挡了 ${time}` + (longest ? `，最长一次 ${longest}` : ''),
+    span: (h, m) => (h ? `${h} 小时` + (m ? ` ${m} 分` : '') : `${m} 分`),
     date: (at) => `${new Date(at).getMonth() + 1} 月 ${new Date(at).getDate()} 日`,
     byDay: '哪几天',
     byHour: '什么时候',
@@ -261,11 +308,14 @@ const TEXT = {
     none: '这段时间的本机日志里，没有被限额拦下的记录。',
     onlyFive: '拦住你的是 5 小时上限，不是每周上限。',
     onlyWeek: '拦住你的是每周上限，不是 5 小时上限。',
-    dense: (n, all, a, b) => `${all} 次里有 ${n} 次集中在 ${a}到 ${b}。`,
+    dense: (n, all, a, b) => (n === all ? `${all} 次都在 ${a}到 ${b}。` : `${all} 次里有 ${n} 次集中在 ${a}到 ${b}。`),
+    prompt: (n, all) => `${all} 次里有 ${n} 次，重置后 10 分钟内你就接着用了。`,
+    early: (n) => `有 ${n} 次没等到重置就又用上了（换了模型或用了额外用量），只算到那时。`,
     unclear: (n) => `另有 ${n} 条限流记录没写明是哪个上限，没有计入。`,
     unreadable: (n) => `有 ${n} 个日志文件读不出来，可能有遗漏。`,
     late: (d) => `本机日志从 ${d}才开始有，更早的不在内。`,
-    source: '数据是 Claude Code 自己写在本机的拒绝记录，不是估算；不读对话，不联网。',
+    counted: '时间从被拦算到重置；重置前又用上的，只算到那时。这段时间里你未必都想用。',
+    source: '数据是 Claude Code 自己写在本机的记录，不是估算；不读对话，不联网。',
     scope: '只含这台电脑上的 Claude Code。它默认约 30 天后清理旧日志，更早的可能已经没了。',
     empty:
       '没有找到 Claude Code 的会话日志（~/.claude/projects）。在用 Claude Code 的电脑上运行，或设置 CLAUDE_CONFIG_DIR。',
@@ -279,8 +329,9 @@ const TEXT = {
     },
     title: (r) => `Claude limit checkup · last ${r.days} days`,
     count: (n) => `stopped you ${n === 1 ? 'once' : n + ' times'}`,
-    wait: (avg, max) => (max ? `reset was ${avg} away on average, ${max} at most` : `reset was ${avg} away`),
-    span: (d, h, m) => (d ? `${d}d ${h}h` : h ? `${h}h ${two(m)}m` : `${m}m`),
+    total: (time) => `Held you up for ${time} in all`,
+    held: (time, longest) => `held you up for ${time}` + (longest ? `, ${longest} at most` : ''),
+    span: (h, m) => (h ? `${h}h` + (m ? ` ${two(m)}m` : '') : `${m}m`),
     date: (at) => new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
     byDay: 'Which days',
     byHour: 'What time',
@@ -289,13 +340,21 @@ const TEXT = {
     none: 'The logs on this computer hold no request stopped by a usage limit in this period.',
     onlyFive: 'It is the 5-hour limit that stops you, not the weekly one.',
     onlyWeek: 'It is the weekly limit that stops you, not the 5-hour one.',
-    dense: (n, all, a, b) => `${n} of the ${all} fell between ${a} and ${b}.`,
+    dense: (n, all, a, b) => `${n === all ? 'All' : n + ' of the'} ${all} fell between ${a} and ${b}.`,
+    prompt: (n, all) =>
+      all === 1
+        ? 'You were back within 10 minutes of the reset.'
+        : `${n} of the ${all} times you were back within 10 minutes of the reset.`,
+    early: (n) =>
+      `${n === 1 ? 'Once' : n + ' times'} you were using Claude again before the reset (another model or extra usage); only the time until then counts.`,
     unclear: (n) =>
       `${n} more rate-limit ${n === 1 ? 'record does' : 'records do'} not name a limit and ${n === 1 ? 'is' : 'are'} not counted.`,
     unreadable: (n) => `${n} log ${n === 1 ? 'file' : 'files'} could not be read, so some stops may be missing.`,
     late: (d) => `The logs on this computer only start on ${d}.`,
+    counted:
+      'Time runs from the stop to the reset, or until you were using Claude again. You may not have wanted all of it.',
     source:
-      'From the rejections Claude Code itself logs here, not an estimate. No conversation is read, nothing is sent.',
+      'From the records Claude Code itself keeps here, not an estimate. No conversation is read, nothing is sent.',
     scope:
       'Claude Code on this computer only. It deletes logs after about 30 days by default, so older stops may be gone.',
     empty:
@@ -307,7 +366,7 @@ const pad = (s, w) => s + ' '.repeat(Math.max(0, w - width(s)));
 
 const spanText = (ms, lang) => {
   const m = Math.round(ms / 60000);
-  return TEXT[lang].span(Math.floor(m / 1440), Math.floor((m % 1440) / 60), m % 60);
+  return TEXT[lang].span(Math.floor(m / 60), m % 60);
 };
 // What the numbers say, and what they leave out.
 function findings(r, lang) {
@@ -319,6 +378,10 @@ function findings(r, lang) {
   else if (five === r.stops.length) notes.push(x.onlyFive);
   else if (!five) notes.push(x.onlyWeek);
   if (dense) notes.push(x.dense(dense.count, r.stops.length, x.date(dense.from), x.date(dense.to)));
+  const prompt = r.stops.filter((s) => !s.early && s.backAt !== null && s.backAt - s.resetsAt <= SOON).length,
+    early = r.stops.filter((s) => s.early).length;
+  if (prompt) notes.push(x.prompt(prompt, r.stops.length));
+  if (early) notes.push(x.early(early));
   if (r.unclear) notes.push(x.unclear(r.unclear));
   if (r.unreadable) notes.push(x.unreadable(r.unreadable));
   if (r.logsFrom !== null && r.logsFrom >= r.from + DAY) notes.push(x.late(x.date(r.logsFrom)));
@@ -332,11 +395,11 @@ function render(r, { lang = 'en', color = false } = {}) {
   if (!r.files) return [...out, '  ' + x.empty, ''].join('\n');
   const name = (type) => x.names[type] || type;
   const span = (ms) => spanText(ms, lang);
+  if (r.stops.length) out.push('  ' + paint(1, x.total(span(r.heldMs))), '');
   const col = Math.max(...r.limits.map((l) => width(name(l.type)))) + 3;
   for (const l of r.limits) {
     out.push('  ' + pad(name(l.type), col) + paint(l.stops ? 33 : 32, x.count(l.stops)));
-    if (l.averageWaitMs !== null)
-      out.push('  ' + ' '.repeat(col) + paint(2, x.wait(span(l.averageWaitMs), l.stops > 1 && span(l.longestWaitMs))));
+    if (l.stops) out.push('  ' + ' '.repeat(col) + paint(2, x.held(span(l.heldMs), l.stops > 1 && span(l.longestMs))));
   }
   const bars = (rows) => {
     const w = Math.max(...rows.map(([label]) => width(label))) + 2;
@@ -356,19 +419,30 @@ function render(r, { lang = 'en', color = false } = {}) {
   }
   const notes = findings(r, lang);
   if (notes.length) out.push('', ...notes.map((n) => '  → ' + n));
-  out.push('', ...[x.source, x.scope, REPO].map((s) => '  ' + paint(2, s)), '');
+  out.push(
+    '',
+    ...[r.stops.length && x.counted, x.source, x.scope, REPO].filter(Boolean).map((s) => '  ' + paint(2, s)),
+    '',
+  );
   return out.join('\n');
 }
 function toJSON(r) {
   const iso = (at) => (at === null ? null : new Date(at).toISOString());
   return {
-    schema: 1,
+    schema: 2,
     from: iso(r.from),
     to: iso(r.to),
     days: r.days,
     logs: { files: r.files, unreadable: r.unreadable, from: iso(r.logsFrom) },
+    heldMs: r.heldMs,
     limits: r.limits,
-    stops: r.stops.map((s) => ({ limit: s.type, at: iso(s.at), resetsAt: iso(s.resetsAt) })),
+    stops: r.stops.map((s) => ({
+      limit: s.type,
+      at: iso(s.at),
+      resetsAt: iso(s.resetsAt),
+      heldUntil: iso(s.heldUntil),
+      backAt: iso(s.backAt),
+    })),
     unclear: r.unclear,
   };
 }
