@@ -46,7 +46,7 @@ Current version: **1.9.0-beta.9** (beta, no developer signature, not notarized).
 - **Every account on one screen.** One card per account: what is left in its tightest window and when that resets, or the balance on pay-as-you-go platforms. Accounts running low come first. Up to 20 accounts, refreshed every 60 seconds by default (Codex at most every 2 minutes; Claude's quota updates while you use it).
 - **A glance without opening a window.** The Windows tray ring shows the tightest account, amber when low and red when used up. The Mac menu bar follows the tool you are using by default: it recognizes Claude and Codex (desktop app or terminal command) and the Command Code desktop app, and otherwise keeps the last one; you can also pin an account or always show the tightest. A left-click on either opens the same small panel. There is also a floating window that can stay on top.
 - **Tokens used by local tools.** It reads the local usage records of the coding tools in the table below, shown apart from account quotas and never added to them. It can estimate costs from prices you enter, and export CSV.
-- **For scripts.** Once turned on under Settings → Advanced, the `tua-status` command prints each account's quota as JSON or text.
+- **For scripts.** Once turned on under Settings → Advanced, a `tua-status` command in the app's data folder prints each account's quota as JSON or text.
 - **Chinese and English interface**, following your system language by default.
 - **Updates.** The installed Windows build can download a new version inside the app and then open its installer, each only when you click; the portable and Mac builds only tell you about a new version.
 
@@ -86,7 +86,7 @@ Verification levels: **Live-tested** = tried read-only with a real account or re
 | Balance | Kimi open platform (China / international) | Official balance API | Sample-tested |
 | Balance | Kimi open platform · organization balance (China / international) | Official Admin API (Admin key with only billing read access) | Sample-tested |
 | Balance | SiliconFlow (China / international) | Official user info API (granted and topped-up parts read from the official example) | Sample-tested |
-| Balance | StepFun (China) | Official account API (available balance; Step Plan quota has no query API) | Sample-tested |
+| Balance | StepFun (China) | Official account API (available balance; Step Plan quota has no public query API) | Sample-tested |
 | Balance | ZenMux | Official management API (USD balance; needs a Management API Key) | Sample-tested |
 | Key limit and spend | OpenRouter | Official key API (this key's limit, budgets, reported spend) | Sample-tested |
 | Tool usage | OpenCode | Read-only SQLite metadata | Sample-tested |
