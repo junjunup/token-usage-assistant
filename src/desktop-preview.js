@@ -1,5 +1,6 @@
 import { version } from '../package.json';
 import { demoAnalytics, demoPrices } from './preview-analytics.js';
+import { previewIsEnglish, previewLanguage, sampleName } from './preview-language.js';
 import { demoTools } from './tools-preview.js';
 import { fixtureBody } from './generated/provider-fixture.js';
 import {
@@ -42,9 +43,7 @@ let state = {
     balanceThresholdCNY: '',
     balanceThresholdUSD: '',
     // T14.4: ?lang=en|zh previews a language (default: follow the browser).
-    language: ['en', 'zh'].includes(new URLSearchParams(location.search).get('lang'))
-      ? new URLSearchParams(location.search).get('lang')
-      : 'system',
+    language: previewLanguage,
     notifications: true,
     floating: false,
     pinned: true,
@@ -53,7 +52,7 @@ let state = {
   },
   data: {
     parts: {
-      identity: { label: '演示账户', scope: 'personal' },
+      identity: { label: previewIsEnglish ? 'Demo account' : '演示账户', scope: 'personal' },
       credits: {
         five: { used: 32, cap: 100, remainingPercent: 68, usedPercent: 32, resetAt: now + 8314000 },
         week: { used: 58, cap: 100, remainingPercent: 42, usedPercent: 58, resetAt: now + 223200000 },
@@ -249,7 +248,7 @@ if (coveragePreview)
     groups: [
       {
         id: 'preview-group',
-        label: 'Command Code · 示例账户',
+        label: sampleName('Command Code'),
         valid: true,
         message: '',
         memberIds: ['commandcode'],
@@ -298,7 +297,7 @@ function coverageDemo(query) {
       '工具费用来自本机单价估算，不作为平台实际账单核对。',
     ],
     platform: {
-      connectionLabel: 'Command Code · 示例',
+      connectionLabel: sampleName('Command Code'),
       memberCount: 1,
       status: 'connected',
       updatedAt: now,
@@ -312,14 +311,14 @@ function coverageDemo(query) {
       sourceReports: [
         {
           id: 'preview-zcode',
-          label: 'Zcode · 示例',
+          label: sampleName('Zcode'),
           status: 'ready',
           missingUsage: 3,
           associationCoverage: { start: now - 5.6 * 3600000, end: now - 120000 },
         },
         {
           id: 'preview-codex',
-          label: 'Codex · 示例',
+          label: sampleName('Codex'),
           status: 'ready',
           missingUsage: 0,
           contract: 'partial',
@@ -328,7 +327,7 @@ function coverageDemo(query) {
         },
         {
           id: 'preview-harness',
-          label: 'Harness · 示例',
+          label: sampleName('Harness'),
           status: 'stale',
           missingUsage: 0,
           partialLine: true,
@@ -347,7 +346,7 @@ state.toolSources =
         {
           id: 'preview-zcode',
           kind: 'zcode',
-          label: 'Zcode · 示例',
+          label: sampleName('Zcode'),
           file: 'D:/Demo/Zcode/db.sqlite',
           enabled: true,
           status: 'ready',
@@ -356,7 +355,7 @@ state.toolSources =
         {
           id: 'preview-harness',
           kind: 'harness',
-          label: 'Harness · 示例',
+          label: sampleName('Harness'),
           file: 'D:/Demo/Harness/usage.jsonl',
           enabled: true,
           status: 'ready',
@@ -369,7 +368,7 @@ state.accounts = state.hasCredential
       id: p.id,
       provider: p.id,
       region: p.regions[0].id,
-      label: p.name + ' · 示例',
+      label: sampleName(p.name),
       status: 'connected',
     }))
   : [];
@@ -402,7 +401,7 @@ if (new URLSearchParams(location.search).get('desktop-preview') === 'showcase') 
   };
   state.accounts = Object.entries(names).map(([id, [zh, en]]) => ({
     ...state.accounts.find((a) => a.id === id),
-    label: state.settings.language === 'en' ? en : zh,
+    label: previewIsEnglish ? en : zh,
   }));
   Object.assign(state.settings, {
     trayPinHint: false,
@@ -594,7 +593,7 @@ state.settings = {
 state.menubar = { hidden: new URLSearchParams(location.search).get('desktop-preview') === 'menubar-hidden' };
 // T20.2: ?menubar-front=claude previews the menu bar following the Claude desktop app in front.
 if (new URLSearchParams(location.search).get('menubar-front') === 'claude')
-  state.menubar = { ...state.menubar, accountLabel: 'Claude · Claude Code · 示例', source: 'Claude 桌面版' };
+  state.menubar = { ...state.menubar, accountLabel: sampleName('Claude · Claude Code'), source: 'Claude 桌面版' };
 if (new URLSearchParams(location.search).get('desktop-preview') === 'update-available')
   state.update = { status: 'available', version: '1.8.0-beta.8', checkedAt: now };
 // T22.3: ?desktop-preview=update-failing previews a check that does not get through.
@@ -623,7 +622,7 @@ if (new URLSearchParams(location.search).get('desktop-preview') === 'contract-st
     {
       id: 'preview-codex',
       kind: 'codex',
-      label: 'Codex · 示例',
+      label: sampleName('Codex'),
       file: '/Users/demo/.codex',
       enabled: true,
       status: 'ready',
@@ -646,7 +645,7 @@ if (new URLSearchParams(location.search).get('desktop-preview') === 'contract-st
     {
       id: 'preview-claude',
       kind: 'claude-code',
-      label: 'Claude Code · 示例',
+      label: sampleName('Claude Code'),
       file: '/Users/demo/Library/Application Support/TokenUsageAssistant/claude-collector/usage.jsonl',
       enabled: true,
       status: 'stale',

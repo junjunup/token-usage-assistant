@@ -1,6 +1,7 @@
 import { aggregateLocal, rangeFor } from './generated/analytics-core.js';
 import { sampleRows, samplePrices } from './generated/analytics-fixture.js';
-export const demoPrices = samplePrices();
+import { SAMPLE_SOURCE } from './preview-language.js';
+export const demoPrices = samplePrices(SAMPLE_SOURCE);
 export function demoAnalytics(query, state) {
   const now = Date.now(),
     billingStart = new Date(new Date(now).getFullYear(), new Date(now).getMonth(), 1).getTime(),
@@ -13,7 +14,7 @@ export function demoAnalytics(query, state) {
       status: query.source === 'local' ? 'missing' : 'unconfigured',
       message: query.source === 'local' ? '未找到本机 Zcode 用量数据库。' : '连接账户后开始统计。',
     };
-  const report = aggregateLocal(sampleRows(now), range, query, query.source === 'local' ? demoPrices : samplePrices());
+  const report = aggregateLocal(sampleRows(now, SAMPLE_SOURCE), range, query, demoPrices);
   const common = {
     status: 'ready',
     updatedAt: now,

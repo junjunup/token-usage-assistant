@@ -5,10 +5,12 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { createHash } = require('node:crypto');
+const { spawnSync } = require('node:child_process');
 const { pathToFileURL } = require('node:url');
 const ROOT = path.join(__dirname, '..'),
   SCRIPT = path.join(ROOT, 'integrations', 'limit-checkup', 'limit-checkup.cjs');
-const { checkup } = require(SCRIPT);
+const { checkup, render } = require(SCRIPT);
 const load = (file) => import(pathToFileURL(file).href);
 
 let built;
@@ -172,7 +174,12 @@ test('T23.6: days without logs are unknown, not free of stops; ticks are painted
 test('T23.6: the sample is the one shown in the README', async () => {
   const { sample } = await site();
   const r = sample(NOW),
+    readme = fs.readFileSync(path.join(path.dirname(SCRIPT), 'README.md'), 'utf8').replace(/\r\n/g, '\n'),
     minutes = (ms) => ms / 60000;
+  for (const lang of ['zh', 'en']) {
+    const text = render(r, { lang }).replace(/^\n+|\s+$/g, '');
+    assert.ok(readme.includes(`\`\`\`\n${text}\n\`\`\``), 'the README shows this output:\n' + text);
+  }
   assert.deepEqual(
     r.limits.map((l) => [l.type, l.stops, minutes(l.heldMs), minutes(l.longestMs)]),
     [
@@ -183,6 +190,28 @@ test('T23.6: the sample is the one shown in the README', async () => {
   // A 5-hour window cannot begin before the one before it was reset.
   const five = r.stops.filter((s) => s.type === 'five_hour');
   for (let i = 1; i < five.length; i++) assert.ok(five[i].resetsAt - 5 * 3600000 >= five[i - 1].resetsAt, String(i));
+});
+
+test('T24.1: the terminal command names one commit and this file’s SHA-256, on the page as in the README', async () => {
+  const { read } = await site();
+  const readme = fs.readFileSync(path.join(path.dirname(SCRIPT), 'README.md'), 'utf8'),
+    sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex'),
+    source = Buffer.from(fs.readFileSync(SCRIPT, 'utf8').replace(/\r\n/g, '\n')),
+    pins = [...readme.matchAll(/token-usage-assistant\/([^/\s]+)\/integrations\/limit-checkup\/limit-checkup\.cjs/g)];
+  assert.equal(pins.length, 4);
+  const commit = pins[0][1];
+  assert.match(commit, /^[0-9a-f]{40}$/);
+  assert.deepEqual([...new Set(pins.map((m) => m[1]))], [commit]);
+  assert.deepEqual(
+    [...readme.matchAll(/`([0-9a-f]{64})`/g)].map((m) => m[1]),
+    [sha256(source), sha256(source)],
+    'after changing the script: commit it, run node scripts/pin-checkup.mjs, commit the README',
+  );
+  // The commit holds this very file (skipped where the checkout has no history, as in CI).
+  const there = spawnSync('git', ['show', `${commit}:integrations/limit-checkup/limit-checkup.cjs`], { cwd: ROOT });
+  if (there.status === 0) assert.equal(sha256(there.stdout), sha256(source));
+  for (const page of ['index.html', 'en/index.html'])
+    assert.ok(read(page).includes(`/${commit}/`) && read(page).includes(`<code>${sha256(source)}</code>`), page);
 });
 
 test('T23.6: the demo may not connect anywhere and takes no keys', async () => {

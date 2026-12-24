@@ -12,7 +12,7 @@
 
 - **Nothing is estimated.** It counts what Claude Code itself wrote on your computer: which request a limit rejected, when that limit resets, and when Claude next answered.
 - **Nothing is uploaded.** The logs are read in your browser, conversations are not looked at, and the page works offline once it is open.
-- **The hours are honest.** Time runs from the stop to the reset. If you were using Claude again before that, it only runs until then.
+- **Nothing is inflated.** Time runs from the stop to the reset, or only until you were using Claude again. The logs cannot tell waiting from sleeping, so sleep is included, and the page says so.
 
 Prefer a terminal, or a Claude Code plugin? See [Limit checkup](integrations/limit-checkup/README.md#english).
 
@@ -63,7 +63,7 @@ Verification levels: **Live-tested** = verified read-only against a real account
 |---|---|---|---|
 | Platform quota | Command Code | Official usage API | Live-tested (real account snapshot on Windows; not reconciled line by line with the website) |
 | Subscription quota | ChatGPT · Codex | Read-only methods of the local official Codex program | Live-tested (Windows, read-only query of a Pro account) |
-| Subscription quota | Claude · Claude Code | Terminal sessions: status line + local OTLP component; Claude desktop app: [quota-sync mod](integrations/claude-desktop-mod/README.md) (official live quota, one-line install) | Live-tested (macOS, quota and usage sync; not reconciled with the website) |
+| Subscription quota | Claude · Claude Code | Terminal sessions: status line (quota) + local OTLP component (usage of sessions started with the launcher); Claude desktop app: [quota-sync mod](integrations/claude-desktop-mod/README.md) (official live quota, one-line install) | Live-tested (macOS, quota and usage sync; the desktop mod was tested in a development session; not reconciled with the website) |
 | Tool usage | Zcode | Read-only SQLite metadata | Live-tested (real database on Windows) |
 | Tool usage | Claude Code session logs | Per-reply usage counts in the session files Claude Code itself writes (no launcher needed; de-duplicated against the launcher source by request id) | Live-tested (macOS, local logs read; not reconciled with the website) |
 
@@ -88,7 +88,7 @@ Verification levels: **Live-tested** = verified read-only against a real account
 | Balance | ZenMux | Official management API (USD balance; needs a Management API Key) | Sample-tested |
 | Key limit and spend | OpenRouter | Official key API (this key's limit, budgets, reported spend) | Sample-tested |
 | Tool usage | OpenCode | Read-only SQLite metadata | Sample-tested |
-| Tool usage | Codex, Claude Code | Usage metadata from local rollout files / OTLP events | Sample-tested |
+| Tool usage | Codex | Usage snapshots in local rollout files | Sample-tested |
 | Tool usage | Gemini CLI | Per-reply usage counts in local session files (structure from the official open-source code) | Sample-tested |
 | Tool usage | Kimi Code CLI | Per-call usage records in local sessions (structure from the official open-source code) | Sample-tested |
 | Tool usage | Qwen Code | Per-reply usage counts in local session files (structure from the official open-source code) | Sample-tested |

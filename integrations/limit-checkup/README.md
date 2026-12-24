@@ -5,7 +5,36 @@
 **过去 30 天，Claude 的限额一共挡了你多久？** 被拦了几次、挡了多少小时、是 5 小时上限还是每周上限、集中在哪几天和什么时候，一次看清。想换更贵的套餐之前，先看看这个。
 
 ```
-@@ZH@@
+  Claude 限额体检 · 近 30 天
+
+  一共挡了你 59 小时 15 分
+
+  5 小时上限   拦下 9 次
+               挡了 23 小时 15 分，最长一次 4 小时 5 分
+  每周上限     拦下 1 次
+               挡了 36 小时
+
+  哪几天
+    12 月 2 日   ■ 1
+    12 月 8 日   ■■ 2
+    12 月 9 日   ■ 1
+    12 月 10 日  ■■■ 3
+    12 月 11 日  ■ 1
+    12 月 12 日  ■■ 2
+
+  什么时候
+    凌晨 0–6 点    ·
+    上午 6–12 点   ■■ 2
+    下午 12–18 点  ■■■■■■ 6
+    晚上 18–24 点  ■■ 2
+
+  → 10 次里有 9 次集中在 12 月 8 日到 12 月 12 日。
+  → 10 次里有 8 次，重置后 10 分钟内你就接着用了。
+
+  时间从被拦算到重置；重置前又用上的，只算到那时。这段时间里你未必都想用。
+  数据是 Claude Code 自己写在本机的记录，不是估算；不读对话，不联网。
+  只含这台电脑上的 Claude Code。它默认约 30 天后清理旧日志，更早的可能已经没了。
+  github.com/junjunup/token-usage-assistant
 ```
 
 <sub>示例数据。</sub>
@@ -19,7 +48,7 @@
 macOS / Linux，在随便哪个文件夹里：
 
 ```bash
-curl -fsSLO https://raw.githubusercontent.com/junjunup/token-usage-assistant/@@COMMIT@@/integrations/limit-checkup/limit-checkup.cjs
+curl -fsSLO https://raw.githubusercontent.com/junjunup/token-usage-assistant/967efb9651be86636e2e5f3e09f3e626603985e1/integrations/limit-checkup/limit-checkup.cjs
 shasum -a 256 limit-checkup.cjs
 node limit-checkup.cjs
 ```
@@ -27,12 +56,12 @@ node limit-checkup.cjs
 Windows（PowerShell）：
 
 ```powershell
-irm https://raw.githubusercontent.com/junjunup/token-usage-assistant/@@COMMIT@@/integrations/limit-checkup/limit-checkup.cjs -OutFile limit-checkup.cjs
+irm https://raw.githubusercontent.com/junjunup/token-usage-assistant/967efb9651be86636e2e5f3e09f3e626603985e1/integrations/limit-checkup/limit-checkup.cjs -OutFile limit-checkup.cjs
 (Get-FileHash limit-checkup.cjs).Hash
 node limit-checkup.cjs
 ```
 
-第二行应该显示 `@@HASH@@`（大小写不论），不一样就别运行。地址里写死了提交号，仓库以后怎么改，你下载到的都是这一份。想先看代码：只有[一个文件](limit-checkup.cjs)，没有依赖。
+第二行应该显示 `2f5b9543bae63f81884090c71738b7b80cac15a98fd8c6a4a641468c3cf471d6`（大小写不论），不一样就别运行。地址里写死了提交号，仓库以后怎么改，你下载到的都是这一份。想先看代码：只有[一个文件](limit-checkup.cjs)，没有依赖。
 
 ## 装成 Claude Code 插件
 
@@ -79,7 +108,36 @@ claude plugin install limit-checkup --marketplace junjunup/token-usage-assistant
 **How long did Claude's usage limits hold you up in the last 30 days?** How many times you were stopped, for how many hours, by the 5-hour or the weekly limit, on which days and at what time. Worth a look before you pay for a bigger plan.
 
 ```
-@@EN@@
+  Claude limit checkup · last 30 days
+
+  Held you up for 59h 15m in all
+
+  5-hour limit   stopped you 9 times
+                 held you up for 23h 15m, 4h 05m at most
+  Weekly limit   stopped you once
+                 held you up for 36h
+
+  Which days
+    Dec 2   ■ 1
+    Dec 8   ■■ 2
+    Dec 9   ■ 1
+    Dec 10  ■■■ 3
+    Dec 11  ■ 1
+    Dec 12  ■■ 2
+
+  What time
+    night 0–6        ·
+    morning 6–12     ■■ 2
+    afternoon 12–18  ■■■■■■ 6
+    evening 18–24    ■■ 2
+
+  → 9 of the 10 fell between Dec 8 and Dec 12.
+  → 8 of the 10 times you were back within 10 minutes of the reset.
+
+  Time runs from the stop to the reset, or until you were using Claude again. You may not have wanted all of it.
+  From the records Claude Code itself keeps here, not an estimate. No conversation is read, nothing is sent.
+  Claude Code on this computer only. It deletes logs after about 30 days by default, so older stops may be gone.
+  github.com/junjunup/token-usage-assistant
 ```
 
 <sub>Sample data.</sub>
@@ -93,7 +151,7 @@ Open <https://junjunup.github.io/token-usage-assistant/en/> and drop the `projec
 macOS / Linux, in any folder:
 
 ```bash
-curl -fsSLO https://raw.githubusercontent.com/junjunup/token-usage-assistant/@@COMMIT@@/integrations/limit-checkup/limit-checkup.cjs
+curl -fsSLO https://raw.githubusercontent.com/junjunup/token-usage-assistant/967efb9651be86636e2e5f3e09f3e626603985e1/integrations/limit-checkup/limit-checkup.cjs
 shasum -a 256 limit-checkup.cjs
 node limit-checkup.cjs
 ```
@@ -101,12 +159,12 @@ node limit-checkup.cjs
 Windows (PowerShell):
 
 ```powershell
-irm https://raw.githubusercontent.com/junjunup/token-usage-assistant/@@COMMIT@@/integrations/limit-checkup/limit-checkup.cjs -OutFile limit-checkup.cjs
+irm https://raw.githubusercontent.com/junjunup/token-usage-assistant/967efb9651be86636e2e5f3e09f3e626603985e1/integrations/limit-checkup/limit-checkup.cjs -OutFile limit-checkup.cjs
 (Get-FileHash limit-checkup.cjs).Hash
 node limit-checkup.cjs
 ```
 
-The second line should print `@@HASH@@` (upper or lower case). If it does not, do not run the file. The address names one commit, so you get this exact file whatever happens in the repository later. Prefer to read it first? It is [one file](limit-checkup.cjs) with no dependencies.
+The second line should print `2f5b9543bae63f81884090c71738b7b80cac15a98fd8c6a4a641468c3cf471d6` (upper or lower case). If it does not, do not run the file. The address names one commit, so you get this exact file whatever happens in the repository later. Prefer to read it first? It is [one file](limit-checkup.cjs) with no dependencies.
 
 ## As a Claude Code plugin
 

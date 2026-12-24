@@ -11,7 +11,7 @@ on:
       - 'src/**'
       - 'scripts/build-site.mjs'
       - 'scripts/prepare-analytics-preview.mjs'
-      - 'integrations/limit-checkup/limit-checkup.cjs'
+      - 'integrations/limit-checkup/**'
       - 'docs/readme/**'
       - '.github/workflows/pages.yml'
 

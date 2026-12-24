@@ -30,7 +30,9 @@ export const WORDS = {
       '不放心的话，打开这个页面后先断网再拖，结果一样。它只看哪些请求被限额拒绝、其他回复是什么时间，不看对话；这个网页的安全设置也禁止脚本连接任何地址。',
     source: '看代码',
     terminal: '也可以在终端里跑',
-    terminalHint: 'macOS / Linux，需要 Node.js 18 以上。',
+    terminalHint: 'macOS / Linux，需要 Node.js 18 以上。第二行应该显示 {hash}，不一样就别运行。',
+    terminalMore: 'Windows 的写法和其他用法',
+    checkupAnchor: '#readme',
     drop: '松手就开始读',
     reading: '读了 {done} / {all} 个文件',
     notLogs: '这个文件夹里没有 Claude Code 的日志。要拖的是 .claude 里面的 projects 文件夹。',
@@ -56,9 +58,9 @@ export const WORDS = {
     cardFoot: '数的是 Claude Code 写在本机的记录，不是估算',
     hour: (h) => `${h} 时`,
     wallLabel: (r) => `近 ${r.days} 天每个小时的格子图，共被拦下 ${r.stops.length} 次。逐次的时间见下面的列表。`,
-    appTitle: '不只 Claude：手上的套餐还剩多少，放在一个窗口里看',
+    appTitle: '想在被拦之前就知道：手上的套餐还剩多少，一个窗口看全',
     appLead:
-      'GLM、Kimi、MiniMax、DeepSeek、Claude、Codex……哪个快用完，Windows 托盘或 Mac 菜单栏的图标会变色。下面就是应用的界面，装的是示例数据，可以随便点。',
+      '上面看的是过去，这个桌面应用看的是现在：Claude、Codex、GLM、Kimi、MiniMax、DeepSeek……哪个快用完，Windows 托盘或 Mac 菜单栏的图标会变色。下面就是它的界面，装的是示例数据，可以随便点。',
     demoOpen: '打开演示',
     demoFull: '在新窗口打开',
     demoAlt: '应用的用量总览：10 个账户按剩余最少排序，Claude 的 5 小时窗口只剩 12%（示例数据）',
@@ -109,7 +111,10 @@ export const WORDS = {
       'To be sure, go offline after opening this page and drop the folder then: it works the same. It only looks at which requests were rejected and when the other answers came, not at conversations, and the page’s security policy forbids its scripts to connect anywhere.',
     source: 'Read the code',
     terminal: 'Or run it in a terminal',
-    terminalHint: 'macOS / Linux, Node.js 18 or later.',
+    terminalHint:
+      'macOS / Linux, Node.js 18 or later. The second line should print {hash}. If it does not, do not run the file.',
+    terminalMore: 'Windows and other ways to run it',
+    checkupAnchor: '#limit-checkup',
     drop: 'Let go to start reading',
     reading: 'Read {done} of {all} files',
     notLogs: 'There are no Claude Code logs in that folder. Drop the projects folder inside .claude.',
@@ -137,9 +142,9 @@ export const WORDS = {
     hour: (h) => `${h}:00`,
     wallLabel: (r) =>
       `Every hour of the last ${r.days} days, with ${r.stops.length} stops. Their times are in the list below.`,
-    appTitle: 'Beyond Claude: what is left on every plan, in one window',
+    appTitle: 'Know before you are stopped: what is left on every plan, in one window',
     appLead:
-      'GLM, Kimi, MiniMax, DeepSeek, Claude, Codex and more. When one runs low, the icon in the Windows tray or Mac menu bar changes color. Below is the app itself with sample data. Click around.',
+      'The page above looks back; this desktop app shows the present: Claude, Codex, GLM, Kimi, MiniMax, DeepSeek and more. When one runs low, the icon in the Windows tray or Mac menu bar changes color. Below is its interface with sample data. Click around.',
     demoOpen: 'Open the demo',
     demoFull: 'Open in a new window',
     demoAlt:
