@@ -559,7 +559,10 @@ footer {
   }
   th,
   td {
-    padding-right: 10px;
+    padding-right: 8px;
+  }
+  td:nth-child(3) {
+    white-space: normal;
   }
   .top,
   main,
