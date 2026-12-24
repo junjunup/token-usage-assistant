@@ -21,7 +21,11 @@ export const WORDS = {
     linux: 'Linux',
     macSteps: ['在访达里按 ⇧⌘G', '粘贴 {path}，按回车', '把里面的 projects 文件夹拖到上面的图上'],
     windowsSteps: ['按 Win + R', '粘贴 {path}，按回车', '把里面的 projects 文件夹拖到上面的图上'],
-    linuxSteps: ['在文件管理器里按 Ctrl + L', '粘贴 {path}，按回车', '把里面的 projects 文件夹拖到上面的图上'],
+    linuxSteps: [
+      '在文件管理器里按 Ctrl + L',
+      '粘贴 {path}，按回车（没有的话试 ~/.config/claude）',
+      '把里面的 projects 文件夹拖到上面的图上',
+    ],
     copy: '复制',
     copied: '已复制',
     choose: '或者直接选文件夹',
@@ -101,7 +105,7 @@ export const WORDS = {
     windowsSteps: ['Press Win + R', 'Paste {path} and press Enter', 'Drag the projects folder onto the wall above'],
     linuxSteps: [
       'In your file manager, press Ctrl + L',
-      'Paste {path} and press Enter',
+      'Paste {path} and press Enter (if it does not exist, try ~/.config/claude)',
       'Drag the projects folder onto the wall above',
     ],
     copy: 'Copy',

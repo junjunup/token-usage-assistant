@@ -84,7 +84,7 @@ claude plugin install limit-checkup --marketplace junjunup/token-usage-assistant
 
 ## 数字怎么来的
 
-**次数。** Claude Code 的请求被限额拒绝时，会在本机会话日志里记一条：哪个上限、什么时候重置。这里只数这些记录，不靠 Token 用量去猜。同一个上限在同一次重置之前，不管重试多少次，都只算一次。没写明是哪个上限的记录不计入，只在报告里另外写条数。
+**次数。** Claude Code 的请求被限额拒绝时，会在本机会话日志里记一条：哪个上限、什么时候重置。这里只数这些记录，不靠 Token 用量去猜。同一个上限在同一次重置之前，不管重试多少次，都只算一次。没写明是哪个上限的记录不计入，只在报告里另外提一句。
 
 **时间。**
 
@@ -188,7 +188,7 @@ For example `node limit-checkup.cjs --days 60 --lang en`.
 
 ## Where the numbers come from
 
-**Stops.** When a usage limit rejects a request, Claude Code writes a record to its session log on your computer: which limit, and when it resets. Only those records are counted; nothing is guessed from token counts. All rejections by the same limit before the same reset count as one stop, however often you retried. Records that do not name a limit are not counted; the report only says how many there are.
+**Stops.** When a usage limit rejects a request, Claude Code writes a record to its session log on your computer: which limit, and when it resets. Only those records are counted; nothing is guessed from token counts. All rejections by the same limit before the same reset count as one stop, however often you retried. Records that do not name a limit are not counted; the report only mentions them.
 
 **Time.**
 

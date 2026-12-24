@@ -65,7 +65,7 @@ Verification levels: **Live-tested** = tried read-only with a real account or re
 |---|---|---|---|
 | Platform quota | Command Code | Official usage API | Live-tested (real account on Windows and macOS; not reconciled line by line with the website) |
 | Subscription quota | ChatGPT · Codex | Read-only methods of the local official Codex program | Live-tested (Windows, read-only query of a Pro account; not tried on macOS) |
-| Subscription quota | Claude · Claude Code | Terminal sessions: status line (quota) + local OTLP component (usage of sessions started with the launcher); Claude desktop app: [quota-sync mod](integrations/claude-desktop-mod/README.md) (one-line install; the numbers come from Claude, not estimated) | Live-tested (macOS, quota and usage sync; the desktop mod was tested in a development session; not reconciled with the website) |
+| Subscription quota | Claude · Claude Code | Terminal sessions: status line (quota) + local OTLP component (usage of sessions started with the launcher); Claude desktop app: [quota-sync mod](integrations/claude-desktop-mod/README.md) (one-line install; the numbers come from Claude, not estimated) | Live-tested (macOS, real account: quota and usage sync in October 2026, the desktop mod in November; the status-line helper was rewritten in November and has not been tried in a real terminal session since; not reconciled with the website) |
 | Tool usage | Zcode | Read-only SQLite metadata | Live-tested (real database on Windows) |
 | Tool usage | Claude Code session logs | Per-reply usage counts in the session files Claude Code itself writes (no launcher needed; with both sources on, a request counts once) | Live-tested (macOS, local logs read; not reconciled with the website) |
 
@@ -107,14 +107,11 @@ Missing a platform you use? [Open an issue](https://github.com/junjunup/token-us
 
 ## Privacy
 
-- Quotas are queried over the network through fixed, **read-only** APIs only; the Kimi Code subscription uses an unofficial one, labelled in the app. Apart from that, the app asks GitHub for a new version at start and every 24 hours (an hour later if that fails), which you can turn off; the provider status check is off by default.
+- Read-only toward your accounts: quotas are queried over the network at fixed addresses only; the Kimi Code subscription uses an unofficial API, labelled in the app.
 - Files and databases of coding tools are opened read-only, and only metadata is taken: usage counts, model, time, session and project. Conversations, prompts, replies and tool content are not parsed, kept or exported.
-- It changes another program's settings in one place only, and only after you confirm: "Connect all sessions" puts its status-line helper into Claude Code's user settings (backed up first, and you can restore it).
-- You enter keys in the app yourself; they are stored encrypted on your computer (with DPAPI on Windows; on macOS the Keychain holds the encryption key).
-- No cloud service and no telemetry. Diagnostics are exported only when you ask, and contain no conversation content or credentials.
-- The optional mod that syncs quotas from the Claude desktop app is installed by you. It hands the quota numbers, the Claude Code version, the session id and the session's folder to the assistant on your own computer (127.0.0.1), nowhere else.
+- You enter keys in the app yourself; they are stored encrypted on your computer. No cloud service, no telemetry.
 
-What is read, where it is stored and which addresses are contacted: **[Privacy](docs/PRIVACY.md#english)**.
+What is read, where it is stored, which addresses are contacted, and the one setting of another program the app changes if you agree: **[Privacy](docs/PRIVACY.md#english)**.
 
 ## Install
 
