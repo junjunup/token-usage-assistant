@@ -3,6 +3,8 @@ import { midnight, periodStart, summarize } from './limit-checkup.js';
 
 const MINUTE = 60000;
 export const isWeekly = (type) => type !== 'five_hour';
+// Painted like the weekly limits, but the page does not know them, so the legend must not call them weekly.
+export const isOther = (type) => !/^(five_hour|seven_day)/.test(type);
 
 // Days of the period, each with its 24 local hours and the stretches in it that a limit was in the way, from the moment
 // it stopped you until it reset, or until Claude answered again before that. `known` is false before the first log:

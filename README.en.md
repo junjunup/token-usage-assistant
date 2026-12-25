@@ -67,7 +67,7 @@ Verification levels: **Live-tested** = tried read-only with a real account or re
 | Subscription quota | ChatGPT · Codex | Read-only methods of the local official Codex program | Live-tested (Windows, read-only query of a Pro account; not tried on macOS) |
 | Subscription quota | Claude · Claude Code | Terminal sessions: status line (quota) + local OTLP component (usage of sessions started with the launcher); Claude desktop app: [quota-sync mod](integrations/claude-desktop-mod/README.md) (one-line install; the numbers come from Claude, not estimated) | Live-tested (macOS, real account: quota and usage sync in October 2026, the desktop mod in November; the status-line helper was rewritten in November and has not been tried in a real terminal session since; not reconciled with the website) |
 | Tool usage | Zcode | Read-only SQLite metadata | Live-tested (real database on Windows) |
-| Tool usage | Claude Code session logs | Per-reply usage counts in the session files Claude Code itself writes (no launcher needed; with both sources on, a request counts once) | Live-tested (macOS, local logs read; not reconciled with the website) |
+| Tool usage | Claude Code session logs | Per-reply usage counts in the session files Claude Code itself writes (no launcher needed; never counted twice with the launcher source: if the two cannot be matched, this source pauses and says so) | Live-tested (macOS, local logs read; not reconciled with the website) |
 
 ### Tested with samples or synthetic data only, not yet with a real account
 

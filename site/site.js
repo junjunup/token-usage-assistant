@@ -1,6 +1,6 @@
 import { TEXT, findings, spanText } from './limit-checkup.js';
 import { WORDS } from './words.js';
-import { days, isWeekly, sample, tick } from './wall.js';
+import { days, isOther, isWeekly, sample, tick } from './wall.js';
 import { fromDrop, fromInput, readLogs } from './read-logs.js';
 import { drawCard } from './card.js';
 
@@ -99,6 +99,7 @@ function show(next, own) {
   drawWall();
   $('readout').textContent = '';
   $('tag').textContent = own ? w.yoursTag : w.sampleTag;
+  $('week').textContent = report.stops.some((s) => isOther(s.type)) ? w.weekOrOther : w.week;
   $('total').textContent = w.total(report.stops.length, report.days, spanText(report.heldMs, lang));
   $('limits').replaceChildren(
     ...report.limits.flatMap((l) => {

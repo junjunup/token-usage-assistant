@@ -136,7 +136,7 @@ test('T23.6: only session logs are opened; the prompt history beside them never 
 });
 
 test('T23.6: days without logs are unknown, not free of stops; ticks are painted only as far as a limit reached', async () => {
-  const { days, tick } = await site();
+  const { days, isOther, tick } = await site();
   const from = at(18, 0),
     report = {
       from,
@@ -168,6 +168,9 @@ test('T23.6: days without logs are unknown, not free of stops; ticks are painted
     [false, true],
     'the weekly limit is painted over the other',
   );
+  // T24.1: a limit the page does not know is not called weekly in the legend.
+  const types = ['five_hour', 'seven_day', 'seven_day_opus', 'some_new_limit'];
+  assert.deepEqual(types.filter(isOther), ['some_new_limit']);
   assert.deepEqual([tick(all[3], 5).hits.length, tick(all[3], 6).hits.length], [1, 0]);
   assert.deepEqual([tick(all[4], 11).base, tick(all[4], 12).base], ['open', 'ahead']);
   assert.ok(days({ ...report, logsFrom: null, stops: [] }).every((d) => !d.known));
