@@ -277,6 +277,9 @@ h2 {
 .result h2 {
   font-size: clamp(1.9rem, 3.6vw, 2.7rem);
 }
+.result h2 span {
+  display: inline-block;
+}
 .result dl {
   margin-top: 26px;
 }

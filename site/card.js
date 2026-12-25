@@ -51,7 +51,7 @@ export function drawCard(canvas, report, lang, { site, isSample }) {
         t = tick(d, h);
       if (t.base === 'open') {
         c.fillStyle = INK.open;
-        c.fillRect(left, y, width, tall);
+        c.fillRect(left, y, width, t.until * tall);
       } else if (t.base === 'unknown') {
         c.strokeStyle = INK.line;
         c.strokeRect(left + 0.5, y + 0.5, width - 1, tall - 1);

@@ -159,7 +159,21 @@ test('T23.6: days without logs are unknown, not free of stops; ticks are painted
     ],
   );
   assert.equal(tick(all[0], 5).base, 'unknown');
-  assert.deepEqual(tick(all[2], 8), { base: 'open', hits: [] });
+  assert.deepEqual(tick(all[2], 8), { base: 'open', until: 1, hits: [] });
+  // T24.1: on the day the logs begin, the hours before that are unknown too; the present hour is painted up to now.
+  assert.deepEqual(
+    [14, 15].map((h) => tick(all[1], h).base),
+    ['unknown', 'open'],
+  );
+  const halfPast = days({ ...report, to: at(22, 11, 30) }).at(-1);
+  assert.deepEqual(
+    [10, 11, 12].map((h) => [tick(halfPast, h).base, Math.round(tick(halfPast, h).until * 100)]),
+    [
+      ['open', 100],
+      ['open', 50],
+      ['ahead', 100],
+    ],
+  );
   const half = tick(all[2], 9).hits;
   assert.equal(half.length, 1);
   assert.ok(Math.abs(half[0].from - 0.5) < 1e-9 && Math.abs(half[0].to - 1) < 1e-9);
@@ -174,6 +188,12 @@ test('T23.6: days without logs are unknown, not free of stops; ticks are painted
   assert.deepEqual([tick(all[3], 5).hits.length, tick(all[3], 6).hits.length], [1, 0]);
   assert.deepEqual([tick(all[4], 11).base, tick(all[4], 12).base], ['open', 'ahead']);
   assert.ok(days({ ...report, logsFrom: null, stops: [] }).every((d) => !d.known));
+  // T24.1: a limit that has not reset yet is painted up to now, like the total, not into the hours still to come.
+  const waiting = { at: at(22, 10), resetsAt: at(23, 2), heldUntil: at(23, 2), type: 'seven_day' },
+    today = days({ ...report, stops: [waiting] }).at(-1),
+    painted = Array.from({ length: 24 }, (_, h) => tick(today, h).hits.reduce((n, p) => n + p.to - p.from, 0));
+  assert.ok(Math.abs(painted.reduce((n, p) => n + p, 0) * 3600000 - (NOW - waiting.at)) < 1);
+  assert.ok(painted.every((p, h) => !p || tick(today, h).base === 'open'));
 });
 
 test('T23.6: the sample is the one shown in the README', async () => {

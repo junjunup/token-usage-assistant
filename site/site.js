@@ -40,7 +40,7 @@ function drawWall() {
     for (let h = 0; h < 24; h++) {
       const t = tick(d, h),
         at = { x: i * WIDE, width: WIDE - 5 };
-      wall.append(svg('rect', { ...at, y: h * TALL, height: TALL - 3, class: t.base }));
+      wall.append(svg('rect', { ...at, y: h * TALL, height: t.until * (TALL - 3), class: t.base }));
       for (const hit of t.hits) {
         const part = svg('rect', {
           ...at,
@@ -73,7 +73,7 @@ function drawWall() {
       return [label];
     }),
   );
-  $('legend-unknown').hidden = columns.every((d) => d.known);
+  $('legend-unknown').hidden = columns.every((d) => tick(d, 0).base !== 'unknown');
 }
 function point(e) {
   const box = $('ticks').getBoundingClientRect(),
@@ -100,7 +100,11 @@ function show(next, own) {
   $('readout').textContent = '';
   $('tag').textContent = own ? w.yoursTag : w.sampleTag;
   $('week').textContent = report.stops.some((s) => isOther(s.type)) ? w.weekOrOther : w.week;
-  $('total').textContent = w.total(report.stops.length, report.days, spanText(report.heldMs, lang));
+  // Each clause stays in one piece, so a narrow heading breaks between them.
+  const clauses = w.total(report.stops.length, report.days, spanText(report.heldMs, lang)).split(/(?<=，)|(?<=,) /);
+  $('total').replaceChildren(
+    ...clauses.flatMap((c, i) => [i && lang !== 'zh' ? ' ' : '', make('span', { textContent: c })]),
+  );
   $('limits').replaceChildren(
     ...report.limits.flatMap((l) => {
       const head = make('dt', {
