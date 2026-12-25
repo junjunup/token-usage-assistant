@@ -1,5 +1,6 @@
 // Reads the dropped folder in this browser tab. Same rules as the command: only .jsonl session logs, and of those only
-// the records of rejected requests, found by the same code (limit-checkup.js is that file, unchanged).
+// the records of rejected requests and the times of the other answers, found by the same code (limit-checkup.js is that
+// file, unchanged). Only where to look differs: the command reads its fixed folders, this reads what was dropped.
 import { HEAD, firstTimeIn, periodStart, rejectionReader, summarize } from './limit-checkup.js';
 
 const PIECE = 4 << 20;
@@ -10,15 +11,16 @@ async function readOne(file, from) {
   const head = await text(file.slice(0, HEAD)),
     first = firstTimeIn(head);
   // A file last written before the period cannot hold a record of it.
-  if (file.lastModified < from) return { first, records: [] };
+  if (file.lastModified < from) return { first, records: [], replies: [] };
   const reader = rejectionReader();
   for (let at = 0; at < file.size; at += PIECE) reader.push(await text(file.slice(at, at + PIECE)));
-  return { first, records: reader.end() };
+  return { first, records: reader.end(), replies: reader.replies };
 }
 
 export async function readLogs(files, { days = 30, now = Date.now(), onProgress = () => {} } = {}) {
   const from = periodStart(days, now),
     records = [],
+    replies = [],
     queue = [...files];
   let logsFrom = null,
     unreadable = 0,
@@ -29,6 +31,7 @@ export async function readLogs(files, { days = 30, now = Date.now(), onProgress 
         const one = await readOne(file, from);
         if (one.first !== null && (logsFrom === null || one.first < logsFrom)) logsFrom = one.first;
         records.push(...one.records);
+        for (const at of one.replies) if (at >= from) replies.push(at);
       } catch {
         unreadable++;
       }
@@ -36,7 +39,7 @@ export async function readLogs(files, { days = 30, now = Date.now(), onProgress 
     }
   };
   await Promise.all(Array.from({ length: 6 }, worker));
-  return summarize({ records, files: files.length, unreadable, logsFrom, days, now });
+  return summarize({ records, replies, files: files.length, unreadable, logsFrom, days, now });
 }
 
 // Of what was chosen, the session logs: everything under projects/ when there is such a folder. Beside it lies

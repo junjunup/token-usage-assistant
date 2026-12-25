@@ -427,9 +427,9 @@ export const EN = {
   全部账户: 'All accounts',
   '/ 全部账户': '',
   '个账户 ·': 'accounts ·',
-  '· 按剩余最少排序，点选查看详情': '· least left first; click for details',
+  '· 快用完的在前，点选查看详情': '· running low first; click for details',
   最紧: 'Tightest',
-  按剩余最少: 'least left first',
+  快用完的在前: 'running low first',
   余额: 'balance',
 
   // Platform dashboards
@@ -476,6 +476,9 @@ export const EN = {
   '上限、预算与花费来自 OpenRouter 官方接口，只针对这把 Key；Token 明细不在此接口中。工具分析是独立来源，与这里不相加。':
     "Limit, budgets and spend come from OpenRouter's official API for this key only; token details are not in it. Tool analytics are a separate source and are not added here.",
   '只有套餐额度，没有 Token 明细与费用': 'Plan quota only, no token details or cost',
+  '此连接只有套餐额度，没有 Token 或账单汇总': 'This connection has plan quota only, no token or billing totals',
+  '浏览器示例数据；额度与本机工具明细分别展示。':
+    'Sample data in the browser; quotas and local tool records are shown separately.',
   '额度来自官方接口；Token 与实际费用不在此接口中。工具分析是独立来源。':
     'Quota comes from the official API; tokens and actual cost are not in it. Tool analytics are a separate source.',
   '/ 已报告花费': '',
@@ -498,7 +501,7 @@ export const EN = {
   已实测: 'Live-tested',
   用真实账户只读验证过: 'Verified read-only with a real account',
   样例验证: 'Sample-tested',
-  只用官方接口样例测试过: 'Tested only with official API samples',
+  '只用接口样例测试过，还没用真实账户试过': 'Tested only with API samples, not yet with a real account',
   实验: 'Experimental',
   实验性支持: 'Experimental support',
 

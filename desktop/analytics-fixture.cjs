@@ -1,5 +1,5 @@
 // Synthetic metadata for browser previews and isolated smoke tests only.
-function sampleRows(now = Date.now()) {
+function sampleRows(now = Date.now(), source = '示例来源') {
   const rows = [],
     models = ['claude-sonnet-4.6', 'gpt-5.4', 'gemini-3.1-pro'],
     projects = ['C:/Demo/token-companion', 'C:/Demo/design-system', 'C:/Demo/notes'];
@@ -18,7 +18,7 @@ function sampleRows(now = Date.now()) {
         session_id: `demo-session-${day}-${i % 5}`,
         started_at: at,
         model_id: models[i % 3],
-        provider_id: '示例来源',
+        provider_id: source,
         directory: projects[i % 3],
         status: i % 37 === 0 ? 'error' : i % 43 === 0 ? 'cancelled' : 'completed',
         input_tokens: input,
@@ -30,10 +30,10 @@ function sampleRows(now = Date.now()) {
     }
   return rows;
 }
-function samplePrices() {
+function samplePrices(source = '示例来源') {
   return Object.fromEntries(
     ['claude-sonnet-4.6', 'gpt-5.4', 'gemini-3.1-pro'].map((name, i) => [
-      JSON.stringify(['示例来源', name]),
+      JSON.stringify([source, name]),
       { input: 3 - i * 0.6, output: 15 - i * 3, read: 0.3 - i * 0.05, write: 3.75 - i * 0.5 },
     ]),
   );

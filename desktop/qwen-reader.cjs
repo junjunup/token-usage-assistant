@@ -1,6 +1,7 @@
 // Qwen Code session files (T12.5, D19): <home>/projects/<project>/chats/<session id>.jsonl (older versions:
 // <home>/tmp/<hash>/chats), written by Qwen Code's chat recording service (QwenLM/qwen-code). Read-only and by
-// structure (D15): only the whitelisted leaves below are decoded, so prompts, replies and tool data never enter memory.
+// structure (D15): only the whitelisted leaves below are decoded; prompts, replies and tool data are skipped, never
+// parsed or kept.
 // - Every line is a ChatRecord (uuid, sessionId, timestamp, type). `assistant` records carry the model reply's
 //   usageMetadata (Gemini API field names) and the model.
 // - /branch copies records verbatim, keeping their uuid: each uuid counts once. Rewinds keep the old records (the

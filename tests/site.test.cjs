@@ -5,10 +5,12 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { createHash } = require('node:crypto');
+const { spawnSync } = require('node:child_process');
 const { pathToFileURL } = require('node:url');
 const ROOT = path.join(__dirname, '..'),
   SCRIPT = path.join(ROOT, 'integrations', 'limit-checkup', 'limit-checkup.cjs');
-const { checkup } = require(SCRIPT);
+const { checkup, render } = require(SCRIPT);
 const load = (file) => import(pathToFileURL(file).href);
 
 let built;
@@ -36,6 +38,7 @@ const rejected = (when, resetsAt, rateLimitType = 'five_hour') =>
   });
 const said = (when, text) =>
   JSON.stringify({ type: 'user', timestamp: new Date(when).toISOString(), message: { content: text } });
+const replied = (when) => JSON.stringify({ ...JSON.parse(said(when, 'x')), type: 'assistant', requestId: 'req_x' });
 
 test('T23.6: both pages are complete, and load nothing from elsewhere', async () => {
   const { read, WORDS } = await site();
@@ -64,9 +67,11 @@ test('T23.6: both pages are complete, and load nothing from elsewhere', async ()
 });
 
 test('T23.6: the page’s scripts hold no code that sends or stores anything', () => {
-  for (const name of fs.readdirSync(path.join(ROOT, 'site')).filter((n) => n.endsWith('.js')))
+  const scripts = fs.readdirSync(path.join(ROOT, 'site')).filter((n) => n.endsWith('.js'));
+  // The page also loads the checkup itself, built from the command's own file.
+  for (const name of [...scripts.map((n) => path.join(ROOT, 'site', n)), SCRIPT])
     assert.doesNotMatch(
-      fs.readFileSync(path.join(ROOT, 'site', name), 'utf8'),
+      fs.readFileSync(name, 'utf8'),
       /\bfetch\b|XMLHttpRequest|WebSocket|EventSource|sendBeacon|RTCPeer|import\(|localStorage|sessionStorage|indexedDB|\.cookie/,
       name,
     );
@@ -80,7 +85,13 @@ test('T23.6: a dropped folder gives the same numbers as the command, records acr
   const old = at(1, 0) - 40 * 86400000,
     long = said(at(5, 9), '字'.repeat(Math.ceil((4 << 20) / 3) - 80)), // ends just short of the first 4 MB
     logs = {
-      'p/a.jsonl': [long, rejected(at(6, 15), at(6, 19)), said(at(7, 9), 'x'), rejected(at(9, 1), at(9, 5, 30))],
+      'p/a.jsonl': [
+        long,
+        rejected(at(6, 15), at(6, 19)),
+        said(at(7, 9), 'x'),
+        rejected(at(9, 1), at(9, 5, 30)),
+        replied(at(9, 3)),
+      ],
       'p/a/sub/b.jsonl': [rejected(at(6, 15, 30), at(6, 19)), rejected(at(12, 20), at(15, 8), 'seven_day')],
       'q/old.jsonl': [said(old, 'x'), rejected(old, old + 3600000)],
     },
@@ -98,6 +109,11 @@ test('T23.6: a dropped folder gives the same numbers as the command, records acr
     command = checkup({ roots: [root], now: NOW });
   assert.deepEqual(JSON.parse(JSON.stringify(page)), JSON.parse(JSON.stringify(command)));
   assert.deepEqual([page.stops.length, page.logsFrom, page.files], [3, old, 3]);
+  assert.deepEqual(
+    page.stops.map((s) => (s.heldUntil - s.at) / 3600000),
+    [4, 2, 60],
+    'the second ended when Claude answered again',
+  );
   assert.deepEqual(seen.at(-1), [3, 3]);
   const broken = {
     size: 9,
@@ -120,7 +136,7 @@ test('T23.6: only session logs are opened; the prompt history beside them never 
 });
 
 test('T23.6: days without logs are unknown, not free of stops; ticks are painted only as far as a limit reached', async () => {
-  const { days, tick } = await site();
+  const { days, isOther, tick } = await site();
   const from = at(18, 0),
     report = {
       from,
@@ -143,7 +159,21 @@ test('T23.6: days without logs are unknown, not free of stops; ticks are painted
     ],
   );
   assert.equal(tick(all[0], 5).base, 'unknown');
-  assert.deepEqual(tick(all[2], 8), { base: 'open', hits: [] });
+  assert.deepEqual(tick(all[2], 8), { base: 'open', until: 1, hits: [] });
+  // T24.1: on the day the logs begin, the hours before that are unknown too; the present hour is painted up to now.
+  assert.deepEqual(
+    [14, 15].map((h) => tick(all[1], h).base),
+    ['unknown', 'open'],
+  );
+  const halfPast = days({ ...report, to: at(22, 11, 30) }).at(-1);
+  assert.deepEqual(
+    [10, 11, 12].map((h) => [tick(halfPast, h).base, Math.round(tick(halfPast, h).until * 100)]),
+    [
+      ['open', 100],
+      ['open', 50],
+      ['ahead', 100],
+    ],
+  );
   const half = tick(all[2], 9).hits;
   assert.equal(half.length, 1);
   assert.ok(Math.abs(half[0].from - 0.5) < 1e-9 && Math.abs(half[0].to - 1) < 1e-9);
@@ -152,25 +182,61 @@ test('T23.6: days without logs are unknown, not free of stops; ticks are painted
     [false, true],
     'the weekly limit is painted over the other',
   );
+  // T24.1: a limit the page does not know is not called weekly in the legend.
+  const types = ['five_hour', 'seven_day', 'seven_day_opus', 'some_new_limit'];
+  assert.deepEqual(types.filter(isOther), ['some_new_limit']);
   assert.deepEqual([tick(all[3], 5).hits.length, tick(all[3], 6).hits.length], [1, 0]);
   assert.deepEqual([tick(all[4], 11).base, tick(all[4], 12).base], ['open', 'ahead']);
   assert.ok(days({ ...report, logsFrom: null, stops: [] }).every((d) => !d.known));
+  // T24.1: a limit that has not reset yet is painted up to now, like the total, not into the hours still to come.
+  const waiting = { at: at(22, 10), resetsAt: at(23, 2), heldUntil: at(23, 2), type: 'seven_day' },
+    today = days({ ...report, stops: [waiting] }).at(-1),
+    painted = Array.from({ length: 24 }, (_, h) => tick(today, h).hits.reduce((n, p) => n + p.to - p.from, 0));
+  assert.ok(Math.abs(painted.reduce((n, p) => n + p, 0) * 3600000 - (NOW - waiting.at)) < 1);
+  assert.ok(painted.every((p, h) => !p || tick(today, h).base === 'open'));
 });
 
 test('T23.6: the sample is the one shown in the README', async () => {
   const { sample } = await site();
   const r = sample(NOW),
+    readme = fs.readFileSync(path.join(path.dirname(SCRIPT), 'README.md'), 'utf8').replace(/\r\n/g, '\n'),
     minutes = (ms) => ms / 60000;
+  for (const lang of ['zh', 'en']) {
+    const text = render(r, { lang }).replace(/^\n+|\s+$/g, '');
+    assert.ok(readme.includes(`\`\`\`\n${text}\n\`\`\``), 'the README shows this output:\n' + text);
+  }
   assert.deepEqual(
-    r.limits.map((l) => [l.type, l.stops, minutes(l.averageWaitMs), minutes(l.longestWaitMs)]),
+    r.limits.map((l) => [l.type, l.stops, minutes(l.heldMs), minutes(l.longestMs)]),
     [
-      ['five_hour', 9, 155, 245],
+      ['five_hour', 9, 1395, 245],
       ['seven_day', 1, 2160, 2160],
     ],
   );
   // A 5-hour window cannot begin before the one before it was reset.
   const five = r.stops.filter((s) => s.type === 'five_hour');
   for (let i = 1; i < five.length; i++) assert.ok(five[i].resetsAt - 5 * 3600000 >= five[i - 1].resetsAt, String(i));
+});
+
+test('T24.1: the terminal command names one commit and this file’s SHA-256, on the page as in the README', async () => {
+  const { read } = await site();
+  const readme = fs.readFileSync(path.join(path.dirname(SCRIPT), 'README.md'), 'utf8'),
+    sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex'),
+    source = Buffer.from(fs.readFileSync(SCRIPT, 'utf8').replace(/\r\n/g, '\n')),
+    pins = [...readme.matchAll(/token-usage-assistant\/([^/\s]+)\/integrations\/limit-checkup\/limit-checkup\.cjs/g)];
+  assert.equal(pins.length, 4);
+  const commit = pins[0][1];
+  assert.match(commit, /^[0-9a-f]{40}$/);
+  assert.deepEqual([...new Set(pins.map((m) => m[1]))], [commit]);
+  assert.deepEqual(
+    [...readme.matchAll(/`([0-9a-f]{64})`/g)].map((m) => m[1]),
+    [sha256(source), sha256(source)],
+    'after changing the script: commit it, run node scripts/pin-checkup.mjs, commit the README',
+  );
+  // The commit holds this very file (skipped where the checkout has no history, as in CI).
+  const there = spawnSync('git', ['show', `${commit}:integrations/limit-checkup/limit-checkup.cjs`], { cwd: ROOT });
+  if (there.status === 0) assert.equal(sha256(there.stdout), sha256(source));
+  for (const page of ['index.html', 'en/index.html'])
+    assert.ok(read(page).includes(`/${commit}/`) && read(page).includes(`<code>${sha256(source)}</code>`), page);
 });
 
 test('T23.6: the demo may not connect anywhere and takes no keys', async () => {

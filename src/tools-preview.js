@@ -1,6 +1,7 @@
 import { rangeFor } from './generated/analytics-core.js';
 import { aggregateTools, normalizeZcodeRecord, normalizeHarnessRecord } from './generated/tool-analytics.js';
 import { sampleRows } from './generated/analytics-fixture.js';
+import { SAMPLE_SOURCE } from './preview-language.js';
 export function demoTools(query, state, prices) {
   const now = Date.now(),
     range = rangeFor(query.range || 'today', now);
@@ -14,7 +15,7 @@ export function demoTools(query, state, prices) {
   const rows = [],
     reports = [];
   for (const source of selected) {
-    const raw = sampleRows(now).filter((_, i) => (source.kind === 'zcode' ? i % 2 === 0 : i % 2 === 1));
+    const raw = sampleRows(now, SAMPLE_SOURCE).filter((_, i) => (source.kind === 'zcode' ? i % 2 === 0 : i % 2 === 1));
     for (const row of raw)
       rows.push(
         source.kind === 'zcode'

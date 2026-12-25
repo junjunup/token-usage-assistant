@@ -1,6 +1,6 @@
 import { TEXT, findings, spanText } from './limit-checkup.js';
 import { WORDS } from './words.js';
-import { days, isWeekly, sample, tick } from './wall.js';
+import { days, isOther, isWeekly, sample, tick } from './wall.js';
 import { fromDrop, fromInput, readLogs } from './read-logs.js';
 import { drawCard } from './card.js';
 
@@ -24,6 +24,7 @@ const svg = (name, attributes) => {
 const time = (at) => new Date(at).toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 const until = (s) =>
   (new Date(s.resetsAt) < new Date(s.at).setHours(24, 0, 0, 0) ? '' : x.date(s.resetsAt) + ' ') + time(s.resetsAt);
+const heldMs = (s) => Math.min(s.heldUntil, report.to) - s.at;
 const limitName = (type) => x.names[type] || type;
 
 // ---- the wall ----
@@ -39,7 +40,7 @@ function drawWall() {
     for (let h = 0; h < 24; h++) {
       const t = tick(d, h),
         at = { x: i * WIDE, width: WIDE - 5 };
-      wall.append(svg('rect', { ...at, y: h * TALL, height: TALL - 3, class: t.base }));
+      wall.append(svg('rect', { ...at, y: h * TALL, height: t.until * (TALL - 3), class: t.base }));
       for (const hit of t.hits) {
         const part = svg('rect', {
           ...at,
@@ -72,7 +73,7 @@ function drawWall() {
       return [label];
     }),
   );
-  $('legend-unknown').hidden = columns.every((d) => d.known);
+  $('legend-unknown').hidden = columns.every((d) => tick(d, 0).base !== 'unknown');
 }
 function point(e) {
   const box = $('ticks').getBoundingClientRect(),
@@ -98,22 +99,26 @@ function show(next, own) {
   drawWall();
   $('readout').textContent = '';
   $('tag').textContent = own ? w.yoursTag : w.sampleTag;
-  $('total').textContent = w.total(report.stops.length, report.days);
+  $('week').textContent = report.stops.some((s) => isOther(s.type)) ? w.weekOrOther : w.week;
+  // Each clause stays in one piece, so a narrow heading breaks between them.
+  const clauses = w.total(report.stops.length, report.days, spanText(report.heldMs, lang)).split(/(?<=，)|(?<=,) /);
+  $('total').replaceChildren(
+    ...clauses.flatMap((c, i) => [i && lang !== 'zh' ? ' ' : '', make('span', { textContent: c })]),
+  );
   $('limits').replaceChildren(
     ...report.limits.flatMap((l) => {
       const head = make('dt', {
         className: l.stops ? (isWeekly(l.type) ? 'week' : 'five') : '',
         textContent: `${limitName(l.type)}${lang === 'zh' ? '' : ' '}${x.count(l.stops)}`,
       });
-      const wait =
-        l.averageWaitMs === null
-          ? ''
-          : x.wait(spanText(l.averageWaitMs, lang), l.stops > 1 && spanText(l.longestWaitMs, lang));
-      return [head, make('dd', { textContent: wait })];
+      const held = l.stops ? x.held(spanText(l.heldMs, lang), l.stops > 1 && spanText(l.longestMs, lang)) : '';
+      return [head, make('dd', { textContent: held })];
     }),
   );
   $('notes').replaceChildren(
-    ...[...findings(report, lang), ...(own ? [x.scope] : [])].map((note) => make('p', { textContent: note })),
+    ...[...findings(report, lang), ...(report.stops.length ? x.counted : []), ...(own ? [x.scope] : [])].map((note) =>
+      make('p', { textContent: note }),
+    ),
   );
   $('actions').hidden = !own;
   $('stops').replaceChildren(
@@ -121,7 +126,9 @@ function show(next, own) {
       make(
         'tr',
         {},
-        ...[x.date(s.at), time(s.at), until(s), limitName(s.type)].map((c) => make('td', { textContent: c })),
+        ...[x.date(s.at), time(s.at), until(s), spanText(heldMs(s), lang), limitName(s.type)].map((c) =>
+          make('td', { textContent: c }),
+        ),
       ),
     ),
   );

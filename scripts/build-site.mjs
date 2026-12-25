@@ -9,8 +9,10 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'),
   SITE = path.join(ROOT, 'site'),
   CHECKUP = path.join(ROOT, 'integrations', 'limit-checkup', 'limit-checkup.cjs');
 export const SITE_URL = 'https://junjunup.github.io/token-usage-assistant/';
-const COMMAND =
-  'curl -fsSL https://raw.githubusercontent.com/junjunup/token-usage-assistant/main/integrations/limit-checkup/limit-checkup.cjs | node -';
+// The terminal command is the one in the checkup's README: one fixed commit, and the SHA-256 to compare.
+const CHECKUP_README = fs.readFileSync(path.join(path.dirname(CHECKUP), 'README.md'), 'utf8'),
+  COMMAND = /```bash\n(curl [\s\S]*?)\n```/.exec(CHECKUP_README.replace(/\r\n/g, '\n'))[1],
+  HASH = /`([0-9a-f]{64})`/.exec(CHECKUP_README)[1];
 const FOLDERS = { mac: '~/.claude', windows: '%USERPROFILE%\\.claude', linux: '~/.claude' };
 const escape = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -59,6 +61,7 @@ export function page(template, words, lang) {
     siteUrl: SITE_URL,
     pageUrl: SITE_URL + (lang === 'zh' ? '' : 'en/'),
     command: COMMAND,
+    terminalHint: escape(w.terminalHint).replace('{hash}', `<code>${HASH}</code>`),
     steps,
     before: w.before.map((s) => `<li>${escape(s)}</li>`).join('\n              '),
   };

@@ -1,7 +1,7 @@
 // Cline session files (T13.2, D20): <data>/sessions/<id>/<id>.messages.json (default data folder ~/.cline/data), the
 // SDK store Cline's VS Code extension and CLI write since its storage move (cline/cline sdk/packages/core,
-// docs/messages-contract-v1.md). Read-only and by structure (D15): only the whitelisted leaves below are decoded, so
-// prompts, replies, thinking and tool data never enter memory as values.
+// docs/messages-contract-v1.md). Read-only and by structure (D15): only the whitelisted leaves below are decoded;
+// prompts, replies, thinking and tool data are skipped, never parsed or kept.
 // - The last assistant message of a turn carries `metrics` (inputTokens, outputTokens, cacheReadTokens,
 //   cacheWriteTokens, cost) and `modelInfo` (id, provider): one row per turn, not per model call.
 // - Whether inputTokens includes cache reads / writes depends on the provider (the SDK keeps what each provider

@@ -29,6 +29,8 @@ const said = (when, text) => ({
   timestamp: new Date(when).toISOString(),
   message: { content: [{ type: 'text', text }] },
 });
+// An answer from Claude: the request it belongs to is what tells it from a message Claude Code writes itself.
+const replied = (when, extra = {}) => ({ ...said(when, 'SECRET'), requestId: 'req_SECRET', ...extra });
 function logs(t, files) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'limit-checkup-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
@@ -65,10 +67,11 @@ test('T23.1: one stop per limit window, however many retries, resumed copies or 
   );
   const H = 3600000;
   assert.deepEqual(r.limits, [
-    { type: 'five_hour', stops: 2, averageWaitMs: 4.25 * H, longestWaitMs: 4.5 * H },
-    { type: 'seven_day', stops: 1, averageWaitMs: 60 * H, longestWaitMs: 60 * H },
-    { type: 'seven_day_opus', stops: 1, averageWaitMs: 60 * H, longestWaitMs: 60 * H },
+    { type: 'five_hour', stops: 2, heldMs: 8.5 * H, longestMs: 4.5 * H },
+    { type: 'seven_day', stops: 1, heldMs: 60 * H, longestMs: 60 * H },
+    { type: 'seven_day_opus', stops: 1, heldMs: 60 * H, longestMs: 60 * H },
   ]);
+  assert.equal(r.heldMs, 68.5 * H, 'hours held by two limits at once count once');
   assert.equal(r.logsFrom, at(1, 9));
 });
 
@@ -104,7 +107,7 @@ test('T23.1: a rate limit that names no window is disclosed, not counted', (t) =
   });
   const r = run(root);
   assert.deepEqual([r.stops.length, r.unclear], [0, 2]);
-  assert.match(render(r, { lang: 'zh' }), /另有 2 条限流记录没写明是哪个上限，没有计入/);
+  assert.match(render(r, { lang: 'zh' }), /另有 2 条限流记录没写明是哪个上限或什么时候重置，没有计入/);
 });
 
 test('T23.1: the period is whole local days; records at a read boundary are found', (t) => {
@@ -126,7 +129,7 @@ test('T23.1: the report states facts and coverage; nothing found is not reported
   assert.match(render(none), /No Claude Code session logs found/);
 
   const quiet = run(logs(t, { 'p/a.jsonl': [said(at(20, 9), 'x')] }));
-  assert.match(render(quiet, { lang: 'zh' }), /没有被限额拦下的记录[\s\S]*本机日志从 12 月 20 日才开始有/);
+  assert.match(render(quiet, { lang: 'zh' }), /没有被限额拦下的记录。\n +→ 日志从 12 月 20 日才开始有/);
 
   const busy = run(
     logs(t, {
@@ -141,23 +144,71 @@ test('T23.1: the report states facts and coverage; nothing found is not reported
     en = render(busy);
   assert.match(
     zh,
-    /5 小时上限 +拦下 5 次\n +被拦时离重置平均还有 2 小时 24 分，最长 4 小时 0 分\n +每周上限 +拦下 0 次/,
+    /一共挡了你 12 小时\n\n +5 小时上限 +拦下 5 次\n +挡了 12 小时，最长一次 4 小时\n +每周上限 +拦下 0 次\n\n/,
   );
   assert.match(zh, /→ 拦住你的是 5 小时上限，不是每周上限。\n +→ 5 次里有 4 次集中在 12 月 6 日到 12 月 9 日。/);
-  assert.match(en, /5-hour limit +stopped you 5 times\n +reset was 2h 24m away on average, 4h 00m at most/);
+  assert.match(
+    en,
+    /Held you up for 12h in all\n\n +5-hour limit +stopped you 5 times\n +held you up for 12h, 4h at most/,
+  );
+  assert.match(
+    zh,
+    /同一个上限在重置前只算拦了一次。\n {2}时间从被拦算到重置，还没重置的算到现在；重置前又用上的，只算到那时（被拦后 10 分钟内的回复不算）；两个上限同时挡着的只算一遍。这段时间里你未必都想用。/,
+  );
   assert.match(en, /4 of the 5 fell between Dec 6 and Dec 9\./);
-  assert.doesNotMatch(zh, /本机日志从/);
+  assert.doesNotMatch(zh, /日志从/);
   assert.doesNotMatch(zh + en, /\x1b/); // eslint-disable-line no-control-regex -- colors only on a terminal
 });
 
 test('T23.1: no conversation, path or id reaches the report or the JSON', (t) => {
-  const r = run(logs(t, { 'p/a.jsonl': [rejected(at(6, 15), at(6, 19))] })),
+  const r = run(logs(t, { 'p/a.jsonl': [rejected(at(6, 15), at(6, 19)), replied(at(6, 19, 5))] })),
     json = toJSON(r);
   assert.doesNotMatch(JSON.stringify(json) + render(r) + render(r, { lang: 'zh' }) + JSON.stringify(r), /SECRET/);
-  assert.deepEqual(Object.keys(json), ['schema', 'from', 'to', 'days', 'logs', 'limits', 'stops', 'unclear']);
+  assert.deepEqual(Object.keys(json), ['schema', 'from', 'to', 'days', 'logs', 'heldMs', 'limits', 'stops', 'unclear']);
+  const iso = (...a) => new Date(at(...a)).toISOString();
   assert.deepEqual(json.stops, [
-    { limit: 'five_hour', at: new Date(at(6, 15)).toISOString(), resetsAt: new Date(at(6, 19)).toISOString() },
+    { limit: 'five_hour', at: iso(6, 15), resetsAt: iso(6, 19), heldUntil: iso(6, 19), backAt: iso(6, 19, 5) },
   ]);
+});
+
+test('T24.1: a stop lasts until the reset, or until Claude answered again before it', (t) => {
+  const M = 60000,
+    one = (...rows) => run(logs(t, { 'p/a.jsonl': [rejected(at(6, 15), at(6, 19)), ...rows] }));
+  const quiet = one(replied(at(6, 14, 59)), replied(at(6, 15, 9)), replied(at(6, 20)));
+  assert.deepEqual(
+    [quiet.heldMs, quiet.stops[0].early],
+    [240 * M, false],
+    'answers already on their way do not end it',
+  );
+  const early = one(replied(at(6, 15, 9)), replied(at(6, 15, 35)), replied(at(6, 18)));
+  assert.deepEqual([early.heldMs, early.stops[0].early, early.stops[0].backAt], [35 * M, true, at(6, 15, 35)]);
+  assert.match(
+    render(early, { lang: 'zh' }),
+    /挡了 35 分\n[\s\S]*有 1 次没等到重置就又用上了（例如换了模型或用了额外用量），只算到那时/,
+  );
+  assert.match(render(early), /Once you were using Claude again before the reset/);
+  // None of these is an answer from Claude.
+  const own = { ...replied(at(6, 16)), requestId: undefined };
+  const silent = one(own, replied(at(6, 16), { error: 'server_error' }), replied(at(6, 16), { type: 'user' }), {
+    type: 'progress',
+    timestamp: new Date(at(6, 16)).toISOString(),
+    data: { message: replied(at(6, 16)) },
+  });
+  assert.deepEqual([silent.heldMs, silent.stops[0].backAt], [240 * M, null]);
+});
+
+test('T24.1: time still to come is not counted; coming back right after the reset is stated as a fact', (t) => {
+  const M = 60000,
+    waiting = run(logs(t, { 'p/a.jsonl': [rejected(at(22, 11), at(22, 15))] }));
+  assert.deepEqual([waiting.heldMs, waiting.stops[0].heldUntil], [60 * M, at(22, 15)]);
+  const r = run(
+    logs(t, {
+      'p/a.jsonl': [6, 7, 8].flatMap((d, i) => [rejected(at(d, 14), at(d, 16)), replied(at(d, 16, [10, 11, 2][i]))]),
+    }),
+  );
+  assert.match(render(r, { lang: 'zh' }), /3 次里有 2 次，重置后 10 分钟内就又用上了/);
+  assert.match(render(r), /2 of the 3 times Claude was in use again within 10 minutes of the reset/);
+  assert.doesNotMatch(render(waiting, { lang: 'zh' }), /10 分钟内就又用上了/);
 });
 
 test('T23.1: options, language and log locations', () => {

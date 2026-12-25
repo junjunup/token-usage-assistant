@@ -1,6 +1,6 @@
 // Gemini CLI session files (T12.3, D19): <home>/tmp/<project hash>/chats/**/session-*.jsonl (and the older
 // session-*.json), written by Gemini CLI's chat recording service. Read-only and by structure (D15): only the
-// whitelisted leaves below are decoded, so prompts, replies, thoughts and tool data never enter memory.
+// whitelisted leaves below are decoded; prompts, replies, thoughts and tool data are skipped, never parsed or kept.
 // - A line is session metadata (sessionId, startTime), a message (id, timestamp, type, model, tokens), a `$set`
 //   metadata update, or a `$rewindTo` / `$patch` edit. Only `gemini` messages carry tokens.
 // - A message written again with the same id is a later revision of that response: the last one counts.

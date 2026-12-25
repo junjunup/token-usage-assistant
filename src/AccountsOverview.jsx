@@ -97,7 +97,7 @@ export function AllAccountsGrid({ overview, disabled, onSelect, onManage }) {
           ALL ACCOUNTS <span className="label-cn">{t('/ 全部账户')}</span>
         </div>
         <span className="aa-summary">
-          {rows.length} {t('个账户 ·')} {attentionText(overview.attention)} {t('· 按剩余最少排序，点选查看详情')}
+          {rows.length} {t('个账户 ·')} {attentionText(overview.attention)} {t('· 快用完的在前，点选查看详情')}
           {onManage && (
             <button className="text-button aa-manage" onClick={onManage}>
               {t('管理账户')}
@@ -146,7 +146,7 @@ export function GlanceWidget({ overview, expanded }) {
         <section className="widget-extra aa-w-list" aria-label={t('全部账户')}>
           <div className="widget-extra-title">
             {t('全部账户')}
-            <span>{t('按剩余最少')}</span>
+            <span>{t('快用完的在前')}</span>
           </div>
           {rest.map((row) => {
             const n = staleNote(row);

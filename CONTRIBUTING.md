@@ -53,6 +53,27 @@ pnpm run format:check   # Prettier（pnpm run format 自动格式化）
 
 ---
 
+### 更多开发说明
+
+- **原生 smoke**：`pnpm exec electron . --smoke-test --test-directory="$(mktemp -d)"`，必须使用新建的隔离目录。
+- **Mac 开发版**：`pnpm run desktop` 使用独立的数据目录 `~/Library/Application Support/TokenUsageAssistant-Dev` 和独立的钥匙串条目，不读写打包版的数据。
+- **Mac 打包**（只能在 arm64 Mac 上）：`scripts/Build-Mac-App.command`，再用 `scripts/Verify-Mac-Native.command` 校验签名、fuses 并跑打包后的 smoke。正式安装包由 CI 的 Release 工作流产出，见 [docs/RELEASING.md](docs/RELEASING.md)。
+- **生成文件**：`src/generated/` 由 `scripts/prepare-analytics-preview.mjs` 生成，要改就改 `desktop/` 下对应的纯模块。
+- **Harness 测试**：需要按[插件说明](integrations/deepseek-harness/README.md)隔离安装官方测试运行时并设置环境变量；没有设置时这几项会跳过，跳过不算通过。
+
+### 文档索引
+
+| 文档 | 内容 |
+|---|---|
+| [docs/INSTALL.md](docs/INSTALL.md) | 安装、升级、核对下载、常见问题（中英文） |
+| [docs/PRIVACY.md](docs/PRIVACY.md) | 隐私说明（中英文） |
+| [AGENTS.md](AGENTS.md) | 长期有效的项目规则（数据语义、隐私、契约、交付、UI、测试） |
+| [IMPROVEMENT_PLAN.md](IMPROVEMENT_PLAN.md) | 当前改进计划、用户决策、执行记录 |
+| [PROJECT_HANDOFF.md](PROJECT_HANDOFF.md) | 当前状态快照 |
+| [CHANGELOG.md](CHANGELOG.md) | 版本历史 |
+| [docs/research/](docs/research/) | 调研：上游工具契约、新平台候选 |
+| [docs/history/](docs/history/) | 归档的旧版文档 |
+
 ## English
 
 Bug reports, platform requests and pull requests are welcome. Please use the issue templates; report security problems privately as described in [SECURITY.md](SECURITY.md). The app's interface is Chinese only for now.
@@ -88,3 +109,24 @@ Platforms marked "Sample-tested" have not been checked against a real account. I
 ### New platforms
 
 Open a "new platform request" issue with a link to the official read-only endpoint first. An implementation needs a fixed official address, contract tests on synthetic samples (no real account data), an honest verification level, and a PRIVACY update.
+
+### More on development
+
+- **Native smoke test**: `pnpm exec electron . --smoke-test --test-directory="$(mktemp -d)"` — always a fresh, isolated directory.
+- **macOS dev build**: `pnpm run desktop` uses its own data directory `~/Library/Application Support/TokenUsageAssistant-Dev` and its own Keychain item, separate from the packaged app.
+- **macOS packaging** (arm64 Mac only): `scripts/Build-Mac-App.command`, then `scripts/Verify-Mac-Native.command` to check signing and fuses and run the packaged smoke test. Release installers are built by the CI Release workflow; see [docs/RELEASING.md](docs/RELEASING.md) (Chinese).
+- **Generated files**: `src/generated/` is produced by `scripts/prepare-analytics-preview.mjs`; edit the matching pure module under `desktop/` instead.
+- **Harness tests** need the official test runtimes installed in isolation as described in the [plugin README](integrations/deepseek-harness/README.md); without them those tests are skipped, and skipped is not passed.
+
+### Documents
+
+| Document | Content |
+|---|---|
+| [docs/INSTALL.md](docs/INSTALL.md#english) | Install, upgrade, checking downloads, FAQ |
+| [docs/PRIVACY.md](docs/PRIVACY.md#english) | Privacy notes |
+| [AGENTS.md](AGENTS.md) | Long-term project rules (Chinese) |
+| [IMPROVEMENT_PLAN.md](IMPROVEMENT_PLAN.md) | Current plan, decisions, execution records (Chinese) |
+| [PROJECT_HANDOFF.md](PROJECT_HANDOFF.md) | Current status snapshot (Chinese) |
+| [CHANGELOG.md](CHANGELOG.md) | Version history (Chinese) |
+| [docs/research/](docs/research/) | Research: upstream tool contracts, platform candidates |
+| [docs/history/](docs/history/) | Archived older documents |

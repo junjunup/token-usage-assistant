@@ -277,6 +277,9 @@ h2 {
 .result h2 {
   font-size: clamp(1.9rem, 3.6vw, 2.7rem);
 }
+.result h2 span {
+  display: inline-block;
+}
 .result dl {
   margin-top: 26px;
 }
@@ -387,6 +390,10 @@ th {
   font-size: 0.9em;
   background: var(--soft);
   padding: 2px 6px;
+}
+.how .small code {
+  font-family: 'Geist Mono', monospace;
+  overflow-wrap: anywhere;
 }
 .how li button {
   padding: 1px 9px;
@@ -550,6 +557,16 @@ footer {
   }
 }
 @media (max-width: 480px) {
+  table {
+    font-size: 13px;
+  }
+  th,
+  td {
+    padding-right: 8px;
+  }
+  td:nth-child(3) {
+    white-space: normal;
+  }
   .top,
   main,
   footer {
@@ -559,5 +576,11 @@ footer {
 @media (prefers-reduced-motion: reduce) {
   .wall svg .hit {
     animation: none;
+  }
+}
+/* On a phone the English headline breaks better on its own. */
+@media (max-width: 600px) {
+  :lang(en) h1 br {
+    display: none;
   }
 }

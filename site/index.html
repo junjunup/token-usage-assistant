@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <!-- No script on this page may connect anywhere: connect-src is 'none'. What you drop here cannot be sent. -->
+    <!-- What you drop is read here; no script sends it. connect-src 'none' also turns off fetch, XHR and WebSocket. -->
     <meta
       http-equiv="Content-Security-Policy"
       content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob:; frame-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'"
@@ -50,7 +50,7 @@
           <ul class="legend">
             <li><i class="open"></i>{{open}}</li>
             <li><i class="five"></i>{{five}}</li>
-            <li><i class="week"></i>{{week}}</li>
+            <li><i class="week"></i><span id="week">{{week}}</span></li>
             <li id="legend-unknown" hidden><i class="unknown"></i>{{unknown}}</li>
           </ul>
           <p class="tag" id="tag">{{sampleTag}}</p>
@@ -75,6 +75,7 @@
                     <th>{{listDay}}</th>
                     <th>{{listTime}}</th>
                     <th>{{listReset}}</th>
+                    <th>{{listHeld}}</th>
                     <th>{{listLimit}}</th>
                   </tr>
                 </thead>
@@ -106,7 +107,13 @@
               <summary>{{terminal}}</summary>
               <pre id="command">{{command}}</pre>
               <button type="button" data-copy="command">{{copy}}</button>
-              <p class="small">{{terminalHint}}</p>
+              <p class="small">
+                {{{terminalHint}}}
+                <a
+                  href="https://github.com/junjunup/token-usage-assistant/tree/main/integrations/limit-checkup{{checkupAnchor}}"
+                  >{{terminalMore}}</a
+                >
+              </p>
             </details>
           </div>
         </div>

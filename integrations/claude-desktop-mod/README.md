@@ -2,7 +2,7 @@
 
 **中文** · [English](#english)
 
-Claude 桌面版的 Code 标签不运行自定义状态栏命令，所以 Token 用量助手以前拿不到桌面版会话的套餐额度。这个模组装在 Claude 里，把 Claude Code 引擎提供给模组的官方实时额度（`$.session.usage()` 的 `rateLimits`：5 小时、每周窗口的已用百分比与重置时间）经本机回环地址交给助手。数值和重置时间都是 Claude 给出的原样，没有估算。
+Claude 桌面版的 Code 标签不运行自定义状态栏命令，所以 Token 用量助手以前拿不到桌面版会话的套餐额度。这个模组装在 Claude 里，把 Claude Code 引擎提供给模组的官方实时额度（`session.measure` 事件里的 `rateLimits`：5 小时、每周窗口的已用百分比与重置时间）经本机回环地址交给助手。数值和重置时间都是 Claude 给出的原样，没有估算。
 
 ## 安装
 
@@ -29,7 +29,7 @@ claude plugin uninstall token-usage-quota-sync
 
 ## English
 
-The Code tab of the Claude desktop app does not run custom status-line commands, so Token Usage Assistant could not see the plan quota of desktop sessions. This mod runs inside Claude and passes the official live quota the Claude Code engine gives mods (`rateLimits` from `$.session.usage()`: the five-hour and weekly windows' percent used and reset time) to the assistant over the loopback address. Values and reset times are Claude's own; nothing is estimated.
+The Code tab of the Claude desktop app does not run custom status-line commands, so Token Usage Assistant could not see the plan quota of desktop sessions. This mod runs inside Claude and passes the official live quota the Claude Code engine gives mods (`rateLimits` in the `session.measure` event: the five-hour and weekly windows' percent used and reset time) to the assistant over the loopback address. Values and reset times are Claude's own; nothing is estimated.
 
 Install, in a terminal (sessions opened afterwards load it):
 

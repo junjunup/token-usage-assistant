@@ -1,7 +1,7 @@
 // Claude Code session logs (T14.1, D21): <home>/projects/<project>/<session id>.jsonl (sub-agents:
 // <session id>/subagents/agent-*.jsonl), written by Claude Code itself for every session however it was started.
-// Read-only and by structure (D15): only the whitelisted leaves below are decoded, so prompts, replies, thinking and
-// tool data never enter memory.
+// Read-only and by structure (D15): only the whitelisted leaves below are decoded; prompts, replies, thinking and
+// tool data are skipped, never parsed or kept.
 // - An `assistant` line carries the API response's `message.usage`. One response is written as several lines (one
 //   per content block) with the same message id and request id: each (message id, request id) counts once, keeping
 //   the line with the largest reported counts.

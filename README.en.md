@@ -2,89 +2,80 @@
 
 [中文](README.md) · **English**
 
-**Claude, Codex, GLM, Kimi, MiniMax, DeepSeek and more: see what is left of every AI coding plan, and when it resets, in one window.** When one runs low, the icon in the Windows tray or Mac menu bar changes color, so there is no need to open each console. Read-only; keys stay on your computer, encrypted; no server, no telemetry, no model calls. Not an official client of any platform.
+**How long did Claude's usage limits hold you up in the last 30 days?** Drop your Claude Code logs folder on a web page and see how many times you were stopped, for how many hours, by the 5-hour or the weekly limit, and at what time of day. Worth a look before you pay for a bigger plan.
+
+<a href="https://junjunup.github.io/token-usage-assistant/en/"><img src="site/og-en.png" alt="30 days by 24 hours: red is the time the 5-hour limit held you up, black the weekly limit (sample data)" width="760"></a>
+
+<sub>Sample data. Red is time held up by the 5-hour limit, black by the weekly limit.</sub>
+
+**[Open the page and see your own](https://junjunup.github.io/token-usage-assistant/en/)**, nothing to install. So far it has been tested on a Mac only, in the engines of Chrome and Safari; not in Firefox, or on Windows or Linux. If it does not work for you, please [say so](https://github.com/junjunup/token-usage-assistant/issues).
+
+- **Not guessed from token counts.** Which request a limit rejected, and when that limit resets, are records Claude Code itself wrote on your computer. Stops on claude.ai or on other machines are not in them.
+- **Nothing is uploaded.** The logs are processed in your browser, conversations are not parsed or kept, and once the page is open you can see your result without a connection.
+- **How stops are counted.** A limit counts as one stop until it resets, however often you retried. Records that do not say which limit it was or when it resets are not counted, only mentioned.
+- **How the time is counted.** From the stop to the reset (to now, if it has not reset yet), or only until Claude was in use again (answers within 10 minutes of the stop do not count, because those requests may have been sent before it). Time covered by two limits at once counts once. The 30 days are calendar days, today included. The logs cannot tell waiting from sleeping, so both are included: this is how long a limit was in the way, not the working hours you lost.
+
+Prefer a terminal, or a Claude Code plugin (its counts become part of that Claude session)? See [Limit checkup](integrations/limit-checkup/README.md#english).
+
+## The desktop app: know before you are stopped
+
+The checkup looks back. To see what is left at any moment, use the desktop app (Windows x64, Macs with Apple silicon).
+
+**What is left of your Claude, Codex, GLM, Kimi and MiniMax coding plans and when they reset, and the balance of pay-as-you-go accounts such as DeepSeek, in one window.** When a plan runs low, it sends a notification; the Windows tray or Mac menu bar shows what is left without opening a window. Read-only toward your accounts; keys are stored on your computer only, encrypted; no cloud service, no telemetry, no model calls. Not an official client of any platform.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme/overview-en-dark.png">
-  <img src="docs/readme/overview-en-light.png" alt="Overview: ten accounts sorted by least left; Claude's 5-hour window has 12% left and is shown in amber; local tool tokens for today and the last 7 days below (sample data)" width="900">
+  <img src="docs/readme/overview-en-light.png" alt="Overview: ten accounts, those running low first; Claude's 5-hour window has 12% left and is shown in amber; local tool tokens for today and the last 7 days below (sample data)" width="900">
 </picture>
 
 <sub>Screenshots use the app's built-in sample data, not a real account.</sub>
 
 **[Download](https://github.com/junjunup/TokenUsageAssistant/releases)**: Windows Setup / Portable, macOS DMG / ZIP, with SHA256 checksums. Installing and first launch: see [Install and upgrade](docs/INSTALL.md#english).
 
-Current version: **1.9.0-beta.9** (beta, not signed or notarized). History: [CHANGELOG.md](CHANGELOG.md) (Chinese).
+Current version: **1.9.0-beta.9** (beta, no developer signature, not notarized). History: [CHANGELOG.md](CHANGELOG.md) (Chinese).
 
-## Take a look first, nothing to install
+**Before you install**
 
-**How many times did Claude's usage limits stop you in the last 30 days?** Worth a look before you upgrade your plan.
+- **Except for Codex and Claude, you enter a key for each account yourself.** Codex is asked through the Codex program you are signed in to on your computer, and Claude Code hands over Claude's quota locally. The app does not read browser cookies, or login tokens and keychain items saved by other apps. That is one more step than tools that pick up your login automatically, and in exchange it leaves those things alone. Quotas of Cursor and GitHub Copilot are not supported.
+- **The installers carry no developer signature.** Your system will say it cannot verify the publisher; check the files against `SHA256SUMS.txt` on the release page, see [Code signing](docs/CODE-SIGNING.md#english).
+- **The Windows version has had no full test on a real machine.** It is built and tested automatically on GitHub's Windows runners; the in-app update has not been tried on a real machine either.
+- **Most platforms have not been tried with a real account yet.** The table below states the verification level of each one; costs are estimates from your prices, not bills.
 
-**[See it on the web page](https://junjunup.github.io/token-usage-assistant/en/)**: drop your logs folder on it. It works on Windows, Mac and Linux with nothing to install, reads the logs in your browser, never uploads them, and works offline. The page also has a live demo of this app.
+## What the app does
 
-<a href="https://junjunup.github.io/token-usage-assistant/en/"><img src="site/og-en.png" alt="30 days by 24 hours: red is the time from hitting the 5-hour limit to its reset, black the same for the weekly limit (sample data)" width="640"></a>
-
-Or run it in a terminal (macOS / Linux, Node.js 18+):
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/junjunup/token-usage-assistant/main/integrations/limit-checkup/limit-checkup.cjs | node -
-```
-
-```
-  Claude limit checkup · last 30 days
-
-  5-hour limit   stopped you 9 times
-                 reset was 2h 35m away on average, 4h 05m at most
-  Weekly limit   stopped you once
-                 reset was 1d 12h away
-
-  Which days
-    Dec 2   ■ 1
-    Dec 8   ■■ 2
-    Dec 9   ■ 1
-    Dec 10  ■■■ 3
-    Dec 11  ■ 1
-    Dec 12  ■■ 2
-
-  What time
-    night 0–6        ·
-    morning 6–12     ■■ 2
-    afternoon 12–18  ■■■■■■ 6
-    evening 18–24    ■■ 2
-
-  → 9 of the 10 fell between Dec 8 and Dec 12.
-```
-
-<sub>Sample data.</sub>
-
-It counts the rejections Claude Code itself logs on your computer, so nothing is estimated. It reads no conversation, sends nothing and writes no files. For the Windows command, the Claude Code plugin and how stops are counted, see [Limit checkup](integrations/limit-checkup/README.md#english).
-
-## What it does
-
-- **Every account on one screen**: the overview starts with one card per account, sorted by least remaining: what is left in each 5-hour / weekly / monthly window and when it resets, plus the balance of pay-as-you-go platforms (with optional reminder amounts, set separately for CNY and USD). Up to 20 accounts, each refreshed and alerted on its own; optionally the official service status of Anthropic, OpenAI, Moonshot and MiniMax. Right below: how many tokens your local tools used today and over the last 7 days, kept apart from account data and never added to it; tools found at their default location but not added yet are listed too.
-- **A glance without opening a window**: the Windows tray ring shows what the tightest account has left, turning amber when low and red when used up; hover to list each account's tightest value, left-click for the panel. macOS has a menu bar icon with the same panel; both have an always-on-top floating window and light and dark themes.
-- **Local tool usage**: tokens, requests, models and projects for Codex, Claude Code, Gemini CLI, Kimi Code CLI, Qwen Code, Cline, Kilo Code, Goose, Crush, Zcode, OpenCode and DeepSeek Harness; optional cost estimates from prices you enter (USD and CNY kept apart); records can be exported as CSV, and an optional `tua-status` command prints every account's quota as JSON or text.
-- **Interface language**: Chinese and English (every page, system notifications, the tray and menus, and dialogs; a few raw messages from platforms or tools may still be Chinese). It follows your system language; you can switch it in Settings.
-- **Easy updates**: the installed Windows build updates from "Check for updates" with two clicks (download and install, then restart and install) and never downloads or installs by itself; the portable and Mac builds only tell you about a new version.
-- **Honest numbers**: missing data shows "—", never 0; platform quotas and local usage are never added together; no comparison when coverage is incomplete.
+- **Every account on one screen.** One card per account: what is left in its tightest window and when that resets, or the balance on pay-as-you-go platforms. Accounts running low come first. Up to 20 accounts, refreshed every 60 seconds by default (Codex at most every 2 minutes; Claude's quota updates while you use it).
+- **A glance without opening a window.** The Windows tray ring shows the tightest account, amber when low and red when used up. The Mac menu bar follows the tool you are using by default: it recognizes Claude and Codex (desktop app or terminal command) and the Command Code desktop app, and otherwise keeps the last one; you can also pin an account or always show the tightest. A left-click on either opens the same small panel. There is also a floating window that can stay on top.
+- **Tokens used by local tools.** It reads the local usage records of the coding tools in the table below, shown apart from account quotas and never added to them. It can estimate costs from prices you enter, and export CSV.
+- **For scripts.** Once turned on under Settings → Advanced, the app creates a command that prints each account's quota as JSON or text, and Settings shows where it is.
+- **Chinese and English interface**, following your system language by default.
+- **Updates.** The installed Windows build can download a new version inside the app and then open its installer, each only when you click; the portable and Mac builds only tell you about a new version.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme/panel-en-dark.png">
   <img src="docs/readme/panel-en-light.png" alt="Tray / menu bar panel: the current account's quota windows, a pace warning and what other accounts have left (sample data)" width="320">
 </picture>
 
-## Before you start
-
-- **You enter a key for each account yourself.** The app does not read browser cookies, or login tokens and keychain items saved by other apps. That is one more step than tools that pick up your login automatically, and in exchange it never touches those things. It also means account quotas that can only be read with cookies or another app's token (for example Cursor and GitHub Copilot) are not supported.
-- **The installers are not code-signed.** Your system may say it cannot verify the publisher; check the files against `SHA256SUMS.txt` on the release page, see [Code signing](docs/CODE-SIGNING.md#english).
-- **Most platforms have not been reconciled against a real account yet.** The table below states the verification level of each one; costs are estimates from your prices, not bills.
-
 ## Supported platforms and tools
 
-Verification levels: **Live-tested** = verified read-only against a real account; **Sample-tested** = tested only with official API samples or synthetic data, not reconciled against a real account. The app shows the same label next to each platform. Compared a platform with your own account? Please send a [platform verification report](https://github.com/junjunup/token-usage-assistant/issues/new?template=verification.yml): just whether it matches and what differs, no keys or account details.
+Verification levels: **Live-tested** = tried read-only with a real account or real data; **Sample-tested** = tested only with API samples or synthetic data, not yet tried with a real account. You also see this label when you add an account in the app. Compared a platform with your own account? Please send a [platform verification report](https://github.com/junjunup/token-usage-assistant/issues/new?template=verification.yml): just whether it matches and what differs, no keys or account details.
+
+### Tried with a real account or real data
 
 | Kind | Name | How it reads | Verification |
 |---|---|---|---|
-| Platform quota | Command Code | Official usage API | Live-tested (real account snapshot on Windows; not reconciled line by line with the website) |
+| Platform quota | Command Code | Official usage API | Live-tested (real account on Windows and macOS; not reconciled line by line with the website) |
+| Subscription quota | ChatGPT · Codex | Read-only methods of the local official Codex program | Live-tested (Windows, read-only query of a Pro account; not tried on macOS) |
+| Subscription quota | Claude · Claude Code | Terminal sessions: status line (quota) + local OTLP component (usage of sessions started with the launcher); Claude desktop app: [quota-sync mod](integrations/claude-desktop-mod/README.md) (one-line install; the numbers come from Claude, not estimated) | Live-tested (macOS, real account: quota and usage sync in October 2026, the desktop mod in November; the status-line helper was rewritten in November and has not been tried in a real terminal session since; not reconciled with the website) |
+| Tool usage | Zcode | Read-only SQLite metadata | Live-tested (real database on Windows) |
+| Tool usage | Claude Code session logs | Per-reply usage counts in the session files Claude Code itself writes (no launcher needed; never counted twice with the launcher source: if the two cannot be matched, this source pauses and says so) | Live-tested (macOS, local logs read; not reconciled with the website) |
+
+### Tested with samples or synthetic data only, not yet with a real account
+
+<details>
+<summary>Show all</summary>
+
+| Kind | Name | How it reads | Verification |
+|---|---|---|---|
 | Platform quota | GLM Coding Plan (China / international) | Official quota API | Sample-tested |
 | Platform quota | MiniMax Token Plan (China / international) | Official quota API | Sample-tested |
 | Platform quota | Volcengine personal Agent Plan (Beijing) | Official AFP quota API | Sample-tested |
@@ -95,15 +86,11 @@ Verification levels: **Live-tested** = verified read-only against a real account
 | Balance | Kimi open platform (China / international) | Official balance API | Sample-tested |
 | Balance | Kimi open platform · organization balance (China / international) | Official Admin API (Admin key with only billing read access) | Sample-tested |
 | Balance | SiliconFlow (China / international) | Official user info API (granted and topped-up parts read from the official example) | Sample-tested |
-| Balance | StepFun (China) | Official account API (available balance; Step Plan quota has no query API) | Sample-tested |
+| Balance | StepFun (China) | Official account API (available balance; Step Plan quota has no public query API) | Sample-tested |
 | Balance | ZenMux | Official management API (USD balance; needs a Management API Key) | Sample-tested |
 | Key limit and spend | OpenRouter | Official key API (this key's limit, budgets, reported spend) | Sample-tested |
-| Subscription quota | ChatGPT · Codex | Read-only methods of the local official Codex program | Live-tested (Windows, read-only query of a Pro account) |
-| Subscription quota | Claude · Claude Code | Terminal sessions: status line + local OTLP component; Claude desktop app: [quota-sync mod](integrations/claude-desktop-mod/README.md) (official live quota, one-line install) | Live-tested (macOS, quota and usage sync; not reconciled with the website) |
-| Tool usage | Zcode | Read-only SQLite metadata | Live-tested (real database on Windows) |
 | Tool usage | OpenCode | Read-only SQLite metadata | Sample-tested |
-| Tool usage | Codex, Claude Code | Usage metadata from local rollout files / OTLP events | Sample-tested |
-| Tool usage | Claude Code session logs | Per-reply usage counts in the session files Claude Code itself writes (no launcher needed; de-duplicated against the launcher source by request id) | Live-tested (macOS, local logs read; not reconciled with the website) |
+| Tool usage | Codex | Usage snapshots in local rollout files | Sample-tested |
 | Tool usage | Gemini CLI | Per-reply usage counts in local session files (structure from the official open-source code) | Sample-tested |
 | Tool usage | Kimi Code CLI | Per-call usage records in local sessions (structure from the official open-source code) | Sample-tested |
 | Tool usage | Qwen Code | Per-reply usage counts in local session files (structure from the official open-source code) | Sample-tested |
@@ -112,75 +99,37 @@ Verification levels: **Live-tested** = verified read-only against a real account
 | Tool usage | Goose, Crush | Each session's accumulated usage in the local database (session totals, not requests) | Sample-tested |
 | Tool usage | DeepSeek Harness | Optional local plugin export | Sample-tested (plus contract tests on the official runtime) |
 
-Tool updates keep working: the app trusts the data structure, not the version number, so a new version is counted as usual while its core usage fields are unchanged, and a change in fields is flagged on the source card. A weekly job also checks new upstream versions for compatibility (Codex, Harness).
+</details>
+
+When a coding tool is updated, the app looks at the data structure, not the version number: as long as the core usage fields are unchanged it counts as usual, and if they change it says so on the source card. A weekly job in this repository also checks whether new versions of Codex and Harness are still compatible.
 
 Missing a platform you use? [Open an issue](https://github.com/junjunup/token-usage-assistant/issues/new/choose).
 
 ## Privacy
 
-- Only fixed **read-only** APIs are called (the Kimi Code subscription quota uses an unofficial API, labelled in the app; the optional provider status pages are off by default). Conversation text, prompts, replies, tool content and credentials are never read or exported; third-party databases are opened read-only.
-- You enter credentials in the app yourself; they are encrypted with the system's facilities (Windows DPAPI, macOS Keychain).
-- No server and no telemetry. Diagnostics are exported only when you ask, contain no content or credentials, and are previewed before saving.
+- Read-only toward your accounts: quotas are queried over the network at fixed addresses only; the Kimi Code subscription uses an unofficial API, labelled in the app.
+- Logs and databases of coding tools are opened read-only, and only metadata is taken: usage counts, model, time, session and project. Conversations, prompts, replies and tool content are not parsed, kept or exported.
+- You enter keys in the app yourself; they are stored encrypted on your computer. No cloud service, no telemetry.
 
-What is read, where it is stored and which addresses are contacted: **[Privacy](docs/PRIVACY.md#english)**.
+What is read, where it is stored, which addresses are contacted, and the one setting of another program the app changes if you agree: **[Privacy](docs/PRIVACY.md#english)**.
 
 ## Install
 
 Full steps, upgrades, checking downloads and FAQ: **[Install and upgrade](docs/INSTALL.md#english)**.
 
-- **Windows (x64)**: `TokenUsageAssistant-Setup-<version>.exe` or `TokenUsageAssistant-Portable-<version>.exe`; no Node.js needed. The program is unsigned (see [Code signing](docs/CODE-SIGNING.md#english)); if you see "Windows protected your PC", click **More info → Run anyway**.
-- **macOS (Apple Silicon, macOS 13+)**: drag "Token 用量助手" from the DMG into Applications. On first launch the dialog has no Open button: close it, then click **Open Anyway** in **System Settings → Privacy & Security**. Once per version; an upgrade may ask for Keychain access once.
+- **Windows (x64)**: `TokenUsageAssistant-Setup-<version>.exe` or `TokenUsageAssistant-Portable-<version>.exe`; no Node.js needed. The program has no developer signature (see [Code signing](docs/CODE-SIGNING.md#english)); if you see "Windows protected your PC", click **More info → Run anyway**.
+- **macOS (Apple silicon, macOS 13 or later)**: drag "Token 用量助手" from the DMG into Applications. On first launch the dialog has no Open button: close it, then click **Open Anyway** in **System Settings → Privacy & Security**. Once per version; an upgrade may ask for Keychain access once.
 
-## Using it
-
-1. On first launch a guide helps you connect your first account; add more under Accounts & settings. Enter credentials only in the app, never in a chat.
-2. Connect local coding tools under Tool sources; when a tool is in its default location the app points it out and you confirm before it is added.
-3. Filter by time, model, project and session under Usage analysis; model prices can be set in USD or CNY.
-4. Closing the main window keeps the app in the menu bar / tray; it refreshes every 60 seconds by default.
+On first launch a guide helps you connect your first account; add more accounts and local tools in Settings.
 
 ## How numbers are counted
 
-- Missing values show "—", not 0; `resetAt=0` shows "not started" with no made-up countdown.
-- Platform quotas and tool usage are never added together. Tool records belong to no account unless you confirm an association rule.
-- USD and CNY are kept apart and never converted; a drop in balance is not treated as spending; local costs are estimates from your prices, not bills.
-- Tools count **reported usage**: failed or cancelled requests count if they reported usage; cache and reasoning sub-counts are not double-counted in totals.
-- With incomplete coverage there is no comparison and no error rate.
+- Missing data shows "—", not 0; when a refresh fails, the last value stays and is marked as such; a window that has not started gets no made-up countdown.
+- Platform quotas and local tool usage are never added together, and tool usage is never assigned to an account on its own.
+- CNY and USD are kept apart and never converted. Costs are estimates from prices you enter, not bills.
+- What a tool reports is what counts: a failed or cancelled request counts if it reported usage.
 
-Full rules (Chinese): [AGENTS.md](AGENTS.md).
-
-## Development
-
-Node 24.x, pnpm 11.19.0, Electron 44.9.3 (locked in `pnpm-lock.yaml`).
-
-```bash
-pnpm install
-pnpm run dev               # browser preview (sample data)
-pnpm run test:desktop      # desktop and analytics tests (baseline: 550 pass / 0 fail / 7 skipped locally; 556 / 0 / 1 on macOS CI with Harness runtimes)
-pnpm run lint              # ESLint
-pnpm run typecheck         # strict type check of the pure domain modules (required in CI)
-pnpm run format:check      # Prettier (pnpm run format to fix)
-pnpm run build             # build dist/client (required after UI changes)
-```
-
-- **Native smoke test**: `pnpm exec electron . --smoke-test --test-directory="$(mktemp -d)"` — always a fresh, isolated directory.
-- **macOS dev build**: `pnpm run desktop` uses its own data directory `~/Library/Application Support/TokenUsageAssistant-Dev` and its own Keychain item, separate from the packaged app.
-- **macOS packaging** (arm64 Mac only): `scripts/Build-Mac-App.command`, then `scripts/Verify-Mac-Native.command` to check signing and fuses and run the packaged smoke test. Release installers are built by the CI Release workflow; see [docs/RELEASING.md](docs/RELEASING.md) (Chinese).
-- **Generated files**: `src/generated/` is produced by `scripts/prepare-analytics-preview.mjs`; edit the matching pure module under `desktop/` instead.
-- **Harness tests** need the official test runtimes installed in isolation as described in the [plugin README](integrations/deepseek-harness/README.md); without them those tests are skipped, and skipped is not passed.
-- Contributing: [CONTRIBUTING.md](CONTRIBUTING.md#english).
-
-## Documents
-
-| Document | Content |
-|---|---|
-| [docs/INSTALL.md](docs/INSTALL.md#english) | Install, upgrade, checking downloads, FAQ |
-| [docs/PRIVACY.md](docs/PRIVACY.md#english) | Privacy notes |
-| [AGENTS.md](AGENTS.md) | Long-term project rules (Chinese) |
-| [IMPROVEMENT_PLAN.md](IMPROVEMENT_PLAN.md) | Current plan, decisions, execution records (Chinese) |
-| [PROJECT_HANDOFF.md](PROJECT_HANDOFF.md) | Current status snapshot (Chinese) |
-| [CHANGELOG.md](CHANGELOG.md) | Version history (Chinese) |
-| [docs/research/](docs/research/) | Research: upstream tool contracts, platform candidates |
-| [docs/history/](docs/history/) | Archived older documents |
+More: [Install and upgrade](docs/INSTALL.md#english) · [Privacy notes](docs/PRIVACY.md#english) · [Change log](CHANGELOG.md) (Chinese) · [Contributing](CONTRIBUTING.md) (setup, project rules, plans and research)
 
 ## License and notices
 
