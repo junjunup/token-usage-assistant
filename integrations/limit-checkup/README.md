@@ -32,9 +32,9 @@
   → 10 次里有 8 次，重置后 10 分钟内就又用上了。
 
   同一个上限在重置前只算拦了一次。
-  时间从被拦算到重置；重置前又用上的，只算到那时（被拦后 10 分钟内的回复不算）。这段时间里你未必都想用。
-  次数和时刻来自 Claude Code 自己写在本机的记录。不解析对话，不联网。
-  只含这台电脑上的 Claude Code。它默认约 30 天后清理旧日志，更早的可能已经没了。
+  时间从被拦算到重置，还没重置的算到现在；重置前又用上的，只算到那时（被拦后 10 分钟内的回复不算）。这段时间里你未必都想用。
+  次数和时刻来自 Claude Code 自己写的记录。不解析对话，不联网。
+  只含这些日志记下的 Claude Code，不含 claude.ai 网页和别的电脑。Claude Code 默认约 30 天后清理旧日志，更早的可能已经没了。
   github.com/junjunup/token-usage-assistant
 ```
 
@@ -84,15 +84,15 @@ claude plugin install limit-checkup --marketplace junjunup/token-usage-assistant
 
 ## 数字怎么来的
 
-**次数。** Claude Code 的请求被限额拒绝时，会在本机会话日志里记一条：哪个上限、什么时候重置。这里只数这些记录，不靠 Token 用量去猜。同一个上限在同一次重置之前，不管重试多少次，都只算一次。没写明是哪个上限的记录不计入，只在报告里另外提一句。
+**次数。** Claude Code 的请求被限额拒绝时，会在本机会话日志里记一条：哪个上限、什么时候重置。这里只数这些记录，不靠 Token 用量去猜。同一个上限在同一次重置之前，不管重试多少次，都只算一次。没写明是哪个上限或什么时候重置的记录不计入，只在报告里另外提一句。
 
 **时间。**
 
-- 从被拦的那一刻算到重置。两个上限同时挡着的时间只算一遍。
+- 从被拦的那一刻算到重置，还没重置的算到现在。两个上限同时挡着的时间只算一遍。
 - 重置前你又用上了（换了模型，或用了额外用量），只算到那时。怎么知道的：日志里又有了 Claude 的回复。被拦后 10 分钟内的回复不算，那可能是被拦之前就发出去的。
 - 你在睡觉、在开会，日志里看不出来，所以也算在里面。它说的是限额挡着的时间，不是你损失的工时。
 
-**范围。** 只含这台电脑上的 Claude Code，不含网页版和别的电脑；换过账户的话，几个账户会算在一起。Claude Code 默认约 30 天后清理旧日志，早期版本也不写这种记录，所以更早的可能偏少。
+**范围。** 只含日志所在的那台电脑上的 Claude Code，不含 claude.ai 网页和别的电脑；换过账户的话，几个账户会算在一起。30 天是日历上的 30 天，含今天。Claude Code 默认约 30 天后清理旧日志，早期版本也不写这种记录，所以更早的可能偏少。
 
 ## 隐私
 
@@ -136,9 +136,9 @@ claude plugin install limit-checkup --marketplace junjunup/token-usage-assistant
   → 8 of the 10 times Claude was in use again within 10 minutes of the reset.
 
   A limit counts as one stop until it resets.
-  Time runs from the stop to the reset, or until Claude was in use again (answers within 10 minutes of the stop do not count). You may not have wanted all of it.
-  Stops and times come from the records Claude Code itself keeps here. Conversations are not parsed, nothing is sent.
-  Claude Code on this computer only. It deletes logs after about 30 days by default, so older stops may be gone.
+  Time runs from the stop to the reset (to now if it has not reset yet), or until Claude was in use again (answers within 10 minutes of the stop do not count). You may not have wanted all of it.
+  Stops and times come from the records Claude Code itself writes. Conversations are not parsed, nothing is sent.
+  Only the Claude Code sessions in these logs, not claude.ai or other machines. Claude Code deletes logs after about 30 days by default, so older stops may be gone.
   github.com/junjunup/token-usage-assistant
 ```
 
@@ -188,15 +188,15 @@ For example `node limit-checkup.cjs --days 60 --lang en`.
 
 ## Where the numbers come from
 
-**Stops.** When a usage limit rejects a request, Claude Code writes a record to its session log on your computer: which limit, and when it resets. Only those records are counted; nothing is guessed from token counts. All rejections by the same limit before the same reset count as one stop, however often you retried. Records that do not name a limit are not counted; the report only mentions them.
+**Stops.** When a usage limit rejects a request, Claude Code writes a record to its session log on your computer: which limit, and when it resets. Only those records are counted; nothing is guessed from token counts. All rejections by the same limit before the same reset count as one stop, however often you retried. Records that do not say which limit it was or when it resets are not counted; the report only mentions them.
 
 **Time.**
 
-- It runs from the stop to the reset. Time covered by two limits at once counts once.
+- It runs from the stop to the reset, or to now if the limit has not reset yet. Time covered by two limits at once counts once.
 - If you were using Claude again before the reset (another model, or extra usage), it runs only until then. The log shows it: Claude answered again. Answers within 10 minutes of the stop do not count, because those requests may have been sent before it.
 - The log cannot tell whether you were asleep or in a meeting, so that time is included. This is how long a limit was in the way, not the working hours you lost.
 
-**Coverage.** Claude Code on this computer only, not claude.ai or other machines; if you switched accounts, they are counted together. Claude Code deletes old logs after about 30 days by default, and early versions did not write these records, so older counts may be too low.
+**Coverage.** Claude Code on the computer the logs come from, not claude.ai or other machines; if you switched accounts, they are counted together. The 30 days are calendar days, today included. Claude Code deletes old logs after about 30 days by default, and early versions did not write these records, so older counts may be too low.
 
 ## Privacy
 

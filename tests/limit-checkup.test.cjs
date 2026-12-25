@@ -107,7 +107,7 @@ test('T23.1: a rate limit that names no window is disclosed, not counted', (t) =
   });
   const r = run(root);
   assert.deepEqual([r.stops.length, r.unclear], [0, 2]);
-  assert.match(render(r, { lang: 'zh' }), /另有 2 条限流记录没写明是哪个上限，没有计入/);
+  assert.match(render(r, { lang: 'zh' }), /另有 2 条限流记录没写明是哪个上限或什么时候重置，没有计入/);
 });
 
 test('T23.1: the period is whole local days; records at a read boundary are found', (t) => {
@@ -129,7 +129,7 @@ test('T23.1: the report states facts and coverage; nothing found is not reported
   assert.match(render(none), /No Claude Code session logs found/);
 
   const quiet = run(logs(t, { 'p/a.jsonl': [said(at(20, 9), 'x')] }));
-  assert.match(render(quiet, { lang: 'zh' }), /没有被限额拦下的记录[\s\S]*本机日志从 12 月 20 日才开始有/);
+  assert.match(render(quiet, { lang: 'zh' }), /没有被限额拦下的记录[\s\S]*\n *日志从 12 月 20 日才开始有/);
 
   const busy = run(
     logs(t, {
@@ -156,7 +156,7 @@ test('T23.1: the report states facts and coverage; nothing found is not reported
     /同一个上限在重置前只算拦了一次。\n {2}时间从被拦算到重置；重置前又用上的，只算到那时（被拦后 10 分钟内的回复不算）。这段时间里你未必都想用。/,
   );
   assert.match(en, /4 of the 5 fell between Dec 6 and Dec 9\./);
-  assert.doesNotMatch(zh, /本机日志从/);
+  assert.doesNotMatch(zh, /日志从/);
   assert.doesNotMatch(zh + en, /\x1b/); // eslint-disable-line no-control-regex -- colors only on a terminal
 });
 

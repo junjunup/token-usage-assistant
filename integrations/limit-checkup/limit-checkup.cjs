@@ -308,21 +308,22 @@ const TEXT = {
     byHour: '什么时候',
     hours: ['凌晨 0–6 点', '上午 6–12 点', '下午 12–18 点', '晚上 18–24 点'],
     earlier: (n) => `更早还有 ${n} 天`,
-    none: '这段时间的本机日志里，没有被限额拦下的记录。',
+    none: '这段时间的日志里，没有被限额拦下的记录。',
     onlyFive: '拦住你的是 5 小时上限，不是每周上限。',
     onlyWeek: '拦住你的是每周上限，不是 5 小时上限。',
     dense: (n, all, a, b) => (n === all ? `${all} 次都在 ${a}到 ${b}。` : `${all} 次里有 ${n} 次集中在 ${a}到 ${b}。`),
     prompt: (n, all) => `${all} 次里有 ${n} 次，重置后 10 分钟内就又用上了。`,
     early: (n) => `有 ${n} 次没等到重置就又用上了（例如换了模型或用了额外用量），只算到那时。`,
-    unclear: (n) => `另有 ${n} 条限流记录没写明是哪个上限，没有计入。`,
+    unclear: (n) => `另有 ${n} 条限流记录没写明是哪个上限或什么时候重置，没有计入。`,
     unreadable: (n) => `有 ${n} 个日志文件读不出来，可能有遗漏。`,
-    late: (d) => `本机日志从 ${d}才开始有，更早的不在内。`,
+    late: (d) => `日志从 ${d}才开始有，更早的不在内。`,
     counted: [
       '同一个上限在重置前只算拦了一次。',
-      '时间从被拦算到重置；重置前又用上的，只算到那时（被拦后 10 分钟内的回复不算）。这段时间里你未必都想用。',
+      '时间从被拦算到重置，还没重置的算到现在；重置前又用上的，只算到那时（被拦后 10 分钟内的回复不算）。这段时间里你未必都想用。',
     ],
-    source: '次数和时刻来自 Claude Code 自己写在本机的记录。不解析对话，不联网。',
-    scope: '只含这台电脑上的 Claude Code。它默认约 30 天后清理旧日志，更早的可能已经没了。',
+    source: '次数和时刻来自 Claude Code 自己写的记录。不解析对话，不联网。',
+    scope:
+      '只含这些日志记下的 Claude Code，不含 claude.ai 网页和别的电脑。Claude Code 默认约 30 天后清理旧日志，更早的可能已经没了。',
     empty:
       '没有找到 Claude Code 的会话日志（~/.claude/projects）。在用 Claude Code 的电脑上运行，或设置 CLAUDE_CONFIG_DIR。',
   },
@@ -343,7 +344,7 @@ const TEXT = {
     byHour: 'What time',
     hours: ['night 0–6', 'morning 6–12', 'afternoon 12–18', 'evening 18–24'],
     earlier: (n) => `${n} earlier ${n === 1 ? 'day' : 'days'} not shown`,
-    none: 'The logs on this computer hold no request stopped by a usage limit in this period.',
+    none: 'These logs hold no request stopped by a usage limit in this period.',
     onlyFive: 'It is the 5-hour limit that stops you, not the weekly one.',
     onlyWeek: 'It is the weekly limit that stops you, not the 5-hour one.',
     dense: (n, all, a, b) => `${n === all ? 'All' : n + ' of the'} ${all} fell between ${a} and ${b}.`,
@@ -354,17 +355,17 @@ const TEXT = {
     early: (n) =>
       `${n === 1 ? 'Once' : n + ' times'} you were using Claude again before the reset (for example another model or extra usage); only the time until then counts.`,
     unclear: (n) =>
-      `${n} more rate-limit ${n === 1 ? 'record does' : 'records do'} not name a limit and ${n === 1 ? 'is' : 'are'} not counted.`,
+      `${n} more rate-limit ${n === 1 ? 'record does' : 'records do'} not say which limit it was or when it resets, and ${n === 1 ? 'is' : 'are'} not counted.`,
     unreadable: (n) => `${n} log ${n === 1 ? 'file' : 'files'} could not be read, so some stops may be missing.`,
-    late: (d) => `The logs on this computer only start on ${d}.`,
+    late: (d) => `These logs only start on ${d}.`,
     counted: [
       'A limit counts as one stop until it resets.',
-      'Time runs from the stop to the reset, or until Claude was in use again (answers within 10 minutes of the stop do not count). You may not have wanted all of it.',
+      'Time runs from the stop to the reset (to now if it has not reset yet), or until Claude was in use again (answers within 10 minutes of the stop do not count). You may not have wanted all of it.',
     ],
     source:
-      'Stops and times come from the records Claude Code itself keeps here. Conversations are not parsed, nothing is sent.',
+      'Stops and times come from the records Claude Code itself writes. Conversations are not parsed, nothing is sent.',
     scope:
-      'Claude Code on this computer only. It deletes logs after about 30 days by default, so older stops may be gone.',
+      'Only the Claude Code sessions in these logs, not claude.ai or other machines. Claude Code deletes logs after about 30 days by default, so older stops may be gone.',
     empty:
       'No Claude Code session logs found (~/.claude/projects). Run this where you use Claude Code, or set CLAUDE_CONFIG_DIR.',
   },

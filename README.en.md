@@ -10,9 +10,9 @@
 
 **[Open the page and see your own](https://junjunup.github.io/token-usage-assistant/en/)**, nothing to install. So far it has been tested on a Mac only, in the engines of Chrome and Safari; not in Firefox, or on Windows or Linux. If it does not work for you, please [say so](https://github.com/junjunup/token-usage-assistant/issues).
 
-- **Not guessed from token counts.** Which request a limit rejected, and when that limit resets, are records Claude Code itself wrote on your computer. So it sees Claude Code on this computer only, not claude.ai or other machines.
+- **Not guessed from token counts.** Which request a limit rejected, and when that limit resets, are records Claude Code itself wrote on your computer. Stops on claude.ai or on other machines are not in them.
 - **Nothing is uploaded.** The logs are processed in your browser, conversations are not parsed or kept, and once the page is open you can see your result without a connection.
-- **How stops are counted.** A limit counts as one stop until it resets, however often you retried. Records that do not name a limit are not counted, only mentioned.
+- **How stops are counted.** A limit counts as one stop until it resets, however often you retried. Records that do not say which limit it was or when it resets are not counted, only mentioned.
 - **How the time is counted.** From the stop to the reset (to now, if it has not reset yet), or only until Claude was in use again (answers within 10 minutes of the stop do not count, because those requests may have been sent before it). The logs cannot tell waiting from sleeping, so both are included: this is how long a limit was in the way, not the working hours you lost.
 
 Prefer a terminal, or a Claude Code plugin (its counts become part of that Claude session)? See [Limit checkup](integrations/limit-checkup/README.md#english).
@@ -46,7 +46,7 @@ Current version: **1.9.0-beta.9** (beta, no developer signature, not notarized).
 - **Every account on one screen.** One card per account: what is left in its tightest window and when that resets, or the balance on pay-as-you-go platforms. Accounts running low come first. Up to 20 accounts, refreshed every 60 seconds by default (Codex at most every 2 minutes; Claude's quota updates while you use it).
 - **A glance without opening a window.** The Windows tray ring shows the tightest account, amber when low and red when used up. The Mac menu bar follows the tool you are using by default: it recognizes Claude and Codex (desktop app or terminal command) and the Command Code desktop app, and otherwise keeps the last one; you can also pin an account or always show the tightest. A left-click on either opens the same small panel. There is also a floating window that can stay on top.
 - **Tokens used by local tools.** It reads the local usage records of the coding tools in the table below, shown apart from account quotas and never added to them. It can estimate costs from prices you enter, and export CSV.
-- **For scripts.** Once turned on under Settings → Advanced, a `tua-status` command in the app's data folder prints each account's quota as JSON or text.
+- **For scripts.** Once turned on under Settings → Advanced, a `tua-status` command (`tua-status.cmd` on Windows) in the app's data folder prints each account's quota as JSON or text.
 - **Chinese and English interface**, following your system language by default.
 - **Updates.** The installed Windows build can download a new version inside the app and then open its installer, each only when you click; the portable and Mac builds only tell you about a new version.
 

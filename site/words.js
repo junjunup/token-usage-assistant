@@ -61,7 +61,7 @@ export const WORDS = {
       n ? `${days} 天里，Claude 的限额挡了我 ${time}` : `${days} 天里，Claude 的限额一次都没拦我`,
     cardCount: (n) => `拦下 ${n} 次`,
     cardSample: '示例数据',
-    cardFoot: '数据来自 Claude Code 写在本机的记录',
+    cardFoot: '数据来自 Claude Code 自己写的记录',
     hour: (h) => `${h} 时`,
     wallLabel: (r) => `近 ${r.days} 天每个小时的格子图，共被拦下 ${r.stops.length} 次。逐次的时间见下面的列表。`,
     appTitle: '想在被拦之前就知道：手上的套餐还剩多少，一个窗口看全',
@@ -146,7 +146,7 @@ export const WORDS = {
       n ? `Claude’s limits held me up for ${time} in ${days} days` : `Claude’s limits never stopped me in ${days} days`,
     cardCount: (n) => `stopped me ${n === 1 ? 'once' : n + ' times'}`,
     cardSample: 'Sample data',
-    cardFoot: 'From the records Claude Code keeps on this computer',
+    cardFoot: 'From the records Claude Code itself writes',
     hour: (h) => `${h}:00`,
     wallLabel: (r) =>
       `Every hour of the last ${r.days} days, with ${r.stops.length} stops. Their times are in the list below.`,
