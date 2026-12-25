@@ -10,10 +10,10 @@
 
 **[Open the page and see your own](https://junjunup.github.io/token-usage-assistant/en/)**, nothing to install. So far it has been tested on a Mac only, in the engines of Chrome and Safari; not in Firefox, or on Windows or Linux. If it does not work for you, please [say so](https://github.com/junjunup/token-usage-assistant/issues).
 
-- **Not guessed from token counts.** Which request a limit rejected, and when that limit resets, are records Claude Code itself wrote on your computer.
+- **Not guessed from token counts.** Which request a limit rejected, and when that limit resets, are records Claude Code itself wrote on your computer. So it sees Claude Code on this computer only, not claude.ai or other machines.
 - **Nothing is uploaded.** The logs are processed in your browser, conversations are not parsed or kept, and once the page is open you can see your result without a connection.
 - **How stops are counted.** A limit counts as one stop until it resets, however often you retried. Records that do not name a limit are not counted, only mentioned.
-- **How the time is counted.** From the stop to the reset, or only until Claude was in use again (answers within 10 minutes of the stop do not count, because those requests may have been sent before it). The logs cannot tell waiting from sleeping, so both are included: this is how long a limit was in the way, not the working hours you lost.
+- **How the time is counted.** From the stop to the reset (to now, if it has not reset yet), or only until Claude was in use again (answers within 10 minutes of the stop do not count, because those requests may have been sent before it). The logs cannot tell waiting from sleeping, so both are included: this is how long a limit was in the way, not the working hours you lost.
 
 Prefer a terminal, or a Claude Code plugin (its counts become part of that Claude session)? See [Limit checkup](integrations/limit-checkup/README.md#english).
 
@@ -108,7 +108,7 @@ Missing a platform you use? [Open an issue](https://github.com/junjunup/token-us
 ## Privacy
 
 - Read-only toward your accounts: quotas are queried over the network at fixed addresses only; the Kimi Code subscription uses an unofficial API, labelled in the app.
-- Files and databases of coding tools are opened read-only, and only metadata is taken: usage counts, model, time, session and project. Conversations, prompts, replies and tool content are not parsed, kept or exported.
+- Logs and databases of coding tools are opened read-only, and only metadata is taken: usage counts, model, time, session and project. Conversations, prompts, replies and tool content are not parsed, kept or exported.
 - You enter keys in the app yourself; they are stored encrypted on your computer. No cloud service, no telemetry.
 
 What is read, where it is stored, which addresses are contacted, and the one setting of another program the app changes if you agree: **[Privacy](docs/PRIVACY.md#english)**.
@@ -124,7 +124,7 @@ On first launch a guide helps you connect your first account; add more accounts 
 
 ## How numbers are counted
 
-- What cannot be read shows "—", not 0; a window that has not started gets no made-up countdown.
+- Missing data shows "—", not 0; when a refresh fails, the last value stays and is marked as such; a window that has not started gets no made-up countdown.
 - Platform quotas and local tool usage are never added together, and tool usage is never assigned to an account on its own.
 - CNY and USD are kept apart and never converted. Costs are estimates from prices you enter, not bills.
 - What a tool reports is what counts: a failed or cancelled request counts if it reported usage.

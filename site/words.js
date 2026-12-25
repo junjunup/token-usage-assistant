@@ -33,7 +33,7 @@ export const WORDS = {
     chooseHint:
       '有的浏览器会把这一步叫作「上传」，其实只是允许这个网页读它。目前只在 Mac 上实测过 Chrome 和 Safari 的内核，Firefox 和别的系统还没测。',
     trust:
-      "不放心的话，打开这个页面后先断网再拖，结果一样。它只挑出哪些请求被限额拒绝、其他回复是什么时间、日志从哪天开始；对话不解析、不保存。脚本里没有往外发数据的代码（仓库的测试会查），网页的安全策略也设成了 connect-src 'none'。",
+      "不放心的话，打开这个页面后先断网再拖，结果一样。它只挑出哪些请求被哪个限额拒绝、那个限额什么时候重置、其他回复是什么时间、日志从哪天开始；对话不解析、不保存。脚本里没有往外发数据的代码，网页的安全策略也设成了 connect-src 'none'。",
     source: '看代码',
     terminal: '也可以在终端里跑',
     terminalHint: 'macOS / Linux，需要 Node.js 18 以上。第二行应该显示 {hash}，不一样就别运行。',
@@ -116,7 +116,7 @@ export const WORDS = {
     chooseHint:
       'Some browsers call this step an upload. It only lets this page read the folder. So far tested on a Mac only, in the engines of Chrome and Safari; not in Firefox or on other systems.',
     trust:
-      "To be sure, go offline after opening this page and drop the folder then: it works the same. It only picks out which requests were rejected, when the other answers came, and when the logs begin. Conversations are not parsed or kept. The scripts have no code that sends data (tests in the repository check this), and the page’s security policy is connect-src 'none'.",
+      "To be sure, go offline after opening this page and drop the folder then: it works the same. It only picks out which requests were rejected, by which limit and when that limit resets, when the other answers came, and when the logs begin. Conversations are not parsed or kept. The scripts have no code that sends data, and the page’s security policy is connect-src 'none'.",
     source: 'Read the code',
     terminal: 'Or run it in a terminal',
     terminalHint:
