@@ -89,7 +89,7 @@ export const WORDS = {
       'Drop your Claude Code logs folder and see how many times a usage limit stopped you in the last 30 days, and for how many hours. Read in your browser, never uploaded.',
     otherLang: '中文',
     app: 'Token Usage Assistant',
-    headline: 'How long did Claude’s<br />limits hold you up?',
+    headline: 'How long did Claude’s <br />limits hold you up?',
     lead: 'Drop your Claude Code logs folder below to see how often you were stopped in the last 30 days, today included, and for how many hours. It is read on this page and never uploaded.',
     sampleTag: 'This is sample data',
     yoursTag: 'This is your data',

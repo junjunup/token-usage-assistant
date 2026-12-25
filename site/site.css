@@ -578,3 +578,9 @@ footer {
     animation: none;
   }
 }
+/* On a phone the English headline breaks better on its own. */
+@media (max-width: 600px) {
+  :lang(en) h1 br {
+    display: none;
+  }
+}
