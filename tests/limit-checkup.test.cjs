@@ -153,7 +153,7 @@ test('T23.1: the report states facts and coverage; nothing found is not reported
   );
   assert.match(
     zh,
-    /同一个上限在重置前只算拦了一次。\n {2}时间从被拦算到重置，还没重置的算到现在；重置前又用上的，只算到那时（被拦后 10 分钟内的回复不算）。这段时间里你未必都想用。/,
+    /同一个上限在重置前只算拦了一次。\n {2}时间从被拦算到重置，还没重置的算到现在；重置前又用上的，只算到那时（被拦后 10 分钟内的回复不算）；两个上限同时挡着的只算一遍。这段时间里你未必都想用。/,
   );
   assert.match(en, /4 of the 5 fell between Dec 6 and Dec 9\./);
   assert.doesNotMatch(zh, /日志从/);

@@ -32,7 +32,7 @@
   → 10 次里有 8 次，重置后 10 分钟内就又用上了。
 
   同一个上限在重置前只算拦了一次。
-  时间从被拦算到重置，还没重置的算到现在；重置前又用上的，只算到那时（被拦后 10 分钟内的回复不算）。这段时间里你未必都想用。
+  时间从被拦算到重置，还没重置的算到现在；重置前又用上的，只算到那时（被拦后 10 分钟内的回复不算）；两个上限同时挡着的只算一遍。这段时间里你未必都想用。
   次数和时刻来自 Claude Code 自己写的记录。不解析对话，不联网。
   只含这些日志记下的 Claude Code，不含 claude.ai 网页和别的电脑。Claude Code 默认约 30 天后清理旧日志，更早的可能已经没了。
   github.com/junjunup/token-usage-assistant
@@ -136,7 +136,7 @@ claude plugin install limit-checkup --marketplace junjunup/token-usage-assistant
   → 8 of the 10 times Claude was in use again within 10 minutes of the reset.
 
   A limit counts as one stop until it resets.
-  Time runs from the stop to the reset (to now if it has not reset yet), or until Claude was in use again (answers within 10 minutes of the stop do not count). You may not have wanted all of it.
+  Time runs from the stop to the reset (to now if it has not reset yet), or until Claude was in use again (answers within 10 minutes of the stop do not count). Time covered by two limits at once counts once. You may not have wanted all of it.
   Stops and times come from the records Claude Code itself writes. Conversations are not parsed, nothing is sent.
   Only the Claude Code sessions in these logs, not claude.ai or other machines. Claude Code deletes logs after about 30 days by default, so older stops may be gone.
   github.com/junjunup/token-usage-assistant

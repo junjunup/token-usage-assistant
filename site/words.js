@@ -3,11 +3,11 @@ export const WORDS = {
   zh: {
     title: 'Claude 的限额，挡了你多久？',
     description:
-      '把 Claude Code 的日志文件夹拖进来，看过去 30 天被限额拦了几次、一共挡了你多少小时。在你的浏览器里读，不上传。',
+      '把 Claude Code 的日志文件夹拖进来，看近 30 天被限额拦了几次、一共挡了你多少小时。在你的浏览器里读，不上传。',
     otherLang: 'English',
     app: 'Token 用量助手',
     headline: 'Claude 的限额，<br />挡了你多久？',
-    lead: '把 Claude Code 的日志文件夹拖到下面，看过去 30 天被拦了几次、一共挡了你多少小时。只在这个网页里读，不上传。',
+    lead: '把 Claude Code 的日志文件夹拖到下面，看近 30 天（含今天）被拦了几次、一共挡了你多少小时。只在这个网页里读，不上传。',
     sampleTag: '现在是示例数据',
     yoursTag: '这是你的数据',
     open: '没被挡',
@@ -90,7 +90,7 @@ export const WORDS = {
     otherLang: '中文',
     app: 'Token Usage Assistant',
     headline: 'How long did Claude’s<br />limits hold you up?',
-    lead: 'Drop your Claude Code logs folder below to see how often you were stopped in the last 30 days, and for how many hours. It is read on this page and never uploaded.',
+    lead: 'Drop your Claude Code logs folder below to see how often you were stopped in the last 30 days, today included, and for how many hours. It is read on this page and never uploaded.',
     sampleTag: 'This is sample data',
     yoursTag: 'This is your data',
     open: 'Not held up',

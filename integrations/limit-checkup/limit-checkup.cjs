@@ -319,7 +319,7 @@ const TEXT = {
     late: (d) => `日志从 ${d}才开始有，更早的不在内。`,
     counted: [
       '同一个上限在重置前只算拦了一次。',
-      '时间从被拦算到重置，还没重置的算到现在；重置前又用上的，只算到那时（被拦后 10 分钟内的回复不算）。这段时间里你未必都想用。',
+      '时间从被拦算到重置，还没重置的算到现在；重置前又用上的，只算到那时（被拦后 10 分钟内的回复不算）；两个上限同时挡着的只算一遍。这段时间里你未必都想用。',
     ],
     source: '次数和时刻来自 Claude Code 自己写的记录。不解析对话，不联网。',
     scope:
@@ -360,7 +360,7 @@ const TEXT = {
     late: (d) => `These logs only start on ${d}.`,
     counted: [
       'A limit counts as one stop until it resets.',
-      'Time runs from the stop to the reset (to now if it has not reset yet), or until Claude was in use again (answers within 10 minutes of the stop do not count). You may not have wanted all of it.',
+      'Time runs from the stop to the reset (to now if it has not reset yet), or until Claude was in use again (answers within 10 minutes of the stop do not count). Time covered by two limits at once counts once. You may not have wanted all of it.',
     ],
     source:
       'Stops and times come from the records Claude Code itself writes. Conversations are not parsed, nothing is sent.',
