@@ -15,7 +15,7 @@
 - **How stops are counted.** A limit counts as one stop until it resets, however often you retried. Records that do not name a limit are not counted, only mentioned.
 - **How the time is counted.** From the stop to the reset, or only until Claude was in use again (answers within 10 minutes of the stop do not count, because those requests may have been sent before it). The logs cannot tell waiting from sleeping, so both are included: this is how long a limit was in the way, not the working hours you lost.
 
-Prefer a terminal, or a Claude Code plugin? See [Limit checkup](integrations/limit-checkup/README.md#english).
+Prefer a terminal, or a Claude Code plugin (its counts become part of that Claude session)? See [Limit checkup](integrations/limit-checkup/README.md#english).
 
 ## The desktop app: know before you are stopped
 
